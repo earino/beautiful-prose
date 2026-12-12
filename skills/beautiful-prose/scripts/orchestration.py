@@ -77,6 +77,18 @@ def guard(name, label="accepted", source="signal", field="verdict"):
     return {"kind": "in", "value": dict(source=source, name=name, field=field), "labels": [label]}
 
 
+def selector_prompt(alphabet):
+    return (
+        "Read each anonymous passage in context. First exclude versions that change a claim, "
+        "invent details or clash with the surrounding voice. Among faithful alternatives, choose "
+        "the one you would most want to keep reading. Look for an insight that lands, a natural "
+        "rhythm and a clear path through the ideas. A striking opening earns its place only if "
+        "the explanation pays it off. Neither novelty nor familiarity earns credit. Options are "
+        + ", ".join(alphabet)
+        + " in order. Return one uppercase letter and explain a concrete tradeoff with the closest rival. Do not edit."
+    )
+
+
 def build(args, mode, verdict, reviewer_model, *, challenge=False):
     contest = args.topology == "competition"
     audit = mode == "audit"
@@ -279,15 +291,7 @@ def build(args, mode, verdict, reviewer_model, *, challenge=False):
                     "selector",
                     "context mode sample options",
                     dict(choice=TEXT, reason=TEXT),
-                    "Choose one opening or passage for clarity, accuracy in context, interest and voice. Options are "
-                    + ", ".join(alphabet)
-                    + " in order. Return a single uppercase letter and a short comparison. Do not edit."
-                    + (
-                        latitude
-                        + " Judge the reading experience, never how different or conspicuous an entry is. Describe the gain and any tradeoff."
-                        if latitude
-                        else ""
-                    ),
+                    selector_prompt(alphabet),
                 )
                 select = node(
                     "select", "focus current options choice", dict(current=FILES, focus=TEXT)
@@ -341,6 +345,12 @@ def build(args, mode, verdict, reviewer_model, *, challenge=False):
         )
         body.append(node("apply_final", "current patch", dict(current=FILES)))
     body.append(node("diff", "original current", dict(complete_diff=TEXT, hunk_ids=STRINGS)))
+    if contest:
+        body.append(
+            node(
+                "blind_pair", "original current", dict(left=FILES, right=FILES, candidate_slot=TEXT)
+            )
+        )
     checks = [
         node(
             "fidelity",
@@ -366,19 +376,34 @@ def build(args, mode, verdict, reviewer_model, *, challenge=False):
                 ),
                 node(
                     "reader",
-                    "current mode",
-                    dict(advice=STRINGS),
-                    "Assess clarity, interest and continuity. Return brief advisory observations. Do not edit.",
+                    "left right mode",
+                    dict(preference=TEXT, advice=STRINGS),
+                    "Read both anonymous drafts as an interested reader of this genre. Choose LEFT or RIGHT only for a clear gain in understanding, momentum, cadence or voice that outweighs any losses. Prefer the draft that rewards attention. Never reward length, novelty, polish or simplicity for their own sake. Use TIE for identical drafts, uncertainty or a close call. Return preference (LEFT, RIGHT or TIE) and advice (one or more specific observations grounded in the words on the page). Identify a weaker passage and the effect on the reader if you have a preference. Do not rewrite.",
                     review=True,
                 ),
             ]
         )
     body.append(parallel("independent_reviews", checks))
+    gates = [guard(n["name"]) for n in checks if n["kind"] == "verifier"]
+    if contest:
+        body.append(
+            node(
+                "quality",
+                "candidate_slot preference advice",
+                dict(reader_outcome=TEXT),
+                vote="readability",
+            )
+        )
+        gates.append(guard("quality"))
     body.append(
         node(
             "record",
             "original current journal inventory checks objections pre_existing problems science protected"
-            + (" authentic voice_objections advice" if contest else ""),
+            + (
+                " authentic voice_objections advice reader_outcome readability candidate_slot preference"
+                if contest
+                else ""
+            ),
             dict(feedback=STRINGS, journal=TEXT),
         )
     )
@@ -388,9 +413,7 @@ def build(args, mode, verdict, reviewer_model, *, challenge=False):
         "review_loop",
         promoted,
         body=group("seq", "round", promoted, children=body),
-        until=dict(
-            kind="all", guards=[guard(n["name"]) for n in checks if n["kind"] == "verifier"]
-        ),
+        until=dict(kind="all", guards=gates),
         maxIterations=1 if audit or challenge else 4,
     )
     stages.append(loop)
@@ -480,6 +503,8 @@ def prepare(
             for key in keys:
                 if key in data:
                     size += estimate(json.dumps(data[key], ensure_ascii=False))
+                elif key in ("left", "right"):
+                    size += estimate(json.dumps(data["original"], ensure_ascii=False))
                 elif key == "complete_diff":
                     size += 2 * estimate(json.dumps(data["original"], ensure_ascii=False))
                 else:

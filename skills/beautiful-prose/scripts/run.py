@@ -189,7 +189,18 @@ def render(out, report, semantic, compilation):
             )
         if semantic["rounds"]:
             last = semantic["rounds"][-1]
-            lines += ["", "Voice review — " + last["voice"]["verdict"], "", "## Reader advice", ""]
+            lines += [
+                "",
+                "Voice review — " + last["voice"]["verdict"],
+                "",
+                "## Blind reader comparison",
+                "",
+            ]
+            if "quality" in last:
+                vote = last["quality"]
+                lines.append(
+                    f"Candidate on the {vote['candidate_slot'].lower()}. Reader preference — {vote['preferred']}."
+                )
             lines.extend("- " + item for item in last["reader"] or ["None recorded."])
     if "metrics" in report:
         metrics = report["metrics"]
@@ -220,6 +231,17 @@ def render(out, report, semantic, compilation):
     dump(out / "report.json", report)
 
 
+def quality_approved(record):
+    q = record.get("quality", {})
+    slot = q.get("candidate_slot")
+    return (
+        q.get("verdict") == "APPROVE"
+        and slot in ("LEFT", "RIGHT")
+        and bool(record.get("reader"))
+        and (q.get("preferred"), q.get("vote")) in {("tie", "TIE"), ("candidate", slot)}
+    )
+
+
 def verify(out):
     report = json.loads(read(out / "report.json"))
     sem = json.loads(read(out / "semantic-verification.json"))
@@ -241,6 +263,8 @@ def verify(out):
     ):
         raise ValueError("Incomplete verification or compilation")
     last = sem["rounds"][-1]
+    if report["backend"].get("quality_gate") and not quality_approved(last):
+        raise ValueError("Missing or invalid blind reader approval")
     if report["backend"].get("topology") == "competition" and last.get("voice") != {
         "verdict": "APPROVE",
         "objections": [],
@@ -300,6 +324,7 @@ def accept_native(args, report, sem, result, current, hunks, initial, hashes, pa
         or last["candidate_sha256"] != seal({k: sha(v) for k, v in current.items()})
         or last["diff_sha256"] != digest(patchfile)
         or check_invariants(original, current)
+        or (contest and not quality_approved(last))
         or (contest and last.get("voice") != {"verdict": "APPROVE", "objections": []})
     ):
         raise WorkerError("Native decision did not cover these exact bytes")
@@ -408,6 +433,7 @@ def execute(args):
         backend={
             "scheduler": args.backend,
             "topology": args.topology,
+            "quality_gate": args.topology == "competition",
             "editor": args.engine,
             "editor_model": args.model or "CLI default",
             "reviewer": args.reviewer_engine or args.engine,
@@ -650,7 +676,9 @@ def execute(args):
     if report.get("graphs") and "usage" in report["graphs"][0]:
         native_metrics(report)
     report["metrics"]["review_vetoes"] = sum(
-        r["verdict"] == "REJECT" or r.get("voice", {}).get("verdict") == "REJECT"
+        r["verdict"] == "REJECT"
+        or r.get("voice", {}).get("verdict") == "REJECT"
+        or r.get("quality", {}).get("verdict") == "REJECT"
         for r in sem["rounds"]
     )
     if report["status"] != "PASS":

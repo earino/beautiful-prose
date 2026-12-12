@@ -84,6 +84,25 @@ def transform(name, p):
             focus=choice,
             current=files({k: v.replace(focus, choice, 1) for k, v in current.items()}),
         )
+    if name == "blind_pair":
+        left = secrets.choice((True, False))
+        return dict(
+            left=p["current" if left else "original"],
+            right=p["original" if left else "current"],
+            candidate_slot="LEFT" if left else "RIGHT",
+        )
+    if name == "quality":
+        slot, preference = p["candidate_slot"], p["preference"]
+        if (
+            slot not in ("LEFT", "RIGHT")
+            or preference not in ("LEFT", "RIGHT", "TIE")
+            or not strings(p["advice"], "reader comparison")
+        ):
+            raise ValueError("Invalid blind reader vote")
+        outcome = (
+            "tie" if preference == "TIE" else "candidate" if preference == slot else "original"
+        )
+        return signal(dict(reader_outcome=outcome), outcome != "original")
     if name == "revision_needed":
         return signal({}, not p["feedback"])
     if name == "integrity":
@@ -115,8 +134,30 @@ def transform(name, p):
         diff_sha256=sha(patch),
     )
     validate(p["protected"], p["problems"])
+    feedback = p["objections"] + p["problems"] + p.get("voice_objections", [])
     if "authentic" in p:
+        vote = transform("quality", p)
+        if (
+            vote["signals"]["verdict"] != p["readability"]
+            or vote["output"]["reader_outcome"] != p["reader_outcome"]
+        ):
+            raise ValueError("Inconsistent reader result")
+        if current == original and p["preference"] != "TIE":
+            raise ValueError("Reader distinguished identical texts")
+        if p["readability"] == "rejected":
+            feedback.append(
+                "The reader preferred the original. Candidate was "
+                + p["candidate_slot"]
+                + ". Restore or repair only the weaker prose without changing meaning. "
+                + " ".join(p["advice"])
+            )
         record.update(
+            quality=dict(
+                verdict="APPROVE" if p["readability"] == "accepted" else "REJECT",
+                preferred=p["reader_outcome"],
+                candidate_slot=p["candidate_slot"],
+                vote=p["preference"],
+            ),
             voice=dict(
                 verdict=validate(p["authentic"], p["voice_objections"]),
                 objections=p["voice_objections"],
@@ -126,7 +167,7 @@ def transform(name, p):
     rounds.append(record)
     return dict(
         journal=json.dumps(rounds, ensure_ascii=False),
-        feedback=p["objections"] + p["problems"] + p.get("voice_objections", []),
+        feedback=feedback,
     )
 
 

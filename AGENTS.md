@@ -10,7 +10,7 @@ Start with `skills/beautiful-prose/SKILL.md` and `references/integration.md` ins
 
 ## Review boundaries
 
-A fresh scientific reviewer must see the original, final candidate, complete diff, hunk IDs and supplied evidence. Keep editorial rationale, prior votes, ambition settings and repair history out of that packet. An incomplete verdict, unresolved veto or mismatched seal prevents release. Compare every repair against the original. Never edit approved prose. Keep the original eligible in blind competitions. Treat human preferences, model preferences and verified invariants as separate evidence.
+A fresh scientific reviewer must see the original, final candidate, complete diff, hunk IDs and supplied evidence. Keep editorial rationale, prior votes, ambition settings and repair history out of that packet. An incomplete verdict, unresolved veto or mismatched seal prevents release. Compare every repair against the original. Never edit approved prose. Keep the original eligible in blind competitions. The final quality reader receives only two anonymous drafts and mode. Keep its verdict independent of the selector and scientific review. Treat human preferences, model preferences and verified invariants as separate evidence.
 
 ## Local checks
 

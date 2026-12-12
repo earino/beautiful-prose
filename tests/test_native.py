@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/beautiful-prose/scripts"))
-from run import Metrics, VERDICT, WorkerError, native  # noqa: E402
+from run import Metrics, VERDICT, WorkerError, native, quality_approved  # noqa: E402
 from native_checks import transform  # noqa: E402
 
 OLD = "We measured a delay."
@@ -35,8 +35,15 @@ def scripted(name, p, case):
         )
         return dict(patch=edits)
     if name == "repair":
-        assert p["feedback"] == ["Restore the source"]
-        return dict(patch=[] if case == "hold" else [dict(path="test.md", old=NEW, new=OLD)])
+        if case.startswith("reader"):
+            assert "preferred the original" in p["feedback"][0]
+        else:
+            assert p["feedback"] == ["Restore the source"]
+        return dict(
+            patch=[]
+            if case in ("hold", "reader-hold")
+            else [dict(path="test.md", old=NEW, new=OLD)]
+        )
     if name == "distill":
         return {"brief": "Observed delay"}
     if name == "radical":
@@ -58,7 +65,13 @@ def scripted(name, p, case):
             reason="private selection",
         )
     if name == "reader":
-        return dict(advice=["Reader note"])
+        assert set(p) == {"left", "right", "mode"}
+        preference = "TIE"
+        if case.startswith("reader") and p["left"] != p["right"]:
+            preference = "LEFT" if p["left"][0]["text"] == OLD else "RIGHT"
+        if case == "bad-reader":
+            preference = "MAYBE"
+        return dict(preference=preference, advice=["Reader note"])
     if name == "voice":
         reject = case == "voice" and p["current"] != p["original"]
         output = dict(voice_objections=["Restore the source"] if reject else [])
@@ -203,12 +216,56 @@ class Native(unittest.TestCase):
         report = {}
         sem = {"rounds": []}
         with tempfile.TemporaryDirectory() as home, patch.dict("os.environ", HOME=home):
-            if case in ("partial", "hold"):
+            if case in ("partial", "hold", "reader-hold", "bad-reader"):
                 with self.assertRaises(WorkerError):
                     native.execute(spec, report, sem)
             else:
                 native.execute(spec, report, sem)
         return report["graphs"][0]["nodes"], sem["rounds"]
+
+    def test_reader_repair(self):
+        nodes, rounds = self.run_graph("reader")
+        self.assertEqual(nodes.count("repair"), 1)
+        self.assertEqual([x["quality"]["preferred"] for x in rounds], ["original", "tie"])
+        self.assertTrue(all(x["verdict"] == "APPROVE" for x in rounds))
+        self.assertFalse(quality_approved(rounds[0]))
+        self.assertTrue(quality_approved(rounds[-1]))
+
+    def test_reader_exhaustion(self):
+        nodes, rounds = self.run_graph("reader-hold")
+        self.assertEqual(nodes.count("repair"), 3)
+        self.assertEqual(len(rounds), 4)
+        self.assertTrue(all(x["quality"]["verdict"] == "REJECT" for x in rounds))
+
+    def test_invalid_vote_stops_graph(self):
+        nodes, rounds = self.run_graph("bad-reader")
+        self.assertIn("quality", nodes)
+        self.assertFalse(rounds)
+
+    def test_quality_orientation(self):
+        for slot in ("LEFT", "RIGHT"):
+            for vote in ("LEFT", "RIGHT", "TIE"):
+                r = transform(
+                    "quality",
+                    dict(preference=vote, candidate_slot=slot, advice=["Specific observation"]),
+                )
+                self.assertEqual(r["signals"]["verdict"] == "accepted", vote in (slot, "TIE"))
+        self.assertFalse(quality_approved({}))
+        self.assertFalse(
+            quality_approved(
+                dict(
+                    reader=["text"],
+                    quality=dict(
+                        candidate_slot="LEFT",
+                        vote="RIGHT",
+                        preferred="candidate",
+                        verdict="APPROVE",
+                    ),
+                )
+            )
+        )
+        with self.assertRaises(ValueError):
+            transform("quality", dict(preference="TIE", candidate_slot="LEFT", advice=[]))
 
     def test_scientific_repair(self):
         nodes, rounds = self.run_graph("science", False)
