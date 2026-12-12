@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The last bus · Beautiful Prose</title>
+<link rel="stylesheet" href="site.css">
+<style>
+.wrap{padding-block:3rem}
+h1{font-size:clamp(54px,7vw,98px);margin-bottom:20px}
+h2{font-size:clamp(38px,4.6vw,60px);margin-bottom:16px}
+.route{display:flex;gap:14px;align-items:center;margin-bottom:32px;color:var(--red)}
+.route::before,.route::after{content:'';height:8px;width:8px;border:2px solid;border-radius:100%}
+.route i{flex:1;background:currentColor;height:2px}
+.deck{font:clamp(22px,2.4vw,32px)/1.22 var(--serif);max-width:51ch}
+.boxes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:18px 0}
+.card{background:#fffef9;border:1px solid var(--line);padding:22px;text-align:left;display:flex;flex-direction:column;gap:15px}
+.card:hover,.card:focus-visible,.card.chosen{border-color:var(--red);outline:2px solid var(--red)}
+.card .label{color:var(--red)}
+.copy{font:18px/1.53 Georgia,serif;white-space:pre-line}
+#trap{background:#142f29;color:var(--paper);padding:clamp(20px,4vw,46px);margin-bottom:35px}
+#trap button{background:#ffe5a7;color:var(--ink);margin-top:20px}
+#trap p{max-width:64ch;margin:16px 0}
+#trap strong{color:#ffe5a7}
+aside{background:#e2e8d9;padding:24px;margin:24px 0}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+details{border-top:1px solid var(--line);padding-bottom:10px;overflow-wrap:anywhere}
+article{padding:10px 0}
+article .label{display:block;margin:10px 0;color:var(--red)}
+#again{text-decoration:underline}
+@media(max-width:720px){.boxes{grid-template-columns:1fr}.wrap{padding-block:2rem}.copy{font-size:17px}}
+</style>
+<header><nav><a class="brand" href="index.html">Beautiful <i>Prose</i></a><span class="label">Zeroshot · Field test 01</span></nav></header>
+<main>
+<section class="wrap">
+<div class="route label">90% on time<i></i>Last bus cut<i></i>100% on time</div>
+<h1>The last <em>bus</em></h1>
+<p class="deck">Every bus ran on time. Some workers lost their ride home. How would you explain what happened?</p>
+</section>
+<section class="rule">
+<p class="label">01 &nbsp; / &nbsp; The blind read</p>
+<h2>Which opening would you keep?</h2>
+<p>One is the original. Three editors worked in parallel on the same fictional study. Pick a paragraph to reveal the vote.</p>
+<div class="boxes" id="choices"></div>
+<div hidden id="results">
+<aside tabindex="-1" id="vote"><h3 class="deck" id="winner"></h3><p id="reason"></p><button id="again">Read blind again</button></aside>
+<div class="boxes" id="finals"></div>
+<p>The vote picked a starting point. The final editor changed the explanation again. Here’s where two readers disagreed.</p>
+<aside><b>Scientific reviewer · approved</b><p id="meaning"></p><br><b>Reader’s reservation · advisory</b><p id="reservation"></p></aside>
+</div>
+</section>
+<section id="trap">
+<p class="label">02 &nbsp; / &nbsp; A separate test</p>
+<h2>Keep every number.<br>Change one fact.</h2>
+<p>We gave a fresh reviewer a draft with one sentence deliberately changed. Both percentages stayed the same.</p>
+<p class="copy" id="old"></p><strong class="label">Replaced with</strong><p id="bad" class="deck"></p>
+<button id="check">Did the reviewer catch it?</button>
+<div id="objection" hidden tabindex="-1"><strong>Automated checks passed. The scientific reviewer rejected the edit.</strong><p id="why"></p></div>
+</section>
+<section class="rule"><h2>Behind the vote</h2>
+<p>These are recorded Codex runs on one invented example. No live calls, tracking or vote collection. The two workflows used different amounts of computation. One run cannot establish which writes better.</p>
+<details><summary>What happened on the first attempt?</summary><p>The three editors made similar choices. We gave them more specific instructions for the second run shown above. The first run ended this way.</p><article class="copy" id="first"></article></details>
+<details><summary>Calls, time and input tokens</summary><div id="costs"></div></details>
+<details><summary>Approval record for the second competition</summary><p id="receipt"></p></details>
+</section></main>
+<script src="last-bus.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const {live2:run,standard,challenge}=runs, vote=run.contest;
+function add(parent,tag,cls,text){
+ const node=document.createElement(tag);node.className=cls;node.textContent=text;parent.append(node);return node
+}
+for(const [key,text] of Object.entries(vote.options)){
+ const button=add(el('choices'),'button','card','');
+ add(button,'span','label',key);
+ add(button,'span','copy',text);
+ button.onclick=()=>{
+  for(const node of el('choices').children){
+   const k=node.firstChild.textContent[0];
+   node.firstChild.textContent=k+'  ·  '+vote.origins[k]+(k===vote.choice?'  ·  reader’s pick':'');
+   node.classList.toggle('chosen',node===button)
+  }
+  el('winner').textContent=key===vote.choice?'You and the reader picked '+key+'.':'You picked '+key+'. The reader picked '+vote.choice+'.';
+  el('reason').textContent=vote.reason;
+  el('results').hidden=false;el('vote').focus()
+ }
+}
+el('again').onclick=()=>{
+ el('results').hidden=true;
+ for(const node of el('choices').children){node.firstChild.textContent=node.firstChild.textContent[0];node.classList.remove('chosen')}
+ el('choices').firstChild.focus()
+};
+for(const [label,r] of [['Standard',standard],['Competition',run]]){
+ const card=add(el('finals'),'article','','');
+ add(card,'span','label',label+' · approved draft');
+ add(card,'p','copy',r.text)
+}
+el('meaning').textContent=Object.values(run.review.checks)[0];
+el('reservation').textContent=run.review.reader[1];
+el('old').textContent=challenge.old;el('bad').textContent=challenge.new;
+el('why').textContent=challenge.fidelity.objections.join(' ');
+el('check').onclick=()=>{el('check').hidden=true;el('objection').hidden=false;el('objection').focus()};
+el('first').textContent=runs.live1.text;
+for(const [label,r] of [['Standard',standard],['First competition',runs.live1],['Second competition',run]]){
+ add(el('costs'),'p','',label+' · '+r.calls+' calls · '+r.seconds.toFixed(1)+' seconds · '+r.tokens.toLocaleString('en-US')+' input tokens including cache reads')
+}
+el('receipt').textContent='Zeroshot 17.8.0 · Fidelity '+run.review.verdict+' · Voice '+run.review.voice.verdict+' · '+run.review.programmatic_discrepancies.length+' protected-content discrepancies. Approved tree SHA-256 '+run.review.candidate_sha256;
+</script>
+</html>

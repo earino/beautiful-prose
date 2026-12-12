@@ -18,6 +18,12 @@ Try explaining that experiment in a few sentences. You need to keep track of two
 
 We used GPT-6.3 Astra for both the single-prompt edit and the selected Beautiful Prose rerun. You can use Beautiful Prose with other models. [Both first attempts are documented](evaluation/published/README.md#selection-and-first-attempts). You can compare both edits with the published text before you see the labels. We included a second paper about pigeons learning to classify medical images. Both papers are available under CC BY 4.0.
 
+## Would you keep the original?
+
+A bus operator cuts the last bus of the night. On-time arrivals rise from 90% to 100%. Some people can no longer get home. Which part would you tell the reader first?
+
+[Try the local Zeroshot demo](evaluation/zeroshot/README.md). Three editors try the same paragraph. A fourth reader picks from four anonymous versions, including the original. You can compare the approved drafts and see what happened when we changed one fact without touching a number. [Zeroshot is optional](skills/beautiful-prose/references/integration.md#zeroshot).
+
 ## Install
 
 Use Python 3.10+ on macOS or Linux and sign in to either Claude Code or Codex. **Claude Code alone can handle both editing and review.** You can use it without installing Codex or creating an OpenAI account. Keep the clone in a stable location.
