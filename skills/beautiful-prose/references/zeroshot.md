@@ -24,7 +24,7 @@ python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md \
 ls "$work/graph"
 ```
 
-Open `graph.json` for the branches, parallel groups and loop guards. Read `runtime.json` for model bindings and script commands. Treat the whole directory as private. It includes `input.json` with the source. The export contains host-specific paths. Regenerate it on the target machine. READY confirms local planning and validation. It cannot confirm account access or available quota.
+Open `graph.json` for the branches, parallel groups and loop guards. Read `runtime.json` for model bindings and script commands. Before sharing files, check [privacy and data handling](#privacy-and-data-handling). The export contains host-specific paths. Regenerate it on the target machine. READY confirms local planning and validation. It cannot confirm account access or available quota.
 
 For a **live, billable** edit, use a fresh output path. The example uses the default balanced ambition. Add `--engine claude` to use Claude Code for all model roles. [Provider selection and authentication](integration.md#agents-and-authentication) cover overrides.
 
@@ -35,7 +35,13 @@ python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md \
 python3 skills/beautiful-prose/scripts/run.py --verify "$work/result"
 ```
 
-The Python driver starts one local graph. Zeroshot starts the model sessions and routes their outputs. Providers receive the material bound to their roles. Local Zeroshot history can retain prompts, manuscript text, evidence and responses even with active memory and postmortem disabled. Check retention requirements before using a private draft.
+The Python driver starts one local graph. Zeroshot starts the model sessions and routes their outputs.
+
+## Privacy and data handling
+
+- **Planning.** A plain `--dry-run` makes no model calls. Adding `--export-graph` writes a directory on your computer. Its `input.json` includes the manuscript. To share a reproducible example, export a fictional fixture such as `evaluation/zeroshot/buses.md`.
+- **Live editing.** Zeroshot runs locally and sends each model its assigned inputs. For example, the fidelity reviewer receives both drafts, the diff, hunk IDs and any evidence you supply. Check that the selected providers can process those materials under your research agreement.
+- **Local history.** Zeroshot can retain text, evidence, prompts and replies in its own run history. This history is separate from the export and output directories. Disabling active memory and postmortem does not disable that history.
 
 ## Read the graph
 

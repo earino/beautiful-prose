@@ -66,3 +66,4 @@ article p { margin:0 }
 .chapter pre { overflow:auto; background:var(--ink); color:var(--paper); padding:18px; font:14px/1.7 ui-monospace,monospace }
 .loop .approval { font:14px system-ui; color:var(--ink); border-right:1px solid var(--line); padding-right:12px }
 @media(max-width:500px) { .loop .approval { width:100%; text-align:center; border:0; padding:0 } }
+article p+p { margin-top:1em }

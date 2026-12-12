@@ -29,7 +29,7 @@ python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md \
   --backend zeroshot --topology competition --dry-run
 ```
 
-A READY plan checks local dependencies and graph validation for the selected backend. It cannot confirm provider access. Live runs send text to providers. Zeroshot can also retain it locally. [Inspect the graph and review storage conditions](../skills/beautiful-prose/references/zeroshot.md) before using a private draft.
+A READY plan checks local dependencies and graph validation for the selected backend. It cannot confirm provider access. For private drafts, see [privacy and data handling](../skills/beautiful-prose/references/zeroshot.md#privacy-and-data-handling).
 
 ## Reproduce the pinned upstream copies
 

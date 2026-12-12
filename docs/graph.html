@@ -39,31 +39,31 @@
 <div><p class="label">Right</p><p>We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured the shelf interval for every book in the study.</p></div>
 </div>
 <details open><summary>Round one &nbsp; · &nbsp; The reader vetoes the edit</summary>
-<p>The left draft was our edit. The scientific reviewer found the meaning intact. The voice reviewer accepted it. The software found no changes to protected content.</p>
+<p>The left draft was our edit. The scientific reviewer found the meaning intact, and the voice reviewer accepted the edit. The software found no changes to protected content. The model reader had one objection.</p>
 <blockquote>“LEFT opens with an undefined term. By the time the definition arrives, the reader has already inferred it from the example. The closing sentence then repeats what the reader knows.”</blockquote>
-<p>The reader chose the right draft. Only then did a script match the vote to the original. That single vote sent the edit back.</p></details>
+<p>In the right draft, you could use the example to check your understanding of the definition. The reader chose that draft. Only then did a script match the vote to the original. That single vote sent the edit back.</p></details>
 <details open><summary>Round two &nbsp; · &nbsp; The repair restores the original</summary>
-<p>The repair agent put the definition first again. The two drafts were now identical. Fresh reviewers checked the result against the original. The new reader called a tie. The other checks passed.</p>
-<p>This light edit skipped the paragraph contest. The reader still had a vote. <a href="https://github.com/earino/beautiful-prose/blob/main/evaluation/ambition/records/quality.json">Inspect both rounds and the hashes ↗</a></p></details>
+<p>The repair agent swapped the first and last sentences back. The two drafts were identical. Fresh reviewers checked the result against the original. The new reader called a tie. The other checks passed.</p>
+<p>In light editing mode, we skipped the contest between versions of a paragraph. The reader still had a vote on the whole edit. <a href="https://github.com/earino/beautiful-prose/blob/main/evaluation/ambition/records/quality.json">Inspect both rounds and the hashes ↗</a></p></details>
 </section>
 <section class="chapter" id="lessons">
 <p class="label">02 &nbsp; / &nbsp; Lessons from the build</p>
 <h2>What changed our minds</h2>
+<article><h3>Could the reader alone stop an edit?</h3><p>In our first test, we made a sentence so stiff that both the voice reviewer and the reader objected. Either could have stopped the edit. Moving the definition let us test whether the reader alone could stop a faithful edit. For a different kind of failure, <a href="zeroshot.html">see what happened to the last bus</a>.</p></article>
 <article><h3>Follow the rejection.</h3><p>Our first graph showed the stages of an edit. To find out what happened when a reviewer said no, you still had to read the Python driver. We moved the agents, branches and retry loop into one native Zeroshot graph. Now you can follow the objection straight to the repair agent. Python still checks the files before it releases a local copy.</p></article>
-<article><h3>Give each reader a different job.</h3><p>Our first test made a sentence so stiff that both the voice reviewer and the reader objected. Either could have stopped it. Moving the definition let us test whether the reader alone could stop a faithful edit. For a different kind of failure, <a href="zeroshot.html">see what happened to the last bus</a>.</p></article>
-<article><h3>A little freedom goes a long way.</h3><p>We asked one editor to write from notes. It gave us “I remember the blue.” The author had said the shelf was blue. Had the color stayed with them? We had no idea. The selector chose another version, so we never learned whether the final reviewers would have caught it.</p></article>
-<article><h3>Count the cost of another draft.</h3><p>Across three fictional texts, radical edits used about 26% more input tokens than balanced edits. In twelve runs the model reader preferred eight revisions and called four ties. It never vetoed a naturally generated edit. We still need human readers to tell us which versions they enjoy. <a href="ambition.html">Try the blind comparison</a>.</p></article>
+<article><h3>Did the author remember the blue?</h3><p>We asked one editor to write from notes. It gave us “I remember the blue.” The author had said the shelf was blue. Had the color stayed with them? We had no idea. The selector chose another version, so we never learned whether the final reviewers would have caught it.</p></article>
+<article><h3>What did radical editing cost?</h3><div><p>Across three fictional texts, radical edits used about 26% more input tokens than balanced edits. In twelve runs, the model reader preferred eight revisions and called four ties. It never vetoed a naturally generated edit in those runs.</p><p>We still need human readers to tell us which versions they enjoy. <a href="ambition.html">Try the blind comparison</a>.</p></div></article>
 </section>
 <section id="run" class="chapter">
 <p class="label">03 &nbsp; / &nbsp; Inspect the graph</p>
-<h2>Run it without a model call.</h2>
-<p>Python is the default backend. To inspect the optional native graph, start in an <a href="https://github.com/earino/beautiful-prose/blob/main/packaging/INSTALL.md">installed checkout</a> with Zeroshot 17.8.0. This example uses a fictional bus study.</p>
+<h2>Follow a veto through the graph.</h2>
+<p>Want to see exactly where an edit goes when a reader sends it back? This command builds the graph for our fictional bus study without calling a model. Run it from <a href="https://github.com/earino/beautiful-prose/blob/main/packaging/INSTALL.md">a checkout with Zeroshot 17.8.0 installed</a>.</p>
 <pre><code>work=$(mktemp -d)
 python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md \
   --mode academic --backend zeroshot --topology competition \
   --ambition radical --dry-run --export-graph "$work/graph"
 cat "$work/graph/graph.json"</code></pre>
-<p>Keep the export private. It contains the manuscript. A live run sends inputs to model providers and can leave text and evidence in local Zeroshot history.</p>
+<p>Find <code>review_loop</code> in the output. On the first trip through the loop, <code>revision_needed</code> sends the draft to the final editor. After a veto, it sends the draft to <code>repair</code>. Follow both paths and you’ll see where they meet. Even a one-sentence fix goes back through every check.</p>
 <p><a href="https://github.com/earino/beautiful-prose/blob/main/skills/beautiful-prose/references/zeroshot.md">Read the operator’s guide ↗</a> &nbsp; · &nbsp; <a href="https://github.com/earino/beautiful-prose/tree/main/evaluation/ambition">Study records ↗</a></p>
 </section>
 </main>
