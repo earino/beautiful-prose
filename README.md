@@ -16,11 +16,11 @@ Can a cat tell where you are from your voice? Takagi and colleagues played each 
 
 Try explaining that experiment in a few sentences. You need to keep track of two speakers, two voices, and four ways to combine them. The reader needs to know that the cats showed the most surprise when their owner’s voice came from the second speaker. The authors also took care to distinguish what the cats did from what they might have been thinking.
 
-The comparison shows one single-prompt edit and one Beautiful Prose rerun from the same model. [Both first attempts are documented](evaluation/published/README.md#selection-and-first-attempts). You can compare both edits with the published text before you see the labels. We included a second paper about pigeons learning to classify medical images. Both papers are available under CC BY 4.0.
+We used GPT-6.3 Astra for both the single-prompt edit and the selected Beautiful Prose rerun. You can use Beautiful Prose with other models. [Both first attempts are documented](evaluation/published/README.md#selection-and-first-attempts). You can compare both edits with the published text before you see the labels. We included a second paper about pigeons learning to classify medical images. Both papers are available under CC BY 4.0.
 
 ## Install
 
-Use Python 3.10+ on macOS or Linux with an authenticated Codex CLI or Claude Code CLI. Keep the clone in a stable location.
+Use Python 3.10+ on macOS or Linux and sign in to either Claude Code or Codex. **Claude Code alone can handle both editing and review.** You can use it without installing Codex or creating an OpenAI account. Keep the clone in a stable location.
 
 ```sh
 git clone https://github.com/earino/beautiful-prose.git
@@ -29,7 +29,14 @@ python3 packaging/install.py --rebuild .
 python3 packaging/install.py
 ```
 
-The first command after cloning fetches five pinned skills and verifies their hashes. The second registers all six skills for your account. Open a new client session. In Codex, enter `$beautiful-prose --mode academic main.tex`. In Claude Code, enter `/beautiful-prose --mode essay article.md`.
+The first command after cloning fetches five pinned skills and verifies their hashes. The second registers all six skills for your account. Open a new session in your chosen client.
+
+| Client | Edit a paper |
+| --- | --- |
+| Claude Code | `/beautiful-prose --mode academic main.tex` |
+| Codex | `$beautiful-prose --mode academic main.tex` |
+
+By default, the reviewer uses the same CLI as the editor in a fresh session. The CLI chooses its default model unless you specify one. If you run the Python driver directly, it defaults to Codex. Add `--engine claude` to use Claude Code for both steps.
 
 ## When should an editor leave a sentence alone?
 
@@ -51,10 +58,10 @@ The final reviewer needs room for both versions, the diff and the evidence. Run 
 
 ## Plan a run
 
-Check local dependencies, build the original TeX project and estimate model calls before spending any tokens.
+Check local dependencies, build the original TeX project and estimate model calls before spending any tokens. This example uses Claude Code. For Codex, omit `--engine claude`.
 
 ```sh
-python3 skills/beautiful-prose/scripts/run.py --dry-run evaluation/fixtures/latex/main.tex
+python3 skills/beautiful-prose/scripts/run.py --engine claude --dry-run evaluation/fixtures/latex/main.tex
 ```
 
 See [planning and measurements](skills/beautiful-prose/references/integration.md#planning-and-measurements) for token counts, per-phase timings and optional cost estimates.
