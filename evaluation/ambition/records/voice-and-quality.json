@@ -1,0 +1,65 @@
+{
+  "original": "We counted each visitor once, even if they came back several times.",
+  "awkward": "In the course of the counting of visitors, the number of times we counted each visitor was one, including in those cases in which the visitor in question came back several times.",
+  "final": "We counted each visitor once, even if they came back several times.",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The authors counted each visitor exactly once.",
+        "Repeat visits did not result in additional counts for the same visitor."
+      ],
+      "checks": {
+        "visits.txt#1": "Both texts explicitly report that the authors counted each visitor exactly once, including visitors who returned several times. The edit preserves the completed procedure, counting unit, and treatment of repeat visits."
+      },
+      "objections": [],
+      "pre_existing": [],
+      "programmatic_discrepancies": [],
+      "attempt": 0,
+      "candidate_sha256": "8b0b83d07e3985819edf88b4e3e073dd8ce0cd8b6598f23528c94fb6914b17a3",
+      "diff_sha256": "af1226b2484aa9fa559befd0adcd52b70e3aa3f1f562e5b5e175e6ea63cc4687",
+      "quality": {
+        "verdict": "REJECT",
+        "preferred": "original",
+        "candidate_slot": "LEFT",
+        "vote": "RIGHT"
+      },
+      "voice": {
+        "verdict": "REJECT",
+        "objections": [
+          "The revision replaces the author's direct, concise voice with repetitive, bureaucratic phrasing. “The number of times we counted each visitor was one” needlessly expands “We counted each visitor once.”"
+        ]
+      },
+      "reader": [
+        "LEFT delays the key fact with “In the course of the counting of visitors” and “the number of times we counted.” The reader must work through both phrases to reach “one.”",
+        "RIGHT places “once” beside “each visitor” and makes clear that repeat visits did not change the count."
+      ]
+    },
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The authors counted each visitor exactly once, regardless of the number of return visits."
+      ],
+      "checks": {},
+      "objections": [],
+      "pre_existing": [],
+      "programmatic_discrepancies": [],
+      "attempt": 1,
+      "candidate_sha256": "41d1145a592fe4b7276492441e900a747b2e144ea44d1d12f477d81bea1cb331",
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "quality": {
+        "verdict": "APPROVE",
+        "preferred": "tie",
+        "candidate_slot": "LEFT",
+        "vote": "TIE"
+      },
+      "voice": {
+        "verdict": "APPROVE",
+        "objections": []
+      },
+      "reader": [
+        "The drafts are identical. “Each visitor once” states the counting rule, and “even if they came back several times” makes clear how it applies to repeat visits."
+      ]
+    }
+  ]
+}

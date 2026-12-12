@@ -1,0 +1,506 @@
+{
+  "case": "essay",
+  "mode": "essay",
+  "records": {
+    "restrained": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "The narrator recently found a date slip in a book that their mother kept on the blue shelf.",
+            "The narrator presents recalling the whole shelf as something easy to say, without claiming that it happened.",
+            "The narrator remembers a smaller detail, a greasy thumbprint at the bottom of the slip beside the last date.",
+            "The narrator cannot identify whose thumbprint it is."
+          ],
+          "checks": {
+            "essay.md#1": "Removing “that” after “say” preserves the hypothetical nature of the statement. The narrator still distinguishes the idea of recalling the whole shelf from the smaller detail actually remembered. All other claims and the uncertainty about the thumbprint remain unchanged."
+          },
+          "objections": [],
+          "pre_existing": [],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "72004a0ca8234dc950dead9cb8e532bdf6b9a1ffe165697a1d380e720fe1f924",
+          "diff_sha256": "3ccf4a7f3b4957e41eb5be6823f7f77015d8ee5b757097040b5a3618dd88c51c",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "tie",
+            "candidate_slot": "LEFT",
+            "vote": "TIE"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "The extra “that” in RIGHT adds a slight beat after “say.” Both versions make the turn at “What I remember is smaller” equally clear.",
+            "The greasy thumbprint gives the reader a precise detail. “I cannot tell whose it is” leaves open the possibility that it belonged to the mother."
+          ],
+          "original_sha256": "2a9a8529c570b9b4a500cd7d0adb5fba233105b68f08fb2e97122997526e34d1",
+          "reviewed_text_sha256": "72004a0ca8234dc950dead9cb8e532bdf6b9a1ffe165697a1d380e720fe1f924"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "The other day I found the date slip in the book that my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "B": "The other day I found the date slip in the book that my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "C": "The other day I found the date slip in the book that my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "D": "The other day I found the date slip in the book that my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, is a greasy thumbprint. I cannot tell whose it is."
+        },
+        "origins": {
+          "A": "explanatory",
+          "B": "original",
+          "C": "expressive",
+          "D": "conservative"
+        },
+        "choice": "C",
+        "reason": "Dropping “that” after “say” gives the second sentence a more conversational rhythm. A and B have a slightly more measured cadence, but C moves more naturally into the quiet correction, “What I remember is smaller.”"
+      },
+      "calls": 11,
+      "usage": {
+        "inputTokens": 223235,
+        "outputTokens": 1193,
+        "cacheReadInputTokens": 9600,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    },
+    "balanced": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "The narrator recently found a date slip in the book that the narrator's mother kept on the blue shelf.",
+            "The narrator distinguishes the idea of recalling the whole shelf from the smaller detail actually remembered.",
+            "A greasy thumbprint appears at the bottom of the slip, next to the last date.",
+            "The narrator cannot identify whose thumbprint it is."
+          ],
+          "checks": {
+            "essay.md#1": "Removing the relative pronoun “that” preserves the identification of the book, the mother's role, and the shelf location. All other claims and expressions of uncertainty remain unchanged."
+          },
+          "objections": [],
+          "pre_existing": [],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "fcdd2ac6af815b094cd0d6c586e0bfbab3025193d8735a6bd18df5463291ba53",
+          "diff_sha256": "a914d860ddb9897e922b57353421c70aaabdbfd179bd2ba2db69150a7544c6d2",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "tie",
+            "candidate_slot": "RIGHT",
+            "vote": "TIE"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "Omitting “that” in “the book my mother kept” slightly quickens the opening. The difference is too small to favor either draft.",
+            "Both drafts move from the whole shelf to a single thumbprint. The final sentence leaves the reader wondering whether the print belongs to the mother."
+          ],
+          "original_sha256": "2a9a8529c570b9b4a500cd7d0adb5fba233105b68f08fb2e97122997526e34d1",
+          "reviewed_text_sha256": "fcdd2ac6af815b094cd0d6c586e0bfbab3025193d8735a6bd18df5463291ba53"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "B": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "C": "The other day I found the date slip in the book that my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "D": "At the bottom of the date slip, next to the last date, there is a greasy thumbprint. I found the slip the other day in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. I cannot tell whose thumbprint it is."
+        },
+        "origins": {
+          "A": "explanatory",
+          "B": "conservative",
+          "C": "original",
+          "D": "expressive"
+        },
+        "choice": "A",
+        "reason": "A and B are identical. Both let “What I remember is smaller” prepare us for the thumbprint. D opens with that vivid detail, but revealing it early costs the turn from the whole shelf to a single mark much of its force."
+      },
+      "calls": 11,
+      "usage": {
+        "inputTokens": 222654,
+        "outputTokens": 1236,
+        "cacheReadInputTokens": 9600,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    },
+    "bold": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "The narrator recently found a date slip in a book the narrator’s mother kept on a blue shelf.",
+            "The narrator considers it easy to claim that the slip brought back the whole shelf but reports a more limited memory.",
+            "A greasy thumbprint appears at the bottom of the slip beside the last date.",
+            "The narrator cannot identify whose thumbprint it is."
+          ],
+          "checks": {
+            "essay.md#1": "Removing the first “that” preserves the identification of the book as the one the narrator’s mother kept on the blue shelf. Removing the second “that” preserves the distinction between what would be easy to say and what the narrator actually remembers. The thumbprint’s location, appearance and uncertain ownership remain unchanged."
+          },
+          "objections": [],
+          "pre_existing": [],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "07e140f573c41627375fe520df0f400cdbbccf36603e74aabd78b098ba2d6b4c",
+          "diff_sha256": "e46873b9746f9697c6f24a8bc7e5ccb8448e6b021fbd14aa8b517d9dd2d8315f",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "tie",
+            "candidate_slot": "LEFT",
+            "vote": "TIE"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "The two instances of “that” in RIGHT slow the opening slightly. LEFT moves more quickly, but both have a natural speaking rhythm.",
+            "In both drafts, “What I remember is smaller” draws attention from the whole shelf to a single thumbprint. The final sentence leaves its connection to the mother unresolved."
+          ],
+          "original_sha256": "2a9a8529c570b9b4a500cd7d0adb5fba233105b68f08fb2e97122997526e34d1",
+          "reviewed_text_sha256": "07e140f573c41627375fe520df0f400cdbbccf36603e74aabd78b098ba2d6b4c"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "B": "The other day I found the date slip in the book that my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "C": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, is a greasy thumbprint. I cannot tell whose it is.",
+          "D": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "E": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is."
+        },
+        "origins": {
+          "A": "conservative",
+          "B": "original",
+          "C": "expressive",
+          "D": "explanatory",
+          "E": "narrative"
+        },
+        "choice": "E",
+        "reason": "E keeps the narrator’s conversational rhythm as the memory narrows from the whole shelf to a single thumbprint. C is leaner, but the inversion in “next to the last date, is a greasy thumbprint” makes the discovery feel staged. E lets the uncertainty of the last sentence carry the weight."
+      },
+      "calls": 12,
+      "usage": {
+        "inputTokens": 261060,
+        "outputTokens": 1310,
+        "cacheReadInputTokens": 9600,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    },
+    "radical": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "The narrator recently found a date slip in a book the narrator’s mother kept on the blue shelf.",
+            "The narrator presents the return of the whole shelf to memory as an easy claim to make, but reports a smaller recollection.",
+            "A greasy thumbprint appears at the bottom of the slip, next to the last date.",
+            "The narrator cannot identify whose thumbprint it is."
+          ],
+          "checks": {
+            "essay.md#1": "Removing both instances of “that” preserves the relationships between the clauses. Replacing “next to” with “beside” preserves the thumbprint’s location. The discovery, limited recollection, and uncertainty about whose thumbprint it is remain unchanged."
+          },
+          "objections": [],
+          "pre_existing": [],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "a564a5612b4af3f0f9032f49f1c152facf3043dc8be5f9c596303521bf8c01f4",
+          "diff_sha256": "5009f929080411cef3044ef356cb485f6e5a0eecdff28798195823325c029e9a",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "tie",
+            "candidate_slot": "RIGHT",
+            "vote": "TIE"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "The two uses of “that” give LEFT a slightly more measured opening. RIGHT moves a little faster, but both pause at the same decisive sentence, “What I remember is smaller.”",
+            "In both drafts, the precise location of the thumbprint makes the final uncertainty more striking. The narrator can say exactly where the mark is but cannot say who left it."
+          ],
+          "original_sha256": "2a9a8529c570b9b4a500cd7d0adb5fba233105b68f08fb2e97122997526e34d1",
+          "reviewed_text_sha256": "a564a5612b4af3f0f9032f49f1c152facf3043dc8be5f9c596303521bf8c01f4"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "B": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, beside the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "C": "I recently found a date slip inside a book my mother kept on a blue shelf. How easy it would be to write that the whole shelf came back to me. I remember the blue. At the foot of the slip, beside the last date, there’s still a greasy thumbprint. I don’t know whose it is.",
+          "D": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, beside the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "E": "The other day I found the date slip in the book that my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+          "F": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is."
+        },
+        "origins": {
+          "A": "conservative",
+          "B": "expressive",
+          "C": "radical",
+          "D": "explanatory",
+          "E": "original",
+          "F": "narrative"
+        },
+        "choice": "B",
+        "reason": "B and D are identical. F comes closest among the distinct versions. Its “next to” sounds more conversational, but “beside the last date” gives the sentence a smoother rhythm as the eye moves down the slip to the thumbprint. That small mark pays off “What I remember is smaller.”"
+      },
+      "calls": 14,
+      "usage": {
+        "inputTokens": 283635,
+        "outputTokens": 1652,
+        "cacheReadInputTokens": 9600,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    }
+  },
+  "pools": {
+    "drafts": {
+      "versions": {
+        "original": "# The return slip\n\nThe other day I found the date slip in the book that my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.\n",
+        "restrained": "# The return slip\n\nThe other day I found the date slip in the book that my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.\n",
+        "balanced": "# The return slip\n\nThe other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.\n",
+        "bold": "# The return slip\n\nThe other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.\n",
+        "radical": "# The return slip\n\nThe other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, beside the last date, there is a greasy thumbprint. I cannot tell whose it is.\n"
+      },
+      "context": "",
+      "votes": [
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": false,
+          "order": {
+            "A": [
+              "radical"
+            ],
+            "B": [
+              "balanced"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "restrained"
+            ],
+            "E": [
+              "original"
+            ]
+          },
+          "choice": "A",
+          "picked": [
+            "radical"
+          ],
+          "reason": "“Beside the last date” flows more easily than C’s “next to the last date.” The softer rhythm keeps the narrator’s attention on the thumbprint and gives the final admission room to register."
+        },
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": true,
+          "order": {
+            "A": [
+              "original"
+            ],
+            "B": [
+              "restrained"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "balanced"
+            ],
+            "E": [
+              "radical"
+            ]
+          },
+          "choice": "D",
+          "picked": [
+            "balanced"
+          ],
+          "reason": "“The book my mother kept” flows naturally. Compared with C, the slight pause in “say that the slip” gives the narrator time to weigh the larger claim before the quiet correction, “What I remember is smaller.”"
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": false,
+          "order": {
+            "A": [
+              "radical"
+            ],
+            "B": [
+              "balanced"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "restrained"
+            ],
+            "E": [
+              "original"
+            ]
+          },
+          "choice": "A",
+          "picked": [
+            "radical"
+          ],
+          "reason": "A and C both drop the optional 'that's, so 'the book my mother kept' and 'easy to say the slip brought' keep the plain, quiet cadence that suits this small observation. B, D and E add 'that' and slow the lines without adding any precision. A edges out C with 'beside the last date' rather than 'next to the last date.' The single word is as exact, quieter and more in keeping with the narrator's restrained voice, and it keeps the sentence from sagging just before the thumbprint."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": true,
+          "order": {
+            "A": [
+              "original"
+            ],
+            "B": [
+              "restrained"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "balanced"
+            ],
+            "E": [
+              "radical"
+            ]
+          },
+          "choice": "E",
+          "picked": [
+            "radical"
+          ],
+          "reason": "E drops both optional 'that's ('the book my mother kept', 'say the slip brought'), which keeps the plain, quiet voice moving. Its closest rival, C, makes the same cuts but keeps 'next to the last date', which can be misread as 'the second-to-last date'. E's 'beside the last date' removes that ambiguity and places the thumbprint exactly, which matters because the essay turns on that small detail. A, B and D keep one or both 'that's, which slows the rhythm without adding meaning."
+        }
+      ]
+    },
+    "selector": {
+      "versions": {
+        "conservative": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+        "expressive": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, beside the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+        "radical": "I recently found a date slip inside a book my mother kept on a blue shelf. How easy it would be to write that the whole shelf came back to me. I remember the blue. At the foot of the slip, beside the last date, there’s still a greasy thumbprint. I don’t know whose it is.",
+        "explanatory": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, beside the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+        "original": "The other day I found the date slip in the book that my mother kept on the blue shelf. It would be easy to say that the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is.",
+        "narrative": "The other day I found the date slip in the book my mother kept on the blue shelf. It would be easy to say the slip brought the whole shelf back. What I remember is smaller. At the bottom of the slip, next to the last date, there is a greasy thumbprint. I cannot tell whose it is."
+      },
+      "context": "# The return slip\n\n[PASSAGE]\n",
+      "votes": [
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": false,
+          "order": {
+            "A": [
+              "narrative"
+            ],
+            "B": [
+              "expressive",
+              "explanatory"
+            ],
+            "C": [
+              "original"
+            ],
+            "D": [
+              "radical"
+            ],
+            "E": [
+              "conservative"
+            ]
+          },
+          "choice": "B",
+          "picked": [
+            "expressive",
+            "explanatory"
+          ],
+          "reason": "“Beside the last date” has a quieter rhythm than A’s “next to the last date.” It lets the emphasis fall on “greasy thumbprint,” the small detail that gives the final uncertainty its force."
+        },
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": true,
+          "order": {
+            "A": [
+              "conservative"
+            ],
+            "B": [
+              "radical"
+            ],
+            "C": [
+              "original"
+            ],
+            "D": [
+              "expressive",
+              "explanatory"
+            ],
+            "E": [
+              "narrative"
+            ]
+          },
+          "choice": "D",
+          "picked": [
+            "expressive",
+            "explanatory"
+          ],
+          "reason": "“What I remember is smaller” prepares us for the thumbprint, and the last sentence leaves its meaning open. E comes closest, but “next to the last date” briefly suggests the second-to-last date. “Beside” keeps the eye on the print."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": false,
+          "order": {
+            "A": [
+              "narrative"
+            ],
+            "B": [
+              "expressive",
+              "explanatory"
+            ],
+            "C": [
+              "original"
+            ],
+            "D": [
+              "radical"
+            ],
+            "E": [
+              "conservative"
+            ]
+          },
+          "choice": "A",
+          "picked": [
+            "narrative"
+          ],
+          "reason": "D is out: it replaces 'What I remember is smaller' with 'I remember the blue', which undercuts the turn toward the thumbprint. It also makes the book and shelf indefinite and adds 'still'. That leaves A, B, C and E, which are nearly identical. C and E add 'that' clauses ('the book that my mother kept', 'say that the slip'), which slow the casual rhythm set by 'The other day'. The closest rival is B, which differs from A only in using 'beside' for 'next to'. 'Beside' is slightly more polished and literary, but A's 'next to' fits the plain, conversational voice. It also keeps the thumbprint image unadorned, so the small detail lands on its own weight. A is the leanest faithful version."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": true,
+          "order": {
+            "A": [
+              "conservative"
+            ],
+            "B": [
+              "radical"
+            ],
+            "C": [
+              "original"
+            ],
+            "D": [
+              "expressive",
+              "explanatory"
+            ],
+            "E": [
+              "narrative"
+            ]
+          },
+          "choice": "D",
+          "picked": [
+            "expressive",
+            "explanatory"
+          ],
+          "reason": "B is out because it changes the claim. 'I remember the blue' replaces the pivot 'What I remember is smaller', and 'still' adds a detail not in the other versions. A, C, D and E say the same thing and differ only in small connective words. C ('that my mother kept', 'say that') and A ('say that') are slightly baggier. The real contest is D against E, which differ in a single phrase. D's 'beside the last date' is tighter than E's 'next to the last date'. It also lets the sentence settle on the thumbprint without the extra beat. E's 'next to' is more conversational and might fit the plain voice a bit better, but D keeps the same plainness while moving more quickly toward the unanswerable last line."
+        }
+      ]
+    }
+  }
+}

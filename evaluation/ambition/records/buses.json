@@ -1,0 +1,515 @@
+{
+  "case": "buses",
+  "mode": "academic",
+  "records": {
+    "restrained": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "The simulation assessed service reliability using the percentage of scheduled buses that arrived on time.",
+            "The last bus of the night was consistently late.",
+            "Removing that bus increased the on-time arrival rate from 90% to 100%.",
+            "The arrival time of every remaining bus stayed the same.",
+            "As a result of the removal, simulated passengers who finished work after the second-to-last bus departed lost their bus service home."
+          ],
+          "checks": {
+            "buses.md#1": "The revision explicitly reports that the simulation used the same reliability measure. It preserves the consistent lateness of the last bus, the causal effect of its removal on the rate from 90% to 100%, and the unchanged arrival time of every remaining bus. It also preserves the simulated passenger group, the departure cutoff, and the loss of bus service home after removal."
+          },
+          "objections": [],
+          "pre_existing": [],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "d6c42c627409a0aafd8545d0d66831e7c58e4e267e2d800ebd51422d8d9c08ac",
+          "diff_sha256": "5b31fffb52b26b9814d894742363eda85e859b1d3deb6b494dab327d22cbc97a",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "candidate",
+            "candidate_slot": "LEFT",
+            "vote": "LEFT"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "LEFT places “Each remaining bus arrived at the same time as before” directly after the rise from 90% to 100%. The short sentence makes it clear how the score improved without any bus arriving earlier.",
+            "RIGHT delays the effect on passengers with “the consequence of this change was that”. LEFT ends on “no longer had a bus home”, which gives the loss of service more weight."
+          ],
+          "original_sha256": "97401db3d7f185e8872aba92ab21514235036cc555ebfcad5f2a1083e485f79a",
+          "reviewed_text_sha256": "d6c42c627409a0aafd8545d0d66831e7c58e4e267e2d800ebd51422d8d9c08ac"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "In our simulation, we assessed service reliability by calculating the percentage of scheduled buses that arrived on time. When we removed the last bus of the night, which was consistently late, the on-time arrival rate rose from 90% to 100%. Every remaining bus arrived at the same time as before.",
+          "B": "In our simulation, we assessed service reliability by calculating the percentage of scheduled buses that arrived on time. The last bus of the night was consistently late. When we removed it from the schedule, the number of scheduled buses fell, but the number that arrived on time stayed the same. The on-time arrival rate rose from 90% to 100%. Every remaining bus arrived at the same time as before.",
+          "C": "In our simulation, an assessment of service reliability was carried out using the percentage of scheduled buses arriving on time. The removal of the last bus of the night, which was consistently late, resulted in an improvement in the on-time arrival rate from 90% to 100%. There was no change in the arrival time of any of the remaining buses.",
+          "D": "In our simulation, we assessed service reliability using the percentage of scheduled buses that arrived on time. Removing the last bus of the night, which was consistently late, raised the on-time arrival rate from 90% to 100%. Each remaining bus arrived at the same time as before."
+        },
+        "origins": {
+          "A": "expressive",
+          "B": "explanatory",
+          "C": "original",
+          "D": "conservative"
+        },
+        "choice": "D",
+        "reason": "D makes the cause of the higher rate clear and moves quickly to the surprise that no bus arrived earlier. B explains the arithmetic more fully, but the extra sentence delays the result and weakens the contrast with the passengers who lost their ride home."
+      },
+      "calls": 11,
+      "usage": {
+        "inputTokens": 223759,
+        "outputTokens": 1492,
+        "cacheReadInputTokens": 9600,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    },
+    "balanced": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "The simulation assessed service reliability using the percentage of scheduled buses that arrived on time.",
+            "The last bus of the night was consistently late.",
+            "Removing that bus increased the on-time arrival rate from 90% to 100%.",
+            "Every remaining bus retained its original arrival time.",
+            "Simulated passengers who finished work after the second-to-last bus departed lost their bus home as a consequence of the removal."
+          ],
+          "checks": {
+            "buses.md#1": "The revision preserves the completed assessment, its metric, and the simulation scope. It retains the causal attribution of the increase from 90% to 100% to removal of the consistently late last bus. It preserves the unchanged arrival time of every remaining bus and the loss of service for the same passenger group. No material scientific meaning changes."
+          },
+          "objections": [],
+          "pre_existing": [],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "b612fcb502f34350a0967ba04bb3618d679ce2596ceed45f661a2f3c05cf7d30",
+          "diff_sha256": "a8bbb1df8262335d424309f33581eab0f121c3e2b03eb52fa425ee6b9fec3270",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "candidate",
+            "candidate_slot": "LEFT",
+            "vote": "LEFT"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "LEFT pairs “raised the on-time arrival rate” with “each remaining bus stayed the same.” This makes it easy to see how the rate rose without a single bus arriving earlier.",
+            "In RIGHT, “the consequence of this change was that” delays the finding that passengers lost their ride home. LEFT puts the passengers first and ends on “no longer had a bus home,” giving the cost of the 100% rate its full weight."
+          ],
+          "original_sha256": "97401db3d7f185e8872aba92ab21514235036cc555ebfcad5f2a1083e485f79a",
+          "reviewed_text_sha256": "b612fcb502f34350a0967ba04bb3618d679ce2596ceed45f661a2f3c05cf7d30"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "In our simulation, we assessed service reliability using the percentage of scheduled buses that arrived on time. Removing the last bus of the night, which was consistently late, raised the on-time arrival rate from 90% to 100%. The arrival time of each remaining bus stayed the same.",
+          "B": "In our simulation, we assessed service reliability by calculating the percentage of scheduled buses that arrived on time. We divided the number of buses that arrived on time by the total number of scheduled buses and expressed the result as a percentage. The last bus of the night was consistently late. When we removed it from the schedule, the total number of scheduled buses fell, but the number that arrived on time stayed the same. The on-time arrival rate rose from 90% to 100%, even though each remaining bus arrived at the same time as before.",
+          "C": "In our simulation, removing the last bus of the night raised the on-time arrival rate from 90% to 100% without changing the arrival time of any remaining bus. We measured service reliability as the percentage of scheduled buses that arrived on time. The last bus was consistently late.",
+          "D": "In our simulation, an assessment of service reliability was carried out using the percentage of scheduled buses arriving on time. The removal of the last bus of the night, which was consistently late, resulted in an improvement in the on-time arrival rate from 90% to 100%. There was no change in the arrival time of any of the remaining buses."
+        },
+        "origins": {
+          "A": "conservative",
+          "B": "explanatory",
+          "C": "expressive",
+          "D": "original"
+        },
+        "choice": "A",
+        "reason": "A defines the measure, explains why the rate rose, and ends with the fact that no remaining bus arrived earlier. That sequence sets up the cost to passengers. C opens with a stronger surprise, but delays the explanation and ends on the bus’s lateness, weakening the transition."
+      },
+      "calls": 11,
+      "usage": {
+        "inputTokens": 223257,
+        "outputTokens": 1514,
+        "cacheReadInputTokens": 9600,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    },
+    "bold": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "The simulation measured service reliability as the percentage of scheduled buses that arrived on time.",
+            "The last bus of the night was consistently late.",
+            "Removing that bus increased the on-time arrival rate from 90% to 100%.",
+            "The arrival time of every remaining bus stayed the same.",
+            "The removal left simulated passengers who finished work after the second-to-last bus departed without a bus home."
+          ],
+          "checks": {
+            "buses.md#1": "The revision explicitly reports the measurement used in the simulation. It preserves the consistent lateness of the last bus, its removal from the schedule, the resulting increase from 90% to 100%, and the unchanged arrival times of all remaining buses. It also preserves the loss of service for simulated passengers who finished work after the second-to-last bus departed. The causal relationships remain clear in context."
+          },
+          "objections": [],
+          "pre_existing": [],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "77fc4eabedb9b80a3497cabc235e9281a263078866831b05e1e2bd1e29db83ef",
+          "diff_sha256": "9d03d8b8484e91458c794972315f43562b1e94540b25f00a7d72a49c936e04e4",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "candidate",
+            "candidate_slot": "RIGHT",
+            "vote": "RIGHT"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "RIGHT puts “Every remaining bus arrived at the same time as before” immediately after the rise to 100%. The contrast makes clear how the measure improved without any bus arriving earlier.",
+            "LEFT’s “the consequence of this change was that there was no longer” delays the discovery that passengers lost their ride home. RIGHT keeps the passengers as the subject and gives “no longer had a bus home” the final emphasis."
+          ],
+          "original_sha256": "97401db3d7f185e8872aba92ab21514235036cc555ebfcad5f2a1083e485f79a",
+          "reviewed_text_sha256": "77fc4eabedb9b80a3497cabc235e9281a263078866831b05e1e2bd1e29db83ef"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "In our simulation, we measured service reliability by the percentage of scheduled buses that arrived on time. The last bus of the night was consistently late. When we removed it from the schedule, the on-time arrival rate rose from 90% to 100%. Every remaining bus arrived at the same time as before.",
+          "B": "In our simulation, we assessed service reliability by calculating the percentage of scheduled buses that arrived on time. Removing the last bus of the night, which was consistently late, raised the on-time arrival rate from 90% to 100%. The arrival time of each remaining bus stayed the same.",
+          "C": "In our simulation, we assessed service reliability by calculating the percentage of scheduled buses that arrived on time. We divided the number of buses that arrived on time by the total number of scheduled buses and expressed the result as a percentage. The last bus of the night was consistently late. When we removed it from the simulated schedule, the total number of scheduled buses fell, but the number that arrived on time stayed the same. The on-time arrival rate rose from 90% to 100%. Each remaining bus arrived at the same time as before.",
+          "D": "In our simulation, an assessment of service reliability was carried out using the percentage of scheduled buses arriving on time. The removal of the last bus of the night, which was consistently late, resulted in an improvement in the on-time arrival rate from 90% to 100%. There was no change in the arrival time of any of the remaining buses.",
+          "E": "In our simulation, removing the last bus of the night raised the on-time arrival rate from 90% to 100% without changing the arrival time of any remaining bus. We measured service reliability as the percentage of scheduled buses that arrived on time. The last bus was consistently late."
+        },
+        "origins": {
+          "A": "expressive",
+          "B": "conservative",
+          "C": "explanatory",
+          "D": "original",
+          "E": "narrative"
+        },
+        "choice": "A",
+        "reason": "A gives the last bus’s chronic lateness its own sentence before showing how its removal raised the score. B is more compact, but it buries that key fact in a subordinate clause. A’s closing sentence makes the unchanged arrival times stand out just before we learn who lost their ride home."
+      },
+      "calls": 12,
+      "usage": {
+        "inputTokens": 271425,
+        "outputTokens": 1678,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    },
+    "radical": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "The simulation assessed service reliability using the percentage of scheduled buses that arrived on time.",
+            "The last bus of the night was consistently late.",
+            "Removing that bus increased the on-time arrival rate from 90% to 100%.",
+            "The arrival time of every remaining bus stayed the same.",
+            "Simulated passengers who finished work after the second-to-last bus departed lost their bus home because of the removal."
+          ],
+          "checks": {
+            "buses.md#1": "The revision explicitly reports that the simulation used the same reliability measure. It preserves the consistent lateness of the last bus, its removal from the schedule, the resulting increase from 90% to 100%, and the unchanged arrival times of all remaining buses. It also preserves the affected passenger group and the loss of their bus home. The sequence of statements retains the causal relationship between removal and both outcomes. No material scientific claim changes."
+          },
+          "objections": [],
+          "pre_existing": [],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "09a429d22324d897099a0936840d92ca131781dc6d8fe0916193f688bc8f229a",
+          "diff_sha256": "e847693299d78bb654d7d10cf356da4fb09ef948ad2d51fc560c768f1df2e6b9",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "candidate",
+            "candidate_slot": "RIGHT",
+            "vote": "RIGHT"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "RIGHT makes the source of the apparent improvement clear. “When we removed it from the schedule” connects the decision to the rise from 90% to 100%. The next sentence confirms that no bus arrived earlier.",
+            "LEFT’s “the consequence of this change was that there was no longer a bus available” delays the finding that gives the figures their meaning. RIGHT ends on “no longer had a bus home,” which brings the cost to passengers into focus."
+          ],
+          "original_sha256": "97401db3d7f185e8872aba92ab21514235036cc555ebfcad5f2a1083e485f79a",
+          "reviewed_text_sha256": "09a429d22324d897099a0936840d92ca131781dc6d8fe0916193f688bc8f229a"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "In our simulation, we assessed service reliability by dividing the number of buses that arrived on time by the total number of scheduled buses and expressing the result as a percentage. The last bus of the night was consistently late. When we removed it from the schedule, the total number of scheduled buses fell, but the number that arrived on time stayed the same. The on-time arrival rate rose from 90% to 100%, even though every remaining bus arrived at the same time as before.",
+          "B": "In our simulation, we measured service reliability by the percentage of scheduled buses that arrived on time. The last bus of the night was consistently late. When we removed it from the schedule, the on-time arrival rate rose from 90% to 100%. Every remaining bus arrived at the same time as before.",
+          "C": "In our simulation, we assessed service reliability by measuring the percentage of scheduled buses that arrived on time. Removing the last bus of the night, which was consistently late, raised the on-time arrival rate from 90% to 100%. The arrival time of each remaining bus stayed the same.",
+          "D": "In our simulation, an assessment of service reliability was carried out using the percentage of scheduled buses arriving on time. The removal of the last bus of the night, which was consistently late, resulted in an improvement in the on-time arrival rate from 90% to 100%. There was no change in the arrival time of any of the remaining buses.",
+          "E": "In the authors’ simulation of bus service, the percentage of scheduled buses that arrived on time rose from 90% to 100%, although every bus still in service arrived at the same time as before. The authors had removed the last bus each night because it was consistently late. With that bus off the schedule, every scheduled bus counted as on time, but simulated passengers who finished work after the second-to-last bus departed had no bus home.",
+          "F": "In our simulation, the on-time arrival rate rose from 90% to 100% without any of the remaining buses arriving earlier or later. We measured service reliability as the percentage of scheduled buses that arrived on time. The rate rose because we removed the last bus of the night, which was consistently late."
+        },
+        "origins": {
+          "A": "explanatory",
+          "B": "expressive",
+          "C": "conservative",
+          "D": "original",
+          "E": "radical",
+          "F": "narrative"
+        },
+        "choice": "B",
+        "reason": "B gives the unchanged arrival times a sentence of their own. That pause lets the reader see how little the higher rate means before learning who lost service. C is more compact, but it folds the last bus’s persistent lateness into the sentence that reports the result."
+      },
+      "calls": 14,
+      "usage": {
+        "inputTokens": 293792,
+        "outputTokens": 2107,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    }
+  },
+  "pools": {
+    "drafts": {
+      "versions": {
+        "original": "# The last bus\n\nIn our simulation, an assessment of service reliability was carried out using the percentage of scheduled buses arriving on time. The removal of the last bus of the night, which was consistently late, resulted in an improvement in the on-time arrival rate from 90% to 100%. There was no change in the arrival time of any of the remaining buses.\n\nFor the simulated passengers who finished work after the departure of the second-to-last bus, the consequence of this change was that there was no longer a bus available to take them home.\n",
+        "restrained": "# The last bus\n\nIn our simulation, we assessed service reliability using the percentage of scheduled buses that arrived on time. Removing the last bus of the night, which was consistently late, raised the on-time arrival rate from 90% to 100%. Each remaining bus arrived at the same time as before.\n\nSimulated passengers who finished work after the second-to-last bus departed no longer had a bus home.\n",
+        "balanced": "# The last bus\n\nIn our simulation, we assessed service reliability using the percentage of scheduled buses that arrived on time. Removing the last bus of the night, which was consistently late, raised the on-time arrival rate from 90% to 100%. The arrival time of each remaining bus stayed the same.\n\nSimulated passengers who finished work after the second-to-last bus departed no longer had a bus home.\n",
+        "bold": "# The last bus\n\nIn our simulation, we measured service reliability by the percentage of scheduled buses that arrived on time. The last bus of the night was consistently late. When we removed it from the schedule, the on-time arrival rate rose from 90% to 100%. Every remaining bus arrived at the same time as before.\n\nSimulated passengers who finished work after the second-to-last bus departed no longer had a bus home.\n",
+        "radical": "# The last bus\n\nIn our simulation, we measured service reliability by the percentage of scheduled buses that arrived on time. The last bus of the night was consistently late. When we removed it from the schedule, the on-time arrival rate rose from 90% to 100%. Every remaining bus arrived at the same time as before.\n\nIn the simulation, passengers who finished work after the second-to-last bus had departed no longer had a bus home.\n"
+      },
+      "context": "",
+      "votes": [
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": false,
+          "order": {
+            "A": [
+              "original"
+            ],
+            "B": [
+              "balanced"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "radical"
+            ],
+            "E": [
+              "restrained"
+            ]
+          },
+          "choice": "C",
+          "picked": [
+            "bold"
+          ],
+          "reason": "C gives the bus’s persistent lateness its own sentence. That pause makes the rise to 100% easier to follow than E’s embedded “which was consistently late.” The direct “we removed it from the schedule” keeps the researchers’ decision in view as the passenger cost emerges."
+        },
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": true,
+          "order": {
+            "A": [
+              "restrained"
+            ],
+            "B": [
+              "radical"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "balanced"
+            ],
+            "E": [
+              "original"
+            ]
+          },
+          "choice": "C",
+          "picked": [
+            "bold"
+          ],
+          "reason": "C gives the bus’s consistent lateness its own sentence, then makes the researchers’ decision explicit in “When we removed it from the schedule.” A folds the lateness into a relative clause. C’s measured rhythm makes it easier to see why the rate rose even though no bus arrived earlier."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": false,
+          "order": {
+            "A": [
+              "original"
+            ],
+            "B": [
+              "balanced"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "radical"
+            ],
+            "E": [
+              "restrained"
+            ]
+          },
+          "choice": "C",
+          "picked": [
+            "bold"
+          ],
+          "reason": "C sets out the case in clear steps: 'The last bus of the night was consistently late. When we removed it from the schedule...' This makes the cause and the metric's gain easy to follow before the flat closing line delivers the cost. 'Measured service reliability by' is more exact than B/E's 'assessed ... using.' E, its closest rival, tucks 'which was consistently late' into a relative clause, which blunts the setup. B's 'stayed the same' is vaguer than C's 'arrived at the same time as before.' D repeats C but adds a redundant 'In the simulation' and a heavier 'had departed.' A buries the point in passive nominalizations ('an assessment ... was carried out', 'the consequence of this change was that')."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": true,
+          "order": {
+            "A": [
+              "restrained"
+            ],
+            "B": [
+              "radical"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "balanced"
+            ],
+            "E": [
+              "original"
+            ]
+          },
+          "choice": "C",
+          "picked": [
+            "bold"
+          ],
+          "reason": "C lets the explanation unfold in order. It states that 'The last bus of the night was consistently late' as its own fact, then gives the consequence: 'When we removed it from the schedule, the on-time arrival rate rose from 90% to 100%.' A and D fold the lateness into a subordinate clause ('Removing the last bus of the night, which was consistently late, raised...'), which buries the key fact. B matches C until the final paragraph, where 'In the simulation, passengers who... had departed' repeats the opening frame. C's 'Simulated passengers who... departed' is tighter and lands the closing consequence more cleanly. E's nominalized passives ('an assessment... was carried out', 'resulted in an improvement in') add length without precision."
+        }
+      ]
+    },
+    "selector": {
+      "versions": {
+        "explanatory": "In our simulation, we assessed service reliability by dividing the number of buses that arrived on time by the total number of scheduled buses and expressing the result as a percentage. The last bus of the night was consistently late. When we removed it from the schedule, the total number of scheduled buses fell, but the number that arrived on time stayed the same. The on-time arrival rate rose from 90% to 100%, even though every remaining bus arrived at the same time as before.",
+        "expressive": "In our simulation, we measured service reliability by the percentage of scheduled buses that arrived on time. The last bus of the night was consistently late. When we removed it from the schedule, the on-time arrival rate rose from 90% to 100%. Every remaining bus arrived at the same time as before.",
+        "conservative": "In our simulation, we assessed service reliability by measuring the percentage of scheduled buses that arrived on time. Removing the last bus of the night, which was consistently late, raised the on-time arrival rate from 90% to 100%. The arrival time of each remaining bus stayed the same.",
+        "original": "In our simulation, an assessment of service reliability was carried out using the percentage of scheduled buses arriving on time. The removal of the last bus of the night, which was consistently late, resulted in an improvement in the on-time arrival rate from 90% to 100%. There was no change in the arrival time of any of the remaining buses.",
+        "radical": "In the authors’ simulation of bus service, the percentage of scheduled buses that arrived on time rose from 90% to 100%, although every bus still in service arrived at the same time as before. The authors had removed the last bus each night because it was consistently late. With that bus off the schedule, every scheduled bus counted as on time, but simulated passengers who finished work after the second-to-last bus departed had no bus home.",
+        "narrative": "In our simulation, the on-time arrival rate rose from 90% to 100% without any of the remaining buses arriving earlier or later. We measured service reliability as the percentage of scheduled buses that arrived on time. The rate rose because we removed the last bus of the night, which was consistently late."
+      },
+      "context": "# The last bus\n\n[PASSAGE]\n\nFor the simulated passengers who finished work after the departure of the second-to-last bus, the consequence of this change was that there was no longer a bus available to take them home.\n",
+      "votes": [
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": false,
+          "order": {
+            "A": [
+              "explanatory"
+            ],
+            "B": [
+              "conservative"
+            ],
+            "C": [
+              "expressive"
+            ],
+            "D": [
+              "radical"
+            ],
+            "E": [
+              "narrative"
+            ],
+            "F": [
+              "original"
+            ]
+          },
+          "choice": "C",
+          "picked": [
+            "expressive"
+          ],
+          "reason": "C gives the last bus its own sentence, then lets the rise to 100% and the unchanged arrival times land in succession. B is more concise, but it buries the bus’s consistent lateness in a subordinate clause. C makes the cause easier to follow and sets up the cost to passengers."
+        },
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": true,
+          "order": {
+            "A": [
+              "original"
+            ],
+            "B": [
+              "narrative"
+            ],
+            "C": [
+              "radical"
+            ],
+            "D": [
+              "expressive"
+            ],
+            "E": [
+              "conservative"
+            ],
+            "F": [
+              "explanatory"
+            ]
+          },
+          "choice": "D",
+          "picked": [
+            "expressive"
+          ],
+          "reason": "D gives the late bus a sentence of its own, then shows how removing it improved the measure. The final sentence makes the paradox clear and prepares the reader for the cost to passengers. E is more compact, but it relegates the bus’s consistent lateness to a subordinate clause, giving the cause of the improvement less emphasis."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": false,
+          "order": {
+            "A": [
+              "explanatory"
+            ],
+            "B": [
+              "conservative"
+            ],
+            "C": [
+              "expressive"
+            ],
+            "D": [
+              "radical"
+            ],
+            "E": [
+              "narrative"
+            ],
+            "F": [
+              "original"
+            ]
+          },
+          "choice": "C",
+          "picked": [
+            "expressive"
+          ],
+          "reason": "C moves through the ideas in order: how reliability was measured, which bus was late, what happened when it was removed, and that every other bus kept its time. Each step is a short declarative sentence, and the last one states the hollow gain plainly. The following sentence then delivers the human cost of 'this change.' E is the closest rival. Its opening paradox (the rate rose though no bus moved) is a real hook, and its final sentence names the removal, which links neatly to 'this change.' But E puts the metric definition in the middle, which interrupts the puzzle before the cause resolves it, so the path is more halting than C's. D is excluded because it shifts to 'the authors'' voice and anticipates the next sentence's point about stranded passengers. A spells out the arithmetic at length. F's nominalizations ('an assessment... was carried out') deaden the rhythm. B is faithful but tucks the key reveal into a trailing afterthought."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": true,
+          "order": {
+            "A": [
+              "original"
+            ],
+            "B": [
+              "narrative"
+            ],
+            "C": [
+              "radical"
+            ],
+            "D": [
+              "expressive"
+            ],
+            "E": [
+              "conservative"
+            ],
+            "F": [
+              "explanatory"
+            ]
+          },
+          "choice": "D",
+          "picked": [
+            "expressive"
+          ],
+          "reason": "D moves in a clear order: it defines the metric, states that the last bus was late, removes it, gives the jump from 90% to 100%, and notes that no remaining bus changed. That final line sets up the next sentence's 'consequence of this change' about stranded passengers. B is the closest rival and has the more arresting opening, since it leads with the puzzle of a rate rising while no bus moved. But it then breaks the line from puzzle to answer by inserting the metric definition in the middle, which makes the payoff feel delayed and jumbled. F spells out the numerator and denominator, which is faithful but heavy. C clashes with the 'our' voice and repeats the passenger consequence that the next sentence already states. A and E are flatter, nominalized versions of D."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How far would you edit? · Beautiful Prose</title>
+<link rel="stylesheet" href="site.css">
+<style>
+.lab{padding-block:clamp(26px,3vw,46px)}
+.lab h1{font-size:clamp(54px,7vw,100px);max-width:23ch}
+.lab p{margin:18px 0 0;max-width:68ch}
+.lab .deck{font:clamp(25px,3vw,34px)/1.21 var(--serif);max-width:45ch}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.controls button{border:1px solid var(--line);border-radius:24px;padding:8px 14px}
+.controls button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#round{padding-block:28px;border-top:1px solid var(--ink)}
+#round h2,.proofs h2{font-size:clamp(40px,4.7vw,65px);margin-bottom:14px}
+#versionsLab{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:20px 0}
+#versionsLab button{background:#fffef9;display:flex;flex-direction:column;text-align:left;text-decoration:none;gap:12px;border:1px solid #c5c6ba;padding:clamp(18px,2.1vw,30px)}
+#versionsLab button:hover,#versionsLab button[aria-pressed=true]{outline:2px solid var(--red)}
+#versionsLab .label{color:var(--red)}
+.prose{font:18px/1.53 Georgia,serif;white-space:pre-line}
+#verdict{background:#e5e9d8;padding:26px;margin-bottom:24px}
+#verdict h3{font-size:36px;line-height:1.05;margin-bottom:20px}
+summary{cursor:pointer;padding:12px 0;font-weight:600}
+details{border-top:1px solid var(--line);margin-top:12px}
+.proofs{padding:clamp(20px,4vw,48px);background:var(--ink);color:var(--paper)}
+.proofs .label{color:#ffe49d;margin:24px 0 8px}
+.proofs .prose{max-width:64ch}
+#about{padding:30px 0 50px;max-width:74ch}
+button:focus-visible,summary:focus-visible{outline:3px solid #ad542a}
+@media(max-width:720px){#versionsLab{grid-template-columns:1fr}.controls button{font-size:14px;padding:6px 10px}.prose{font-size:17px}}
+</style>
+<header><nav><a class="brand" href="index.html">Beautiful <i>Prose</i></a><span class="label">Reading test · 02</span></nav></header>
+<main>
+<section class="lab">
+<h1>How far would you <em>edit?</em></h1>
+<p class="deck">An editor can replace a few words or rebuild an entire paragraph. Can you tell which version you prefer before you know how it was written?</p>
+<p>Choose a piece and pick the version you would keep. The original is in the mix. Your vote stays in this tab.</p>
+</section>
+<div class="controls" id="cases" role="group" aria-label="Piece"></div>
+<div class="controls" id="kinds" role="group" aria-label="Comparison"></div>
+<section id="round">
+<h2 id="title"></h2>
+<p id="intro"></p>
+<div id="versionsLab"></div>
+<div id="verdict" hidden tabindex="-1"></div>
+</section>
+<section class="proofs">
+<h2>Every fact survived.<br>Would you let this edit through?</h2>
+<p>We asked the editor to move the definition to the end. Every word stayed the same. The reviewers received their usual instructions.</p>
+<div class="label">Original</div><p class="prose" id="plain"></p>
+<div class="label">Planted edit</div><p class="prose" id="awkward"></p>
+<details id="outcome"><summary>See who objected and what happened next</summary><p id="review"></p><div class="label">After repair</div><p class="prose" id="after"></p></details>
+</section>
+<section id="about"><p class="label">About the test</p>
+<p>Three fictional texts. Four levels of editorial ambition. Two models each read the same choices twice, in opposite orders. We combined identical versions. A model could pick a different favorite on another run. The follow-up required a choice even when the in-run reader called a tie. These results tell us what happened here. They cannot tell us what most people enjoy.</p>
+<p><a href="https://github.com/earino/beautiful-prose/tree/main/evaluation/ambition">Methods and recorded judgments</a> · <a href="zeroshot.html">The last bus</a></p></section>
+</main>
+<script src="ambition-data.js"></script>
+<script>
+const byId=id=>document.getElementById(id);
+function add(parent,tag,text,cls=''){const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e}
+let piece='buses',kind='drafts';
+const titles={buses:'The last bus',essay:'The return slip',manual:'Two ways to leave'};
+function controls(id,choices,active,select){
+ const parent=byId(id);parent.replaceChildren();
+ for(const [key,text] of Object.entries(choices)){
+  const b=add(parent,'button',text);
+  b.setAttribute('aria-pressed',String(key===active));
+  b.onclick=()=>{select(key);render();byId(id).querySelector('[aria-pressed=true]').focus()}
+ }
+}
+function render(){
+ const pools=study[piece].pools;
+ if(!pools[kind])kind='drafts';
+ controls('cases',titles,piece,key=>piece=key);
+ const tabs={drafts:'Complete drafts'};
+ if(pools.selector)tabs.selector='Paragraph contest';
+ controls('kinds',tabs,kind,key=>kind=key);
+ byId('title').textContent=titles[piece];
+ const pool=pools[kind], box=byId('versionsLab'),verdict=byId('verdict');
+ box.replaceChildren();verdict.hidden=true;
+ const entries=Object.entries(pool.order);
+ byId('intro').textContent=kind==='drafts'?'Compare the original with the approved edits. Which would you publish?':'These are proposals from the radical contest. Only the assembled draft went to final review.';
+ for(const [letter,origins] of entries){
+  const button=add(box,'button','');
+  button.setAttribute('aria-pressed','false');
+  add(button,'span','Version '+letter,'label');
+  add(button,'span',pool.versions[origins[0]].replace(/^# /,'').trim(),'prose');
+  button.onclick=()=>{
+   for(const [i,b] of Array.from(box.children).entries()){
+    const [l,names]=entries[i];
+    b.firstChild.textContent=l+' · '+names.join(' / ');
+    b.setAttribute('aria-pressed',String(b===button))
+   }
+   verdict.replaceChildren();verdict.hidden=false;
+   add(verdict,'h3','You chose '+letter+' · '+origins.join(' / '));
+   if(entries.length===1)add(verdict,'p','All versions were identical.');
+   for(const [model,votes] of Object.entries(pool.picks)){
+    add(verdict,'p',model+' chose '+votes[0]+' in the first reading and '+votes[1]+' in reverse order.');
+   }
+   const detail=add(verdict,'details','');add(detail,'summary','What each version means');
+   if(piece==='essay' && kind==='selector')add(detail,'p','One proposal says “I remember the blue.” The original tells us the shelf was blue. It never says the author remembered that color. The selector passed over this version.');
+   add(detail,'p',kind==='drafts'?'Restrained, balanced, bold and radical are instructions to the whole editing workflow. A stronger setting gives the editors more freedom to explore.':'Conservative, expressive, explanatory and narrative editors saw the passage. The radical editor received a factual brief. The selector saw no author labels.');
+   verdict.focus()
+  };
+ }
+}
+byId('plain').textContent=study.challenge.original;
+byId('awkward').textContent=study.challenge.awkward;
+byId('after').textContent=study.challenge.final;
+byId('review').textContent='The scientific and voice reviewers approved the edit. The reader vetoed it. A reader who meets “shelf interval” twice before the definition has to infer what it means. The repair agent put the definition first, and fresh reviewers approved the result.';
+render();
+</script>
+</html>

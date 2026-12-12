@@ -6,7 +6,7 @@ We wrote [a fictional example](buses.md) in which a bus operator can achieve per
 
 ## Recorded runs
 
-We ran both workflows with The Open Engine Company’s Zeroshot 17.8.0 and native Codex agents using GPT-6.3 Astra. The [recorded outputs](../../docs/last-bus.js) include the observed steps, blind options, selection, final text and independent reviews. They omit local paths and run identifiers.
+These recordings predate the [blind reader veto](../ambition/README.md). We ran both workflows with The Open Engine Company’s Zeroshot 17.8.0 and native Codex agents using GPT-6.3 Astra. The [recorded outputs](../../docs/last-bus.js) include the observed steps, blind options, selection, final text and independent reviews. They omit local paths and run identifiers.
 
 | Academic edit | Agent executions | Wall seconds | Native input tokens |
 | --- | ---: | ---: | ---: |

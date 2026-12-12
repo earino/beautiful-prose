@@ -32,6 +32,8 @@ Set [editorial ambition](skills/beautiful-prose/references/integration.md#editor
 
 Try `--ambition radical` with native Zeroshot competition. One editor receives a factual brief without the original paragraph. It has to work out how to explain the idea for itself. Its version competes with four other edits and the original. The default remains `balanced`.
 
+In native competition, a separate reader compares the complete drafts in random order. If the reader clearly prefers the original, the edit goes back for repair. A tie leaves the other reviewers to decide. [See the blind tests and the limits of the evidence](evaluation/ambition/README.md).
+
 ## Install
 
 Use Python 3.10+ on macOS or Linux and sign in to either Claude Code or Codex. **Claude Code alone can handle both editing and review.** You can use it without installing Codex or creating an OpenAI account. Keep the clone in a stable location.

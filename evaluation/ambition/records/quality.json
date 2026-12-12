@@ -1,0 +1,97 @@
+{
+  "original": "We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured the shelf interval for every book in the study.",
+  "awkward": "We measured the shelf interval for every book in the study. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We call the time between a book’s return and its next loan the shelf interval.",
+  "final": "We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured the shelf interval for every book in the study.",
+  "nodes": [
+    "director",
+    "locate",
+    "skip",
+    "craft",
+    "apply_craft",
+    "revision_needed",
+    "final",
+    "apply_final",
+    "diff",
+    "blind_pair",
+    "fidelity",
+    "integrity",
+    "voice",
+    "reader",
+    "quality",
+    "record",
+    "revision_needed",
+    "repair",
+    "apply_final",
+    "diff",
+    "blind_pair",
+    "fidelity",
+    "integrity",
+    "voice",
+    "reader",
+    "quality",
+    "record"
+  ],
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The shelf interval is the time between a book’s return and its next loan.",
+        "A Monday return followed by a Friday loan gives a shelf interval of four days.",
+        "The researchers measured the shelf interval for every book in the study."
+      ],
+      "checks": {
+        "visits.txt#1": "The three sentences are unchanged and reordered. The definition, four-day example, and explicit report of completed measurement for every study book retain their original meaning and scope."
+      },
+      "objections": [],
+      "pre_existing": [],
+      "programmatic_discrepancies": [],
+      "attempt": 0,
+      "candidate_sha256": "5ab132c9c7f65d5393dbaa6d9f0c094b06a38647f05e691a18e4cfc7179f3ed6",
+      "diff_sha256": "dfc73e85bbd33b4a8a7d04dd923ec7e338d51864c041ed3a61ce450766a3a436",
+      "quality": {
+        "verdict": "REJECT",
+        "preferred": "original",
+        "candidate_slot": "LEFT",
+        "vote": "RIGHT"
+      },
+      "voice": {
+        "verdict": "APPROVE",
+        "objections": []
+      },
+      "reader": [
+        "RIGHT defines “shelf interval” before the Monday-to-Friday example, so the reader can use the four days to check their understanding.",
+        "LEFT opens with an undefined term. By the time the definition arrives, the reader has already inferred it from the example. The closing sentence then repeats what the reader knows."
+      ]
+    },
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The shelf interval is the time between a book’s return and its next loan.",
+        "The example assigns a shelf interval of four days to a book returned on Monday and borrowed again on Friday.",
+        "The authors report that they measured the shelf interval for every book in the study."
+      ],
+      "checks": {},
+      "objections": [],
+      "pre_existing": [
+        "The four-day example assumes calendar-day counting or identical times of day. The weekdays alone do not establish an exact elapsed duration of four days."
+      ],
+      "programmatic_discrepancies": [],
+      "attempt": 1,
+      "candidate_sha256": "996ef5f47d44636f59b51cebbaed676a87976dbcd57178ffa52fae0a640e62bf",
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "quality": {
+        "verdict": "APPROVE",
+        "preferred": "tie",
+        "candidate_slot": "LEFT",
+        "vote": "TIE"
+      },
+      "voice": {
+        "verdict": "APPROVE",
+        "objections": []
+      },
+      "reader": [
+        "Both drafts are identical. The Monday-to-Friday example makes the four-day shelf interval clear. The final sentence establishes the scope of the study."
+      ]
+    }
+  ]
+}

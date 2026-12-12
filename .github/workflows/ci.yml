@@ -39,6 +39,8 @@ jobs:
         run: |
           isolated="$(mktemp -d)"
           HOME="$isolated" python -m unittest discover -s tests -v
+      - name: Verify the recorded editorial comparison offline
+        run: python evaluation/ambition/replay.py
       - name: Rebuild pinned resources and verify idempotent install
         if: matrix.python == '3.14'
         run: |

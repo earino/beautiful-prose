@@ -1,0 +1,521 @@
+{
+  "case": "manual",
+  "mode": "full",
+  "records": {
+    "restrained": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "Collection yield is the proportion of closed requests that ended in collection.",
+            "Collection and cancellation are the only closure outcomes and are mutually exclusive.",
+            "The numerator counts collected requests.",
+            "The denominator counts collected and cancelled requests.",
+            "Open requests are excluded from both counts."
+          ],
+          "checks": {
+            "measure.md#1": "The revised heading and calculation preserve the two mutually exclusive closure outcomes, the collection numerator, the combined collection and cancellation denominator, and the exclusion of open requests. The original defines a measure and does not report a completed calculation. The revision preserves that distinction."
+          },
+          "objections": [],
+          "pre_existing": [
+            "The original does not specify how to handle zero closed requests. The ratio is undefined in that case."
+          ],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "53637fe7964bb6e4fe2020c1e8817ed84615d364b00bd7de916d9280ddc782d8",
+          "diff_sha256": "98dd223dd93cd1115777ae10a387f3838c3f96cc5e01514ee3b6a60c03547b0d",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "candidate",
+            "candidate_slot": "LEFT",
+            "vote": "LEFT"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "LEFT identifies requests as the unit of count and gives the division in one complete sentence. The reader can calculate yield directly from the instructions.",
+            "RIGHT’s “Top: collected. Bottom: both exits” makes the reader reconstruct the fraction and infer what to count. “Open requests outside” also leaves the reader to infer that the exclusion applies to both counts."
+          ],
+          "original_sha256": "76091a0148bb5ef4b16062210ce1366bfa2722e9ddd6b74d0bffa26c594abd01",
+          "reviewed_text_sha256": "53637fe7964bb6e4fe2020c1e8817ed84615d364b00bd7de916d9280ddc782d8"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "To calculate collection yield, count only closed requests. Each request closed with either a collection or a cancellation, never both. Divide the number of requests that ended in collection by the total number that ended in collection or cancellation. Exclude open requests from both counts.",
+          "B": "Collection yield among closures. Divide the number of requests that ended in collection by the total number that ended in either collection or cancellation. The two outcomes are mutually exclusive. Exclude open requests.",
+          "C": "To calculate collection yield among closed requests, divide the number of requests that ended in collection by the total number that ended in either collection or cancellation. The two outcomes are mutually exclusive. Exclude open requests.",
+          "D": "Collection yield among closures. Top: collected. Bottom: both exits, collection and cancellation, mutually exclusive. Open requests outside."
+        },
+        "origins": {
+          "A": "explanatory",
+          "B": "expressive",
+          "C": "conservative",
+          "D": "original"
+        },
+        "choice": "A",
+        "reason": "A explains the two ways a request can close before giving the formula. Its plain phrase “never both” makes the rule clear. C is shorter, but its long opening sentence makes the reader work through the formula before learning why the two counts cannot overlap."
+      },
+      "calls": 11,
+      "usage": {
+        "inputTokens": 222207,
+        "outputTokens": 1136,
+        "cacheReadInputTokens": 9600,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    },
+    "balanced": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "Collection yield measures the proportion of closed requests that were collected.",
+            "The numerator counts collected requests.",
+            "The denominator counts collected and cancelled requests.",
+            "Collection and cancellation are mutually exclusive and cover all closures.",
+            "Open requests are excluded."
+          ],
+          "checks": {
+            "measure.md#1": "The revised title and definition preserve the original measure. The numerator is the number of collected requests. The denominator is the sum of collected and cancelled requests. Both versions specify two mutually exclusive closure outcomes and exclude open requests. Neither version reports a completed calculation."
+          },
+          "objections": [],
+          "pre_existing": [
+            "The original does not specify how to report collection yield when there are no closed requests. The fraction is undefined in that case."
+          ],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "267bc9bcfbca0d39f3d90e2604f16cb606ed4debfdf5cace4fab566402f531cb",
+          "diff_sha256": "a031695216360e96c1dcb2f73ae394645dbdd9bff951c61a40ef4c8bc2017364",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "candidate",
+            "candidate_slot": "LEFT",
+            "vote": "LEFT"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "LEFT gives the calculation in one sentence and makes clear that each closed request counts once. “Exclude open requests” settles which records to leave out.",
+            "In RIGHT, “Top” and “Bottom” assume the reader can picture a fraction. “Both exits” then makes the reader work out that the bottom number is the sum of the two counts."
+          ],
+          "original_sha256": "76091a0148bb5ef4b16062210ce1366bfa2722e9ddd6b74d0bffa26c594abd01",
+          "reviewed_text_sha256": "267bc9bcfbca0d39f3d90e2604f16cb606ed4debfdf5cace4fab566402f531cb"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "Collection yield is the proportion of closed requests that were collected. Count the collected requests and the cancelled requests separately. Each closed request belongs to only one of these categories. Add the two counts to get the total number of closed requests. Divide the number of collected requests by that total. Exclude open requests from the calculation.",
+          "B": "Collection yield is the fraction of closed requests that were collected. Divide the number of collected requests by the total number of collected and cancelled requests. Each closed request counts as either collected or cancelled, never both. Exclude open requests.",
+          "C": "To calculate collection yield among closed requests, divide the number of collected requests by the total number of collected and cancelled requests. A request cannot be both collected and cancelled. Exclude open requests.",
+          "D": "Collection yield among closures. Top: collected. Bottom: both exits, collection and cancellation, mutually exclusive. Open requests outside."
+        },
+        "origins": {
+          "A": "explanatory",
+          "B": "expressive",
+          "C": "conservative",
+          "D": "original"
+        },
+        "choice": "B",
+        "reason": "B defines the measure before giving the formula. C gets to the formula faster, but B makes clear that every closed request must count in exactly one category."
+      },
+      "calls": 11,
+      "usage": {
+        "inputTokens": 231241,
+        "outputTokens": 1128,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    },
+    "bold": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "Collection yield measures the proportion of closures that result in collection.",
+            "The numerator counts collections.",
+            "The denominator counts collections and cancellations.",
+            "Collection and cancellation are the only closure outcomes and are mutually exclusive.",
+            "Open requests are excluded."
+          ],
+          "checks": {
+            "measure.md#1": "The revised heading and definition preserve the population of closed requests. The numerator remains collected requests. The denominator remains the sum of collected and cancelled requests because the two outcomes are exhaustive and mutually exclusive. Open requests remain excluded. Both versions define the measure without reporting a completed calculation."
+          },
+          "objections": [],
+          "pre_existing": [
+            "The original does not specify how to report yield when there are no closed requests. The ratio is undefined in that case."
+          ],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "fb53cc0fa5ee04630de7eeeecc06852c61172a17dee6e8399cc85c1fd57af1f4",
+          "diff_sha256": "2863894ead4a061f1672362257dc41699f873097eb64915d30918513a424f2d4",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "candidate",
+            "candidate_slot": "RIGHT",
+            "vote": "RIGHT"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "LEFT’s “Top: collected. Bottom: both exits” asks the reader to reconstruct a fraction without seeing one. RIGHT states which count to divide by which total.",
+            "RIGHT’s “either collection or cancellation, never both” makes clear why each closed request counts once in the denominator."
+          ],
+          "original_sha256": "76091a0148bb5ef4b16062210ce1366bfa2722e9ddd6b74d0bffa26c594abd01",
+          "reviewed_text_sha256": "fb53cc0fa5ee04630de7eeeecc06852c61172a17dee6e8399cc85c1fd57af1f4"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "Collection yield among closures. Top: collected. Bottom: both exits, collection and cancellation, mutually exclusive. Open requests outside.",
+          "B": "Collection yield is the share of closed requests that ended in collection. To calculate it, divide the number of requests closed by collection by the sum of those closed by collection and those closed by cancellation. Each closed request counts in only one category. Exclude open requests.",
+          "C": "Collection yield is the share of closed requests that ended in collection. To calculate it, divide the number of requests closed by collection by the total number closed by collection or cancellation. Count each closed request once. Exclude open requests.",
+          "D": "To calculate collection yield among closures, divide the number of requests closed by collection by the total number closed by collection or cancellation. No request counts in both categories. Exclude open requests.",
+          "E": "Collection yield is the fraction of closed requests that closed by collection. To calculate it, first count the requests that closed by collection and those that closed by cancellation. Each closed request belongs to exactly one of these two groups. Exclude open requests. Add the two counts to get the total number of closed requests. Then divide the number of requests that closed by collection by that total."
+        },
+        "origins": {
+          "A": "original",
+          "B": "narrative",
+          "C": "expressive",
+          "D": "conservative",
+          "E": "explanatory"
+        },
+        "choice": "C",
+        "reason": "C defines the measure before giving the calculation. D is shorter and makes the two categories explicitly exclusive, but it asks readers to work through the formula to understand what the measure means."
+      },
+      "calls": 12,
+      "usage": {
+        "inputTokens": 250504,
+        "outputTokens": 1341,
+        "cacheReadInputTokens": 19200,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    },
+    "radical": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "verdict": "APPROVE",
+          "inventory": [
+            "Collection yield measures the proportion of closed requests that ended in collection.",
+            "Collection and cancellation are the only closure outcomes and are mutually exclusive.",
+            "The numerator counts collected requests.",
+            "The denominator counts collected and cancelled requests together.",
+            "Open requests are excluded."
+          ],
+          "checks": {
+            "measure.md#1": "The revised heading and definition preserve the population of closed requests. The numerator remains collected requests. The denominator remains the sum of collected and cancelled requests because these are the two mutually exclusive closure outcomes. Open requests remain excluded. Both versions define the calculation without claiming that anyone performed it."
+          },
+          "objections": [],
+          "pre_existing": [],
+          "programmatic_discrepancies": [],
+          "attempt": 0,
+          "candidate_sha256": "2ffa65e34571442b70da25ce869e4c9b1825990df4fd3e16277c4dcc0cb4c448",
+          "diff_sha256": "e6a43e3114606d7fa7d321fa0e4d7fec255353e52d2c0718ea18216da12ee230",
+          "quality": {
+            "verdict": "APPROVE",
+            "preferred": "candidate",
+            "candidate_slot": "LEFT",
+            "vote": "LEFT"
+          },
+          "voice": {
+            "verdict": "APPROVE",
+            "objections": []
+          },
+          "reader": [
+            "LEFT defines the measure and states exactly which counts to divide. The reader can calculate the yield without guessing what each count represents.",
+            "RIGHT uses “Top” and “Bottom” without displaying a fraction. The reader must infer the operation and work out that “both exits” means all closed requests."
+          ],
+          "original_sha256": "76091a0148bb5ef4b16062210ce1366bfa2722e9ddd6b74d0bffa26c594abd01",
+          "reviewed_text_sha256": "2ffa65e34571442b70da25ce869e4c9b1825990df4fd3e16277c4dcc0cb4c448"
+        }
+      ],
+      "contest": {
+        "options": {
+          "A": "Collection yield is the share of closed requests that ended in collection. A request can close by collection or cancellation, but never both. To calculate the yield, divide the number of requests closed by collection by the total number closed by either outcome. Exclude open requests.",
+          "B": "Collection yield is the fraction of closed requests that were closed by collection. To calculate it, first count the requests closed by collection and those closed by cancellation separately. Each closed request belongs to exactly one of these two groups. Add the two counts to get the total number of closed requests. Divide the number closed by collection by that total. Exclude open requests from both counts.",
+          "C": "Collection yield is the fraction of closed requests that ended in collection. To calculate it, divide the number of requests closed by collection by the total number closed by collection or cancellation. Each closed request counts in exactly one category. Exclude open requests.",
+          "D": "Collection yield is the share of closed requests that ended in collection. To calculate it, divide the number of requests closed by collection by the sum of the requests closed by collection and those closed by cancellation. Each closed request counts in only one category. Exclude open requests.",
+          "E": "To calculate collection yield among closures, divide the number of requests closed by collection by the total number of requests closed by collection or cancellation. No request counts in both categories. Exclude open requests.",
+          "F": "Collection yield among closures. Top: collected. Bottom: both exits, collection and cancellation, mutually exclusive. Open requests outside."
+        },
+        "origins": {
+          "A": "radical",
+          "B": "explanatory",
+          "C": "expressive",
+          "D": "narrative",
+          "E": "conservative",
+          "F": "original"
+        },
+        "choice": "A",
+        "reason": "A explains the two ways a request can close before giving the formula. This makes the denominator easy to understand and fits the heading. C names both outcomes in the formula, but the repetition slows the sentence and leaves the counting rule until afterward."
+      },
+      "calls": 14,
+      "usage": {
+        "inputTokens": 272812,
+        "outputTokens": 1496,
+        "cacheReadInputTokens": 19200,
+        "cacheCreationInputTokens": 0,
+        "complete": true
+      }
+    }
+  },
+  "pools": {
+    "drafts": {
+      "versions": {
+        "original": "# Two ways to leave\n\nCollection yield among closures. Top: collected. Bottom: both exits, collection and cancellation, mutually exclusive. Open requests outside.\n",
+        "restrained": "# Two ways a request can close\n\nTo calculate collection yield, count only closed requests. A request can close with either a collection or a cancellation, never both. Divide the number of requests that ended in collection by the total number that ended in collection or cancellation. Exclude open requests from both counts.\n",
+        "balanced": "# How to calculate collection yield\n\nCollection yield is the fraction of closed requests that were collected. Divide the number of collected requests by the total number of collected and cancelled requests. Each closed request counts as either collected or cancelled, never both. Exclude open requests.\n",
+        "bold": "# Collection yield among closed requests\n\nCollection yield is the share of closed requests that ended in collection. Each closed request ended in either collection or cancellation, never both. To calculate the yield, divide the number of requests that ended in collection by the total number of closed requests. Exclude open requests.\n",
+        "radical": "# Collection yield among closed requests\n\nCollection yield is the share of closed requests that ended in collection. A request can close by collection or cancellation, but never both. To calculate the yield, divide the number of requests that ended in collection by the total number of closed requests. Exclude open requests.\n"
+      },
+      "context": "",
+      "votes": [
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": false,
+          "order": {
+            "A": [
+              "balanced"
+            ],
+            "B": [
+              "restrained"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "radical"
+            ],
+            "E": [
+              "original"
+            ]
+          },
+          "choice": "D",
+          "picked": [
+            "radical"
+          ],
+          "reason": "D’s “A request can close” breaks the repetition of “closed requests” and “ended in” in C. The change in rhythm makes the two outcomes easy to grasp before the calculation."
+        },
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": true,
+          "order": {
+            "A": [
+              "original"
+            ],
+            "B": [
+              "radical"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "restrained"
+            ],
+            "E": [
+              "balanced"
+            ]
+          },
+          "choice": "B",
+          "picked": [
+            "radical"
+          ],
+          "reason": "B moves smoothly from definition to rule to calculation. “A request can close” avoids C’s repeated “ended in” and makes the two possible outcomes clear."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": false,
+          "order": {
+            "A": [
+              "balanced"
+            ],
+            "B": [
+              "restrained"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "radical"
+            ],
+            "E": [
+              "original"
+            ]
+          },
+          "choice": "C",
+          "picked": [
+            "bold"
+          ],
+          "reason": "C unfolds in a logical order: definition, then the partition ('Each closed request ended in either collection or cancellation, never both'), then the formula. Because the partition is stated as exhaustive, the denominator 'total number of closed requests' is precise. D is nearly identical, but 'A request can close by collection or cancellation' says only what can happen, not that every closed request ends one of those two ways, so its denominator is less firmly grounded. A is crisp but gives the formula before the partition that justifies it. Its denominator, 'collected and cancelled requests', is also slightly awkward. B's title and its line 'Exclude open requests from both counts' add little, and E is too fragmented to follow."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": true,
+          "order": {
+            "A": [
+              "original"
+            ],
+            "B": [
+              "radical"
+            ],
+            "C": [
+              "bold"
+            ],
+            "D": [
+              "restrained"
+            ],
+            "E": [
+              "balanced"
+            ]
+          },
+          "choice": "E",
+          "picked": [
+            "balanced"
+          ],
+          "reason": "E pairs a plain definition ('fraction of closed requests that were collected') with an operational denominator ('total number of collected and cancelled requests'), so a reader can compute the yield directly. C flows nearly as well, but its 'total number of closed requests' leaves the reader to work out which requests that covers. D names the same explicit denominator but drops the definition, and its title is vaguer. B's 'can close by collection or cancellation' is looser than E's 'counts as either collected or cancelled, never both.' A is too terse and cryptic ('Top: collected. Bottom: both exits')."
+        }
+      ]
+    },
+    "selector": {
+      "versions": {
+        "radical": "Collection yield is the share of closed requests that ended in collection. A request can close by collection or cancellation, but never both. To calculate the yield, divide the number of requests closed by collection by the total number closed by either outcome. Exclude open requests.",
+        "explanatory": "Collection yield is the fraction of closed requests that were closed by collection. To calculate it, first count the requests closed by collection and those closed by cancellation separately. Each closed request belongs to exactly one of these two groups. Add the two counts to get the total number of closed requests. Divide the number closed by collection by that total. Exclude open requests from both counts.",
+        "expressive": "Collection yield is the fraction of closed requests that ended in collection. To calculate it, divide the number of requests closed by collection by the total number closed by collection or cancellation. Each closed request counts in exactly one category. Exclude open requests.",
+        "narrative": "Collection yield is the share of closed requests that ended in collection. To calculate it, divide the number of requests closed by collection by the sum of the requests closed by collection and those closed by cancellation. Each closed request counts in only one category. Exclude open requests.",
+        "conservative": "To calculate collection yield among closures, divide the number of requests closed by collection by the total number of requests closed by collection or cancellation. No request counts in both categories. Exclude open requests.",
+        "original": "Collection yield among closures. Top: collected. Bottom: both exits, collection and cancellation, mutually exclusive. Open requests outside."
+      },
+      "context": "# Two ways to leave\n\n[PASSAGE]\n",
+      "votes": [
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": false,
+          "order": {
+            "A": [
+              "original"
+            ],
+            "B": [
+              "narrative"
+            ],
+            "C": [
+              "explanatory"
+            ],
+            "D": [
+              "expressive"
+            ],
+            "E": [
+              "conservative"
+            ],
+            "F": [
+              "radical"
+            ]
+          },
+          "choice": "F",
+          "picked": [
+            "radical"
+          ],
+          "reason": "F names the two ways a request can close before giving the formula. That order makes the title useful and gives “either outcome” a clear meaning. D is slightly shorter, but it repeats “closed by collection” in the same sentence and leaves the rule about counting each request once until after the calculation."
+        },
+        {
+          "model": "gpt-6.3-astra",
+          "reverse": true,
+          "order": {
+            "A": [
+              "radical"
+            ],
+            "B": [
+              "conservative"
+            ],
+            "C": [
+              "expressive"
+            ],
+            "D": [
+              "explanatory"
+            ],
+            "E": [
+              "narrative"
+            ],
+            "F": [
+              "original"
+            ]
+          },
+          "choice": "A",
+          "picked": [
+            "radical"
+          ],
+          "reason": "A explains the two ways a request can close before giving the formula. That makes “either outcome” easy to follow and gives the heading a purpose. C names both outcomes in the formula, which makes it more self-contained but adds repetition and delays the counting rule."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": false,
+          "order": {
+            "A": [
+              "original"
+            ],
+            "B": [
+              "narrative"
+            ],
+            "C": [
+              "explanatory"
+            ],
+            "D": [
+              "expressive"
+            ],
+            "E": [
+              "conservative"
+            ],
+            "F": [
+              "radical"
+            ]
+          },
+          "choice": "F",
+          "picked": [
+            "radical"
+          ],
+          "reason": "F establishes the two exits before giving the formula, which suits the heading 'Two ways to leave.' Because 'either outcome' then refers back to exits the reader already knows, the division needs no further explanation. D is the closest rival and is equally faithful. Its 'exactly one category' is slightly more precise than F's 'never both,' but D states that rule only after the formula, so the reader works through the division before learning why the denominator holds up. B has the same ordering problem, and its 'sum of the requests closed by collection and those closed by cancellation' is clunkier. C is correct, but its step-by-step counting turns one division into five sentences. E omits the definition of the term. A is clipped and fragmentary, and its 'Top/Bottom' shorthand clashes with the surrounding prose."
+        },
+        {
+          "model": "claude-opus-5-5",
+          "reverse": true,
+          "order": {
+            "A": [
+              "radical"
+            ],
+            "B": [
+              "conservative"
+            ],
+            "C": [
+              "expressive"
+            ],
+            "D": [
+              "explanatory"
+            ],
+            "E": [
+              "narrative"
+            ],
+            "F": [
+              "original"
+            ]
+          },
+          "choice": "A",
+          "picked": [
+            "radical"
+          ],
+          "reason": "A defines collection yield, then names the two exclusive ways a request can close before giving the formula. That fits the heading 'Two ways to leave', and 'closed by either outcome' reads naturally because the reader already knows both outcomes. C is equally faithful and just as clear, but it repeats 'collection or cancellation' in the denominator and adds the exclusivity rule after the formula as an afterthought, so the path through the idea is less smooth. E's 'sum of ... and those closed by cancellation' is wordier. D spends several sentences on steps that need one. B drops the opening definition. F's telegraphic fragments clash with the surrounding prose voice."
+        }
+      ]
+    }
+  }
+}
