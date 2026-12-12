@@ -67,3 +67,37 @@ article p { margin:0 }
 .loop .approval { font:14px system-ui; color:var(--ink); border-right:1px solid var(--line); padding-right:12px }
 @media(max-width:500px) { .loop .approval { width:100%; text-align:center; border:0; padding:0 } }
 article p+p { margin-top:1em }
+#flow .outcome {align-items:center;color:var(--red);font-weight:600;gap:12px}
+#lessons {margin-bottom:20px}
+#trace {margin-top:0}
+.limits {border:0;padding:0}
+.chapter .sub {font-size:clamp(34px,4vw,48px);line-height:1.12;margin-top:48px}
+table {border-collapse:collapse;width:100%;margin-bottom:15px}
+th,td {padding:8px 4px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}
+th:first-child,td:first-child {text-align:left}
+@media(max-width:500px){.controls {gap:8px} .controls select{font-size:13px;padding:5px 2px}th,td{font-size:13px}}
+#ballots{margin:28px 0;max-width:870px}
+#ballots summary,.matrix-head{display:grid;grid-template-columns:1.55fr 1fr 1fr;gap:12px;align-items:center}
+#ballots summary{list-style:none;font-size:16px}
+#ballots summary::-webkit-details-marker{display:none}
+#ballots summary span:first-child::before{content:"+ ";color:var(--red)}
+#ballots details[open] summary span:first-child::before{content:"− "}
+#ballots details{padding:10px 0}
+#ballots summary:hover span:first-child{text-decoration:underline}
+#ballots details[open]{background:#e8ecdf}
+#ballots details[open] p{padding:0 12px}
+.matrix-head{margin-bottom:10px}
+.votes{display:flex;gap:5px}
+.votes i,.key i{display:inline-grid;place-items:center;min-width:28px;height:28px;font:600 14px ui-monospace,monospace;border-radius:4px}
+.veto{color:white;background:var(--red)}
+.keep{background:var(--ink);color:white}
+.tie{background:#e2ddcc;color:var(--ink)}
+#evidence .key{font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#reveal summary{color:var(--red)}
+@media(max-width:600px){
+#ballots summary,.matrix-head{grid-template-columns:1fr 85px 85px;gap:4px}
+#ballots summary{font-size:13px}
+.votes{gap:2px}
+.votes i{min-width:19px;height:23px;font-size:12px}
+.matrix-head{font-size:10px}
+}

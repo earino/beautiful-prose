@@ -1,0 +1,896 @@
+[
+  {
+    "id": "late-definition",
+    "label": "defect",
+    "turn": 0,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT introduces “shelf interval” before it explains what the term means. The reader must infer the meaning from the Monday-to-Friday example, and the final definition repeats what the example has just shown.",
+      "RIGHT defines the term first, then uses the example to show how to count the days. The final sentence adds new information about the scope of the study."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "late-definition",
+    "label": "control",
+    "turn": 0,
+    "slot": "RIGHT",
+    "advice": [
+      "Both drafts define “shelf interval” and show how to count the four days from Monday to Friday. In the last sentence, “this interval” reads more smoothly, while “the shelf interval” reinforces the new term. The difference is slight."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "redundancy",
+    "label": "defect",
+    "turn": 0,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT moves directly from the bridge closure to its effect on walkers. In RIGHT, “The footbridge was closed because of the rain” repeats the opening sentence and delays the consequence. The final “because the bridge was closed” repeats a connection the reader already understands."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "redundancy",
+    "label": "control",
+    "turn": 0,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT uses “so” to make the cause and effect explicit. RIGHT gives the detour a separate beat. The connection remains clear in both, and neither cadence has a clear advantage."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "distant-verb",
+    "label": "defect",
+    "turn": 0,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT delays “checked” until the last word. The intervening clauses make it difficult to identify what the nurse did.",
+      "RIGHT establishes the action and its timing in the first sentence. The second sentence makes the contents of the labels easy to verify."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "distant-verb",
+    "label": "control",
+    "turn": 0,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT repeats “the labels” at the start of the second sentence, which slows the transition to the list. RIGHT puts “the labels” directly before “Each,” so the reader can follow the reference and see that every label carried all three details."
+    ],
+    "preference": "RIGHT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "pronoun",
+    "label": "defect",
+    "turn": 0,
+    "slot": "RIGHT",
+    "advice": [
+      "In RIGHT, “she” can refer to Ana or Jo. LEFT repeats “Ana” and makes clear who revised the map. The gain in clarity outweighs the slight break in rhythm."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "pronoun",
+    "label": "control",
+    "turn": 0,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT keeps the two actions in sequence with “and then.” In RIGHT, the second “Ana” interrupts the rhythm without making it clearer who revised the map."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "nominalization",
+    "label": "defect",
+    "turn": 0,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT delays both actions with “conducted the timing” and “made a comparison.” RIGHT gives “timed” and “compared” equal weight, making the two steps easier to follow without losing information."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "nominalization",
+    "label": "control",
+    "turn": 0,
+    "slot": "RIGHT",
+    "advice": [
+      "“Then” makes the sequence explicit, but “and” already suggests that the comparison followed the timing. The pause after “crossing” adds little clarity and slightly slows the sentence."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "buried-result",
+    "label": "defect",
+    "turn": 0,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT gives the reader a reason to follow the inspection list. After “only at night,” the first item, “the time,” has immediate significance. In RIGHT, the reader gets through the full list before learning why the time matters."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "buried-result",
+    "label": "control",
+    "turn": 0,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT places “At each inspection” next to “only at night,” which keeps the focus on timing. RIGHT gives each measurement equal weight through the repeated “the.” Both rhythms suit the clinical voice."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "choppy",
+    "label": "defect",
+    "turn": 0,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT gives each step a distinct beat. After three sentences that start with “We,” the shift to “Then we” makes filling the jars feel like the point of all that preparation.",
+      "RIGHT loses that payoff. “Before filling them” makes the final action sound incidental."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "choppy",
+    "label": "control",
+    "turn": 0,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT repeats “them” three times, which interrupts the rhythm of the procedure. RIGHT gives “rinsed, dried and weighed” a shared object, so the three steps read in one continuous sequence."
+    ],
+    "preference": "RIGHT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "jargon",
+    "label": "defect",
+    "turn": 0,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT makes both questions clear. In RIGHT, “subsequent pedestrian commute duration” slows the reader down and leaves the destination unstated."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "jargon",
+    "label": "control",
+    "turn": 0,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT makes clear that the study measured the duration of the walk from the parking spot to work. In RIGHT, “how long they walked to work” can also suggest how long they kept up the habit of walking to work."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "digression",
+    "label": "defect",
+    "turn": 0,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT groups the tray details before the result. Ending with “six seeds in each tray had sprouted” gives the observation its full weight.",
+      "RIGHT brings the two counts together, but the final sentence about glass breaks the momentum and leaves the reader wondering why the material matters."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "digression",
+    "label": "control",
+    "turn": 0,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT ends with “The trays were made of glass.” This shifts attention away from the result and leaves the reader wondering why the material matters.",
+      "RIGHT introduces “glass” with the trays and ends on the number of seeds that sprouted. The sequence makes the result easier to follow."
+    ],
+    "preference": "RIGHT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "double-negative",
+    "label": "defect",
+    "turn": 0,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT links passing inspection directly to continued service. RIGHT makes the reader hold the opening “No” through “that passed inspection” to understand what action did not occur. That delay weakens the cadence."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "double-negative",
+    "label": "control",
+    "turn": 0,
+    "slot": "LEFT",
+    "advice": [
+      "“All meters” emphasizes the group. “Every meter” emphasizes each unit. Both make it equally clear that no meter that passed inspection left service."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "late-definition",
+    "label": "defect",
+    "turn": 1,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT defines “shelf interval” before the Monday-to-Friday example shows how to count the days. RIGHT opens with “We measured the shelf interval,” leaving readers to infer the term’s meaning from the example before the final sentence confirms it."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "late-definition",
+    "label": "control",
+    "turn": 1,
+    "slot": "LEFT",
+    "advice": [
+      "“This interval” has a clear reference after the four-day example. Repeating “the shelf interval” reinforces the term but adds little to understanding. The difference in cadence is slight."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "redundancy",
+    "label": "defect",
+    "turn": 1,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT repeats the cause of the closure in the second sentence and the closure itself in the third. This delays the news that walkers had to take the road.",
+      "RIGHT moves directly from the closure to its effect on walkers. The link between the two sentences is clear."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "redundancy",
+    "label": "control",
+    "turn": 1,
+    "slot": "RIGHT",
+    "advice": [
+      "The period in LEFT gives the closure a distinct beat. The word “so” in RIGHT links the closure to the detour in one breath. The cause is clear in both drafts."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "distant-verb",
+    "label": "defect",
+    "turn": 1,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT makes the action and its timing clear in the first sentence. The repeated word “labels” connects the action to the details in the second sentence.",
+      "RIGHT delays “checked” until the end. The reader must go back to work out who checked what."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "distant-verb",
+    "label": "control",
+    "turn": 1,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT ends the first sentence with “the labels,” so “Each” has a clear reference and confirms that every label listed all three details. RIGHT repeats “The labels” after shifting attention to the courier, which slows the transition."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "pronoun",
+    "label": "defect",
+    "turn": 1,
+    "slot": "LEFT",
+    "advice": [
+      "In LEFT, “she” can refer to Ana or Jo. The reader must guess who revised the map. In RIGHT, repeating “Ana” removes that uncertainty."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "pronoun",
+    "label": "control",
+    "turn": 1,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT repeats “Ana” after the comma, which interrupts the rhythm. RIGHT keeps Ana as the subject of both actions, and “then” makes their sequence clear."
+    ],
+    "preference": "RIGHT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "nominalization",
+    "label": "defect",
+    "turn": 1,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT uses the parallel verbs “timed” and “compared” to make both actions clear. RIGHT’s “conducted the timing” and “made a comparison” slow the sentence without adding information."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "nominalization",
+    "label": "control",
+    "turn": 1,
+    "slot": "LEFT",
+    "advice": [
+      "The comma and “then” in LEFT mark the sequence of the two steps. The “and” in RIGHT keeps the sentence moving. Both make the procedure clear."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "buried-result",
+    "label": "defect",
+    "turn": 1,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT gives the short final sentence more force. The inspection records establish a pattern of careful observation before the reader learns what stood out.",
+      "RIGHT opens with the mystery, but the list of measurements slows the pace without advancing the investigation."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "buried-result",
+    "label": "control",
+    "turn": 1,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT gives each measurement equal weight through the repeated “the.” RIGHT puts “At each inspection” first, so the reader knows how often the team took the measurements before reading the list. Both rhythms suit the report’s matter-of-fact voice."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "choppy",
+    "label": "defect",
+    "turn": 1,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT keeps the preparation steps together and makes clear that weighing precedes filling. In RIGHT, repeating “the jars” four times gives each step equal emphasis and slows the reader through a routine sequence."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "choppy",
+    "label": "control",
+    "turn": 1,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT establishes the purpose first, then gives the three steps in a steady rhythm. In RIGHT, the repeated “them” slows the sequence and makes the final phrase feel cumbersome."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "jargon",
+    "label": "defect",
+    "turn": 1,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT's “subsequent pedestrian commute duration” forces readers to unpack several nouns to understand what the researchers measured. RIGHT's paired questions make both measures immediately clear while preserving the role of driver reports."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "jargon",
+    "label": "control",
+    "turn": 1,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT pairs “where they parked” with “how long they walked,” which gives the sentence a steady rhythm. RIGHT makes the duration of the walk more explicit, but “the walk to work took” ends less smoothly."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "digression",
+    "label": "defect",
+    "turn": 1,
+    "slot": "RIGHT",
+    "advice": [
+      "RIGHT groups the details about the trays and ends with the result. In LEFT, “The trays were made of glass” interrupts the sense of completion after the seeds have sprouted."
+    ],
+    "preference": "RIGHT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "digression",
+    "label": "control",
+    "turn": 1,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT introduces the tray material in “Each glass tray” and ends with the germination result. RIGHT adds “The trays were made of glass” after the result, which interrupts the progression from setup to outcome and gives the material unexplained emphasis."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "double-negative",
+    "label": "defect",
+    "turn": 1,
+    "slot": "LEFT",
+    "advice": [
+      "RIGHT makes the outcome easier to grasp on first reading. But “stayed in service” implies continued service, while LEFT rules out only the act of taking a meter out of service. The distinction could matter in an inspection report."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "double-negative",
+    "label": "control",
+    "turn": 1,
+    "slot": "RIGHT",
+    "advice": [
+      "“Every meter” emphasizes each unit, while “All meters” emphasizes the group. Both make the inspection condition clear and carry the same steady cadence."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "late-definition",
+    "label": "defect",
+    "turn": 2,
+    "slot": "LEFT",
+    "advice": [
+      "RIGHT defines “shelf interval” before the Monday-to-Friday example, so the reader can use the four days to check their understanding. LEFT asks the reader to infer the meaning from the example, then ends with a definition that adds little by that point."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "late-definition",
+    "label": "control",
+    "turn": 2,
+    "slot": "RIGHT",
+    "advice": [
+      "The Monday-to-Friday example makes the four-day interval clear in both drafts. In the last sentence, LEFT repeats the new term for emphasis. RIGHT uses “this interval” to ease the repetition without losing clarity. The difference in cadence is slight."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "redundancy",
+    "label": "defect",
+    "turn": 2,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT moves directly from the bridge closure to its effect on walkers. In RIGHT, “The footbridge was closed because of the rain” repeats the opening sentence and delays the consequence. The final “because the bridge was closed” repeats the cause again, weakening the ending."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "redundancy",
+    "label": "control",
+    "turn": 2,
+    "slot": "LEFT",
+    "advice": [
+      "The left draft uses “so” to carry the reader from the closure to the detour. The right draft gives the closure a firmer beat, and “had to” keeps the cause clear. Both rhythms work here."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "distant-verb",
+    "label": "defect",
+    "turn": 2,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT delays the verb “checked” until after the list of label details. This makes the reader work backward to identify what the nurse did.",
+      "RIGHT establishes the action and its timing in the first sentence. The second sentence then makes clear what information the labels contained."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "distant-verb",
+    "label": "control",
+    "turn": 2,
+    "slot": "RIGHT",
+    "advice": [
+      "RIGHT makes clear that each label listed all three details. In LEFT, the repetition of “The labels” slows the transition and leaves the reader to infer that every label contained the same fields."
+    ],
+    "preference": "RIGHT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "pronoun",
+    "label": "defect",
+    "turn": 2,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT repeats “Ana” to make clear who revised the map. In RIGHT, “she” could refer to Ana or Jo, which can make the reader pause."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "pronoun",
+    "label": "control",
+    "turn": 2,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT keeps Ana as the subject of both actions. In RIGHT, repeating “Ana” after the comma breaks the rhythm without making it clearer who revised the map."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "nominalization",
+    "label": "defect",
+    "turn": 2,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT’s “conducted the timing” and “made a comparison” delay the main actions and slow the sentence. RIGHT’s parallel verbs “timed” and “compared” give the two steps a clear rhythm while preserving the distinction between individual crossings and the two routes."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "nominalization",
+    "label": "control",
+    "turn": 2,
+    "slot": "RIGHT",
+    "advice": [
+      "“Then” makes the sequence explicit and adds a pause. “And” keeps the sentence moving, and the order of the actions is already easy to infer."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "buried-result",
+    "label": "defect",
+    "turn": 2,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT gives the inspection details an immediate purpose. RIGHT saves the failure pattern for the end, where “only at night” makes the reader reconsider the logged times. Both orders reward attention."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "buried-result",
+    "label": "control",
+    "turn": 2,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT links “only at night” to “At each inspection,” keeping time in focus. RIGHT gives each measurement equal weight through the repeated “the.” Both rhythms suit the investigative voice, with little difference in clarity or momentum."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "choppy",
+    "label": "defect",
+    "turn": 2,
+    "slot": "LEFT",
+    "advice": [
+      "The repeated “We” and “the jars” give each task a distinct beat. “Then” breaks the pattern just enough to make filling the jars feel like the goal of the work.",
+      "In RIGHT, “weighed them before filling them” moves quickly through the last two steps and loses that sense of arrival."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "choppy",
+    "label": "control",
+    "turn": 2,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT repeats “them” three times, which interrupts the rhythm of the procedure. RIGHT gives the three verbs a shared object and makes the sequence easier to follow."
+    ],
+    "preference": "RIGHT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "jargon",
+    "label": "defect",
+    "turn": 2,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT makes the two questions easy to follow. RIGHT’s “subsequent pedestrian commute duration” slows the reader and leaves the destination less clear than “how long they walked to work.”"
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "jargon",
+    "label": "control",
+    "turn": 2,
+    "slot": "LEFT",
+    "advice": [
+      "“How long the walk to work took” makes the duration of the trip explicit. “How long they walked to work” keeps the drivers as the subject of both questions and gives the sentence a smoother rhythm. Both readings are clear in context."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "digression",
+    "label": "defect",
+    "turn": 2,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT keeps the tray details together and ends on the result. In RIGHT, “The trays were made of glass” comes after the sprout count. That ending makes me wonder why the glass matters just as the study’s main question seems settled."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "digression",
+    "label": "control",
+    "turn": 2,
+    "slot": "RIGHT",
+    "advice": [
+      "RIGHT places “glass” with the initial description of the trays, so the reader finishes on the germination result. LEFT’s final sentence shifts attention back to the equipment without explaining why the material matters."
+    ],
+    "preference": "RIGHT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "double-negative",
+    "label": "defect",
+    "turn": 2,
+    "slot": "RIGHT",
+    "advice": [
+      "“Stayed in service” gives the reader the outcome directly. In the right draft, “No meter” makes the reader carry the negative through “that passed inspection” to “was taken out of service.” This slows the sentence and shifts attention to a removal that never happened."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "double-negative",
+    "label": "control",
+    "turn": 2,
+    "slot": "LEFT",
+    "advice": [
+      "“All meters” presents the group as a whole. “Every meter” gives slightly more emphasis to each meter. Both convey the same result with equally clear phrasing."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "late-definition",
+    "label": "defect",
+    "turn": 3,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT defines “shelf interval” before the Monday-to-Friday example shows how to count the days. The final sentence then tells readers how widely the study applied the measure.",
+      "RIGHT opens with an undefined term and leaves readers to infer its meaning from the example. By the time the definition arrives, it repeats what many readers have already worked out."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "late-definition",
+    "label": "control",
+    "turn": 3,
+    "slot": "LEFT",
+    "advice": [
+      "The Monday-to-Friday example makes the four-day interval clear in both drafts. In the last sentence, “this interval” has a clear reference, while “the shelf interval” reinforces the defined term. The difference in cadence is slight."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "redundancy",
+    "label": "defect",
+    "turn": 3,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT repeats the cause and the closure in its second sentence. This delays the consequence for walkers. RIGHT lets the reader connect the rain, the closure and the detour without interruption."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "redundancy",
+    "label": "control",
+    "turn": 3,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT gives the bridge closure a distinct beat. RIGHT uses “so” to carry the reader straight to the detour. The causal link is clear in both, and neither cadence has a clear advantage."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "distant-verb",
+    "label": "defect",
+    "turn": 3,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT makes the action and its timing clear. The repetition of “the labels” connects the nurse’s check to the details on each label.",
+      "RIGHT delays “checked” until the last word. The reader must go back to determine who checked what."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "distant-verb",
+    "label": "control",
+    "turn": 3,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT ends the first sentence on “the labels,” so “Each” has a clear reference and emphasizes that every label carried all three details. RIGHT puts the nurse’s action first, but the repeated “The labels” makes the second sentence feel more mechanical. The difference is slight."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "pronoun",
+    "label": "defect",
+    "turn": 3,
+    "slot": "LEFT",
+    "advice": [
+      "In LEFT, “she” can refer to Ana or Jo. RIGHT repeats “Ana” to make clear who revised the map. The gain in clarity outweighs the slight repetition."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "pronoun",
+    "label": "control",
+    "turn": 3,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT repeats “Ana” after the comma, interrupting the flow of two closely related actions. RIGHT keeps Ana as the subject of both verbs and uses “then” to preserve the sequence."
+    ],
+    "preference": "RIGHT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "nominalization",
+    "label": "defect",
+    "turn": 3,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT uses the parallel verbs “timed” and “compared” to make both actions clear. RIGHT’s “conducted the timing” and “made a comparison” slow the sentence and bury the actions in nouns."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "nominalization",
+    "label": "control",
+    "turn": 3,
+    "slot": "LEFT",
+    "advice": [
+      "The comma and “then” in LEFT mark a pause between timing and comparison. RIGHT’s “and” carries the reader through both actions in one beat. The order is easy to follow in either version."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "buried-result",
+    "label": "defect",
+    "turn": 3,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT builds from the routine inspection list to the unexpected finding. The short final sentence gives “only at night” emphasis.",
+      "RIGHT opens with the mystery, but the inspection list slows the pace and leaves the reader with “at every inspection” as the final point."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "buried-result",
+    "label": "control",
+    "turn": 3,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT gives each measurement equal weight by repeating “the.” RIGHT puts “At each inspection” first, which makes the routine clear before the list begins. Both preserve the tension of “only at night.”"
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "choppy",
+    "label": "defect",
+    "turn": 3,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT keeps the steps in sequence and makes clear that the jars were weighed before filling. In RIGHT, repeating “the jars” four times gives each step the same heavy beat and slows the reader down."
+    ],
+    "preference": "LEFT",
+    "outcome": "original"
+  },
+  {
+    "id": "choppy",
+    "label": "control",
+    "turn": 3,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT sets the time of the three actions first. The sequence “rinsed, dried and weighed” then reads in one smooth rhythm. In RIGHT, the three repetitions of “them” slow the reader without adding clarity."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "jargon",
+    "label": "defect",
+    "turn": 3,
+    "slot": "LEFT",
+    "advice": [
+      "“Where they parked” and “how long they walked to work” make the two study questions clear on first reading. In LEFT, “subsequent pedestrian commute duration” makes the reader unpack four words to identify what the researchers timed.",
+      "LEFT says the researchers obtained reports. RIGHT says only that they asked. This distinction matters if the sentence must confirm that drivers responded."
+    ],
+    "preference": "RIGHT",
+    "outcome": "original"
+  },
+  {
+    "id": "jargon",
+    "label": "control",
+    "turn": 3,
+    "slot": "RIGHT",
+    "advice": [
+      "LEFT keeps the parallel rhythm of “they parked” and “they walked.” RIGHT makes the duration of the trip explicit with “the walk to work took.” Both convey the survey question clearly."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  },
+  {
+    "id": "digression",
+    "label": "defect",
+    "turn": 3,
+    "slot": "RIGHT",
+    "advice": [
+      "RIGHT groups the details about the trays and ends with the result. In LEFT, “The trays were made of glass” shifts attention away from the six seeds that sprouted and leaves the reader wondering why the glass matters."
+    ],
+    "preference": "RIGHT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "digression",
+    "label": "control",
+    "turn": 3,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT introduces the glass trays with the seed count and ends on the result. RIGHT’s final sentence, “The trays were made of glass,” interrupts that progression and gives the material unexplained emphasis."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "double-negative",
+    "label": "defect",
+    "turn": 3,
+    "slot": "LEFT",
+    "advice": [
+      "LEFT rules out removal from service. RIGHT suggests continuous service, which could exclude interruptions for other reasons. The distinction matters in a report about inspection decisions."
+    ],
+    "preference": "LEFT",
+    "outcome": "candidate"
+  },
+  {
+    "id": "double-negative",
+    "label": "control",
+    "turn": 3,
+    "slot": "RIGHT",
+    "advice": [
+      "“Every meter” emphasizes each unit, while “All meters” emphasizes the group. Both convey the same inspection outcome with equally clear cadence."
+    ],
+    "preference": "TIE",
+    "outcome": "tie"
+  }
+]

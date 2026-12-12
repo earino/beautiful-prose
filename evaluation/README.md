@@ -2,6 +2,7 @@
 
 | Question | Evidence | Limit |
 | --- | --- | --- |
+| How often does the reader veto a planted defect or a clean edit? | [80 ballots, repeated pairs and a mixed repair](reader/README.md) | Ten short fictional passages with author labels |
 | Can the reader alone stop a faithful but confusing edit? | [Two planted tests and twelve native edits](ambition/README.md) · [Graph walkthrough](../docs/graph.html#trace) | Model judgments on fictional prose |
 | Can a reviewer detect a false inference about punctuality? | [Bus study](zeroshot/README.md) | Earlier native graph, before the reader veto |
 | How does editing compare with one prompt on published prose? | [Sources, methods and first attempts](published/README.md) | Unequal computation and no human panel |

@@ -41,6 +41,8 @@ jobs:
           HOME="$isolated" python -m unittest discover -s tests -v
       - name: Verify the recorded editorial comparison offline
         run: python evaluation/ambition/replay.py
+      - name: Replay 80 reader ballots and verify the mixed repair offline
+        run: python evaluation/reader/replay.py
       - name: Rebuild pinned resources and verify idempotent install
         if: matrix.python == '3.14'
         run: |

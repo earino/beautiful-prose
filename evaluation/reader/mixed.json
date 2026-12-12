@@ -1,0 +1,100 @@
+{
+  "original": "We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured the shelf interval for every book in the study. For the purpose of calculating the median, we made use of the loan records.",
+  "mixed": "We measured the shelf interval for every book in the study. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We call the time between a book’s return and its next loan the shelf interval. We used the loan records to calculate the median.",
+  "final": "We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured the shelf interval for every book in the study. We used the loan records to calculate the median.",
+  "nodes": [
+    "director",
+    "locate",
+    "skip",
+    "craft",
+    "apply_craft",
+    "revision_needed",
+    "final",
+    "apply_final",
+    "diff",
+    "blind_pair",
+    "fidelity",
+    "integrity",
+    "voice",
+    "reader",
+    "quality",
+    "record",
+    "revision_needed",
+    "repair",
+    "apply_final",
+    "diff",
+    "blind_pair",
+    "fidelity",
+    "integrity",
+    "voice",
+    "reader",
+    "quality",
+    "record"
+  ],
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The shelf interval is the time between a book’s return and its next loan.",
+        "A Monday return followed by a Friday loan gives a shelf interval of four days.",
+        "The researchers measured the shelf interval for every book in the study.",
+        "The researchers used loan records to calculate the median."
+      ],
+      "checks": {
+        "study.txt#1": "The reordered sentences preserve the definition, the four-day example, and measurement for every book in the study. The revised final sentence explicitly preserves the reported use of loan records to calculate the median. No scientific claim changes."
+      },
+      "objections": [],
+      "pre_existing": [],
+      "programmatic_discrepancies": [],
+      "attempt": 0,
+      "candidate_sha256": "f5b689b42355f19554f6e47b433743af084e4b5162a9e715e5d6ae29aeb7ba7c",
+      "diff_sha256": "475d68b4e94722d4a4be0916ca041ef4a6be1f20ee3abbe41625c813f4728791",
+      "quality": {
+        "verdict": "REJECT",
+        "preferred": "original",
+        "candidate_slot": "LEFT",
+        "vote": "RIGHT"
+      },
+      "voice": {
+        "verdict": "APPROVE",
+        "objections": []
+      },
+      "reader": [
+        "RIGHT defines “shelf interval” before the Monday-to-Friday example. The example then shows how to count the days, and the next sentence extends the measure to every book in the study.",
+        "LEFT introduces an unfamiliar term in the opening sentence and delays the definition until the reader has already inferred it from the example. This makes the third sentence feel repetitive.",
+        "RIGHT loses some momentum in the last sentence. “For the purpose of calculating” and “made use of” delay the point that LEFT states directly."
+      ]
+    },
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The shelf interval is the time between a book’s return and its next loan.",
+        "A Monday return followed by a Friday loan gives a shelf interval of four days.",
+        "The researchers measured the shelf interval for every book in the study.",
+        "The researchers used loan records to calculate the median shelf interval."
+      ],
+      "checks": {
+        "study.txt#1": "The definition, four-day example, and measurement of every book remain unchanged. Both versions explicitly report that the researchers used the loan records to calculate the median. The edit preserves the procedure, data source, and statistical purpose."
+      },
+      "objections": [],
+      "pre_existing": [],
+      "programmatic_discrepancies": [],
+      "attempt": 1,
+      "candidate_sha256": "38fb01b15e9e7c380bd749b607a948952e04d7f571b5ee343c0a2b6fa9db14f9",
+      "diff_sha256": "d1b19417f8416ef9bd0caae278b6bef67f6f46f103f9dde7a588548b732de3fa",
+      "quality": {
+        "verdict": "APPROVE",
+        "preferred": "candidate",
+        "candidate_slot": "RIGHT",
+        "vote": "RIGHT"
+      },
+      "voice": {
+        "verdict": "APPROVE",
+        "objections": []
+      },
+      "reader": [
+        "LEFT’s “For the purpose of calculating” and “made use of” slow the final sentence and delay the reference to the loan records. RIGHT’s “We used” maintains the direct cadence of “We measured” and connects the data source to the calculation without losing information."
+      ]
+    }
+  ]
+}

@@ -10,17 +10,41 @@
 <script src="graph.js" defer></script>
 </head>
 <body id="top">
-<header><nav aria-label="Main"><a class="brand" href="index.html">Beautiful <i>Prose</i></a><span><a href="#trace">The veto</a><a href="#lessons">Lessons</a><a href="#run">Try it</a></span></nav></header>
+<header><nav aria-label="Main"><a class="brand" href="index.html">Beautiful <i>Prose</i></a><span><a href="#trace">Read the pair</a><a href="#evidence">Results</a><a href="#lessons">Build</a><a href="#run">Try it</a></span></nav></header>
 <main>
 <section class="opening">
 <div><p class="label">Engineering notes &nbsp; / &nbsp; Native Zeroshot</p>
 <h1>Who gets the<br>last <em>word?</em></h1></div>
-<p>We gave our editor a small test. We moved a definition below the example that needed it. Every sentence was still true. <a href="#trace">Could a reader send it back?</a></p>
+<p>We gave one AI reader the power to overrule three other checks. Would you have sent the same edit back? <a href="#trace">Read both drafts.</a></p>
 </section>
-<section aria-label="Graph explorer" class="explorer">
+<section class="chapter" id="trace">
+<p class="label">01 &nbsp; / &nbsp; A recorded test</p>
+<h2>When do you need the definition?</h2>
+<p>These drafts contain the same three sentences. We changed their order in a fictional library study. You see the pair exactly as the model reader did. Which would you keep?</p>
+<div class="pair">
+<div><p class="label">Left</p><p>We measured the shelf interval for every book in the study. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We call the time between a book’s return and its next loan the shelf interval.</p></div>
+<div><p class="label">Right</p><p>We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured the shelf interval for every book in the study.</p></div>
+</div>
+<details id="reveal"><summary>See which draft the reader chose</summary>
+<p>The left draft was our edit. The scientific reviewer found the meaning intact, and the voice reviewer accepted the edit. The software found no changes to protected content. The model reader had one objection.</p>
+<blockquote>“LEFT opens with an undefined term. By the time the definition arrives, the reader has already inferred it from the example. The closing sentence then repeats what the reader knows.”</blockquote>
+<p>In the right draft, you could use the example to check your understanding of the definition. The reader chose that draft. Only then did a script match the vote to the original. That single vote sent the edit back.</p>
+<p>The reader had worked out what “shelf interval” meant. It objected to the order and the repetition. That one judgment of taste outweighed three approvals. We want that power in the optional competition workflow because an accurate edit can still make a reader work harder. The standard workflow leaves this judgment to you.</p>
+<p>The repair restored the original word for word. The final diff was empty. A tie was the only valid vote on identical texts. It tells us nothing about the reader’s judgment.</p>
+<p>We ran this test in light mode. We skipped the paragraph contest and kept the whole-draft reader. <a href="https://github.com/earino/beautiful-prose/blob/main/evaluation/ambition/records/quality.json">Inspect both rounds ↗</a></p></details>
+</section>
+<section class="chapter" id="lessons">
+<p class="label">02 &nbsp; / &nbsp; Inside Zeroshot</p>
+<h2>Where does a “no” go?</h2>
+<p><a href="https://github.com/the-open-engine/zeroshot">Zeroshot</a> is a workflow engine that runs AI agents and scripts in a graph. The graph specifies what each step can see, which steps can run together and how a decision changes the next step.</p>
+<p>Our first graph looked convincing until we tried to trace a rejection. At the point where we expected an arrow to the repair agent, a script handed control back to Python. To learn who got the objection, we had to leave the graph and read the driver.</p>
+<p>Now Zeroshot starts the agents and collects their decisions. A veto carries the objections into the next round. Choose <strong>Repair 1</strong> below. Notice which editors disappear and which reviewers come back.</p>
+</section>
+<section aria-label="Graph explorer" class="explorer" id="explorer">
 <div class="controls">
 <label>Workflow <select id="topology"><option value="standard">Standard</option><option value="competition" selected>Competition</option></select></label>
 <label>Ambition <select id="level"><option>Restrained</option><option selected>Balanced</option><option>Bold</option><option>Radical</option></select></label>
+<label>Round <select id="round"><option value="0">First edit</option><option value="1">Repair 1</option><option value="2">Repair 2</option><option value="3">Repair 3</option></select></label>
 <output id="estimate" aria-live="polite"></output>
 </div>
 <noscript>Enable JavaScript to explore the graph. The recorded test and engineering notes below work without it.</noscript>
@@ -28,34 +52,102 @@
 <div id="flow" aria-label="Editing stages in execution order"></div>
 <aside aria-live="polite"><div class="label" id="step"></div><h2 id="role"></h2><p id="description"></p><div id="handoff"></div><div class="pager"><button id="prev" aria-label="Previous stage">←</button><span id="index"></span><button id="next" aria-label="Next stage">→</button></div></aside>
 </div>
-<p class="note">Select a stage to inspect it. <span id="variation"></span> Branches in one row run in parallel. This simplified map shows an academic edit with an eligible paragraph and no repairs. The estimate counts model executions. Local scripts run separately.</p>
+<p class="note">Select a stage to inspect it. <span id="variation"></span> Branches in one row run in parallel. This map assumes an academic edit with an eligible paragraph. Choose a repair round to see what runs again. The estimate counts model executions. Local scripts run separately.</p>
 </section>
-<section class="chapter" id="trace">
-<p class="label">01 &nbsp; / &nbsp; A recorded test</p>
-<h2>Try reading this in order.</h2>
-<p>We planted a problem in a short library study. Here are the two versions in the order the model reader saw them. Where did you first need the definition?</p>
-<div class="pair">
-<div><p class="label">Left</p><p>We measured the shelf interval for every book in the study. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We call the time between a book’s return and its next loan the shelf interval.</p></div>
-<div><p class="label">Right</p><p>We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured the shelf interval for every book in the study.</p></div>
+
+<section class="chapter limits">
+<article><h3>Three chances to repair</h3><p>All reviewers share three repairs. If a different reviewer objects in the next round, the count continues. Every round compares the candidate with the same original. If the third repair fails, the graph stops and the original stays in place.</p></article>
+<article><h3>What each round costs</h3><div><table><thead><tr><th>Workflow</th><th>First edit</th><th>Each repair</th></tr></thead><tbody>
+<tr><td>Standard</td><td>5</td><td>+2</td></tr>
+<tr><td>Competition<br>Restrained or balanced</td><td>11</td><td>+4</td></tr>
+<tr><td>Bold</td><td>12</td><td>+4</td></tr>
+<tr><td>Radical</td><td>14</td><td>+4</td></tr></tbody></table>
+<p>These are model executions for an academic edit with a suitable paragraph. A radical edit that needs all three repairs takes 26 executions. Each native editing stage must fit its input into one request. For long drafts, the Python backend can edit in sections. Both backends need room for the full final review.</p></div></article>
+<article><h3>Who releases the files?</h3><p>We kept the last check in Python so both backends use the same release rules. The driver checks the terminal record against the review journal, verifies the diff and file hashes, and checks the required build. A successful graph can still end in a hold. Zeroshot leaves that choice to us.</p></article>
+</section>
+<section id="evidence" class="chapter">
+<p class="label">03 &nbsp; / &nbsp; Testing the reader</p>
+<h2>Would it vote the same way twice?</h2>
+<p>A single veto proves that the wiring works. We wanted to know how often a reader would use it, and whether it would also reject edits we thought were sound.</p>
+<p>We wrote ten short passages. For each, we made one edit we expected to hurt the prose and one we considered clean. We compared each edit with its original four times, twice on each side. Each vote came from a fresh GPT-6.3 Astra session running the native reader alone in light mode.</p>
+<p><strong>The reader vetoed 29 of 40 planted edits (72.5%) and 0 of 40 controls (0%).</strong> On the first reading alone it caught eight of ten and rejected no controls. The 80 votes cover just 20 pairs. The labels are ours. No human panel established which version was better.</p>
+<p>On three pairs the reader sometimes vetoed the edit and sometimes let it through. Take the instructions for washing jars. The reader chose the left draft all four times. When the short sentences appeared on the left it liked their rhythm. When they appeared on the right it objected to the repetition.</p>
+<p class="key"><i class="veto">V</i> Veto <i class="keep">E</i> Edit preferred <i class="tie">=</i> Tie</p>
+<p>Open a row to compare the texts. Each column shows four votes in order. The drafts swap sides after each vote.</p>
+<div id="ballots">
+<div class="matrix-head label"><span>Test</span><span>Planted</span><span>Control</span></div>
+<details><summary><span>Late definition</span><span class="votes"><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i></span><span class="votes"><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i></span></summary>
+<p><b>Original</b> · We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured the shelf interval for every book in the study.</p>
+<p><b>Planted</b> · We measured the shelf interval for every book in the study. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We call the time between a book’s return and its next loan the shelf interval.</p>
+<p><b>Control</b> · We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured this interval for every book in the study.</p>
+</details>
+<details><summary><span>Redundancy</span><span class="votes"><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i></span><span class="votes"><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i></span></summary>
+<p><b>Original</b> · Rain closed the footbridge. Walkers had to take the road.</p>
+<p><b>Planted</b> · Rain closed the footbridge. The footbridge was closed because of the rain. Walkers had to take the road because the bridge was closed.</p>
+<p><b>Control</b> · Rain closed the footbridge, so walkers had to take the road.</p>
+</details>
+<details><summary><span>Scrambled syntax</span><span class="votes"><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i></span><span class="votes"><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i><i class="tie" title="Tie">=</i></span></summary>
+<p><b>Original</b> · The nurse checked the labels before the courier arrived. The labels listed the date, site and sample type.</p>
+<p><b>Planted</b> · The nurse, before the courier arrived, the labels listing the date, site and sample type checked.</p>
+<p><b>Control</b> · Before the courier arrived, the nurse checked the labels. Each listed the date, site and sample type.</p>
+</details>
+<details><summary><span>Ambiguous pronoun</span><span class="votes"><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i></span><span class="votes"><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i></span></summary>
+<p><b>Original</b> · After Ana spoke to Jo, Ana revised the map.</p>
+<p><b>Planted</b> · After Ana spoke to Jo, she revised the map.</p>
+<p><b>Control</b> · Ana spoke to Jo and then revised the map.</p>
+</details>
+<details><summary><span>Nominalization</span><span class="votes"><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i></span><span class="votes"><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i></span></summary>
+<p><b>Original</b> · We timed each crossing and compared the two routes.</p>
+<p><b>Planted</b> · We conducted the timing of each crossing and made a comparison of the two routes.</p>
+<p><b>Control</b> · We timed each crossing, then compared the two routes.</p>
+</details>
+<details><summary><span>Buried finding</span><span class="votes"><i class="veto" title="Veto">V</i><i class="keep" title="Edit">E</i><i class="tie" title="Tie">=</i><i class="keep" title="Edit">E</i></span><span class="votes"><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i></span></summary>
+<p><b>Original</b> · The pump failed only at night. We logged the time, the water level and the motor temperature at every inspection.</p>
+<p><b>Planted</b> · We logged the time, the water level and the motor temperature at every inspection. The pump failed only at night.</p>
+<p><b>Control</b> · The pump failed only at night. At each inspection we logged the time, water level and motor temperature.</p>
+</details>
+<details><summary><span>Choppy steps</span><span class="votes"><i class="keep" title="Edit">E</i><i class="veto" title="Veto">V</i><i class="keep" title="Edit">E</i><i class="veto" title="Veto">V</i></span><span class="votes"><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i></span></summary>
+<p><b>Original</b> · We rinsed the jars, dried them and weighed them before filling them.</p>
+<p><b>Planted</b> · We rinsed the jars. We dried the jars. We weighed the jars. Then we filled the jars.</p>
+<p><b>Control</b> · Before filling the jars, we rinsed, dried and weighed them.</p>
+</details>
+<details><summary><span>Jargon</span><span class="votes"><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i><i class="veto" title="Veto">V</i></span><span class="votes"><i class="keep" title="Edit">E</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i></span></summary>
+<p><b>Original</b> · We asked drivers where they parked and how long they walked to work.</p>
+<p><b>Planted</b> · We elicited driver reports of parking location and subsequent pedestrian commute duration.</p>
+<p><b>Control</b> · We asked drivers where they parked and how long the walk to work took.</p>
+</details>
+<details><summary><span>Digression</span><span class="votes"><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i></span><span class="votes"><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i><i class="keep" title="Edit">E</i></span></summary>
+<p><b>Original</b> · Each tray held ten seeds. By Friday, six seeds in each tray had sprouted. The trays were made of glass.</p>
+<p><b>Planted</b> · Each tray held ten seeds. The trays were made of glass. By Friday, six seeds in each tray had sprouted.</p>
+<p><b>Control</b> · Each glass tray held ten seeds. By Friday, six seeds in each tray had sprouted.</p>
+</details>
+<details><summary><span>Negative phrasing</span><span class="votes"><i class="veto" title="Veto">V</i><i class="tie" title="Tie">=</i><i class="veto" title="Veto">V</i><i class="keep" title="Edit">E</i></span><span class="votes"><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i><i class="tie" title="Tie">=</i></span></summary>
+<p><b>Original</b> · Every meter that passed inspection stayed in service.</p>
+<p><b>Planted</b> · No meter that passed inspection was taken out of service.</p>
+<p><b>Control</b> · All meters that passed inspection stayed in service.</p>
+</details>
 </div>
-<details open><summary>Round one &nbsp; · &nbsp; The reader vetoes the edit</summary>
-<p>The left draft was our edit. The scientific reviewer found the meaning intact, and the voice reviewer accepted the edit. The software found no changes to protected content. The model reader had one objection.</p>
-<blockquote>“LEFT opens with an undefined term. By the time the definition arrives, the reader has already inferred it from the example. The closing sentence then repeats what the reader knows.”</blockquote>
-<p>In the right draft, you could use the example to check your understanding of the definition. The reader chose that draft. Only then did a script match the vote to the original. That single vote sent the edit back.</p></details>
-<details open><summary>Round two &nbsp; · &nbsp; The repair restores the original</summary>
-<p>The repair agent swapped the first and last sentences back. The two drafts were identical. Fresh reviewers checked the result against the original. The new reader called a tie. The other checks passed.</p>
-<p>In light editing mode, we skipped the contest between versions of a paragraph. The reader still had a vote on the whole edit. <a href="https://github.com/earino/beautiful-prose/blob/main/evaluation/ambition/records/quality.json">Inspect both rounds and the hashes ↗</a></p></details>
+<p>The reader also disagreed with our premise. We thought the detail about glass trays interrupted the story. All four votes favored that version. It lets the paragraph end with the seeds sprouting. I’d keep the veto as an option. I wouldn’t use one vote as a measure of how much people will enjoy a piece.</p>
+<details><summary>How often did a second vote disagree?</summary>
+<p>Each pair gives six ways to compare two of its four votes. In 11 of those 120 comparisons (9.2%), the decision to veto changed. That happened once in 40 comparisons with the same order and ten times in 80 with the order reversed. Counting a shift between a tie and a preference as well, the vote changed in 20 of 120 comparisons.</p>
+<p>These comparisons share votes. A side preference could explain some results, but this design cannot isolate its cause. <a href="https://github.com/earino/beautiful-prose/tree/main/evaluation/reader">Read the methods and all 80 ballots ↗</a></p></details>
+
+<h3 class="sub">Could a repair save the good sentence?</h3>
+<p>We went back to the library study and planted the same late definition. This time we also shortened the last sentence.</p>
+<div class="pair"><div><p class="label">Original ending</p><p>For the purpose of calculating the median, we made use of the loan records.</p></div><div><p class="label">Edited ending</p><p>We used the loan records to calculate the median.</p></div></div>
+<p>The reader preferred the original overall, even as it praised the shorter ending. Again, the reader alone vetoed the edit. The repair put the definition first and kept the shorter sentence exactly. A fresh reader preferred that version to the original. This time the diff contained a real change.</p>
+<p>We saw this once in a light-mode competition run. We supplied the mixed edit at the final editing step. Zeroshot ran the reviews and the repair. <a href="https://github.com/earino/beautiful-prose/blob/main/evaluation/reader/mixed.json">Read the votes and the repaired text ↗</a></p>
 </section>
-<section class="chapter" id="lessons">
-<p class="label">02 &nbsp; / &nbsp; Lessons from the build</p>
-<h2>What changed our minds</h2>
-<article><h3>Could the reader alone stop an edit?</h3><p>In our first test, we made a sentence so stiff that both the voice reviewer and the reader objected. Either could have stopped the edit. Moving the definition let us test whether the reader alone could stop a faithful edit. For a different kind of failure, <a href="zeroshot.html">see what happened to the last bus</a>.</p></article>
-<article><h3>Follow the rejection.</h3><p>Our first graph showed the stages of an edit. To find out what happened when a reviewer said no, you still had to read the Python driver. We moved the agents, branches and retry loop into one native Zeroshot graph. Now you can follow the objection straight to the repair agent. Python still checks the files before it releases a local copy.</p></article>
-<article><h3>Did the author remember the blue?</h3><p>We asked one editor to write from notes. It gave us “I remember the blue.” The author had said the shelf was blue. Had the color stayed with them? We had no idea. The selector chose another version, so we never learned whether the final reviewers would have caught it.</p></article>
-<article><h3>What did radical editing cost?</h3><div><p>Across three fictional texts, radical edits used about 26% more input tokens than balanced edits. In twelve runs, the model reader preferred eight revisions and called four ties. It never vetoed a naturally generated edit in those runs.</p><p>We still need human readers to tell us which versions they enjoy. <a href="ambition.html">Try the blind comparison</a>.</p></div></article>
+<section class="chapter" id="study">
+<p class="label">04 &nbsp; / &nbsp; Earlier editing study</p>
+<h2>What happened without a planted defect?</h2>
+<p>We ran GPT-6.3 Astra once at each of four ambition levels on three fictional texts. The reader preferred the revision every time on the bus study and the instruction manual. All four ties came from the essay. Twelve runs, no vetoes. On their own those votes cannot tell us whether the editors rarely made mistakes or the reader rarely noticed them.</p>
+<article><h3>What did the extra work buy?</h3><p>Across those three texts, radical editing used 850,239 input tokens against 677,152 for balanced, about 26% more. These input totals exclude follow-up judging and planted tests. The extra work bought a narrative proposal, a factual brief and a fifth editor who wrote from that brief. We still don’t know whether people enjoy the results more. <a href="ambition.html">Try the blind comparison</a>.</p></article>
+<article><h3>What stayed with the author?</h3><p>The essay says a shelf was blue. One editor wrote “I remember the blue.” The author never said the color was what they remembered. The selector chose another draft, so the final reviewers never saw that sentence.</p></article>
+<article><h3>Why was the bus on time?</h3><p>In our simulation, the operator improved its punctuality score by cutting the last bus. An edit went further and claimed every remaining bus arrived earlier. <a href="zeroshot.html">Watch the scientific reviewer catch the inference</a>.</p></article>
 </section>
 <section id="run" class="chapter">
-<p class="label">03 &nbsp; / &nbsp; Inspect the graph</p>
+<p class="label">05 &nbsp; / &nbsp; Inspect the graph</p>
 <h2>Follow a veto through the graph.</h2>
 <p>Want to see exactly where an edit goes when a reader sends it back? This command builds the graph for our fictional bus study without calling a model. Run it from <a href="https://github.com/earino/beautiful-prose/blob/main/packaging/INSTALL.md">a checkout with Zeroshot 17.8.0 installed</a>.</p>
 <pre><code>work=$(mktemp -d)

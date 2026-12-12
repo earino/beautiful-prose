@@ -44,6 +44,8 @@ In native competition, a separate reader compares the complete drafts in random 
 
 [Explore the native Zeroshot graph](https://earino.github.io/beautiful-prose/graph.html) or open [the local page](docs/graph.html) in a browser. Switch between workflows, inspect what each reviewer sees and follow a real veto on a deliberately awkward paragraph.
 
+On ten fictional passages the reader vetoed [29 of 40 planted edits and none of 40 controls](evaluation/reader/README.md). Three pairs got a veto on some readings and passed on others. Each pair appeared four times.
+
 Python runs the default workflow. [The Zeroshot guide](skills/beautiful-prose/references/zeroshot.md) explains when to use the second backend, how to inspect a graph without model calls and what to do when a review fails.
 
 ## Install

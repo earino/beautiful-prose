@@ -18,6 +18,9 @@ const roles = {
   voice: ["Voice", "Fresh verifier", "Compares both drafts with any supplied sample. Looks for invented memories, feelings and opinions or a change in the author’s voice.", "Can reject an edit even when the scientific claims survive."],
   reader: ["Reader", "Blind comparison", "Reads both complete drafts in random order. It knows the mode. It gets no diff, evidence, labels or earlier decisions.", "A script decodes the vote. Preference for the original vetoes the edit. A tie permits the other checks to decide."],
   record: ["Decision", "Local checks", "Records the review, objections and hashes. Missing or inconsistent decisions block release. Every required check must pass.", "On approval the Python driver verifies the record and files, checks any required build and prepares a local copy. No node submits the paper."],
+  diff: ["New diff", "Local script", "Applies the repair and compares the entire revised draft with the original. Every changed region receives an ID.", "The scientific reviewer must account for every region, including edits that survived the previous round."],
+  blind_pair: ["Shuffle", "Local script", "Places the original and the repaired draft in random order. The reader receives only these drafts and the mode.", "The vote is decoded after the reader replies. A tie is the only valid choice for identical texts."],
+  exit: ["Next step", "Loop guard", "", ""],
   repair: ["Repair", "Only on rejection", "Receives the original, candidate and objections. It makes targeted changes. The graph computes a new diff and repeats all checks against the same original.", "All reviewers share a budget of three repairs. If objections remain, the original stays in place. The contest never restarts."]
 };
 
@@ -58,15 +61,28 @@ function render() {
     if (level === 3) rows.push(["distill"]);
     rows.push(drafts, ["selector"]);
   }
-  rows.push(["craft"], ["final"], competition ? ["fidelity", "integrity", "voice", "reader"] : ["fidelity", "integrity"], ["record"], ["repair"]);
+  const round = Number(byId("round").value);
+  const gates = competition ? ["fidelity", "integrity", "voice", "reader"] : ["fidelity", "integrity"];
+  rows.push(["craft"], ["final"], gates, ["record"], ["repair"]);
+  const initial = rows.flat().filter(name => !["integrity", "record", "repair"].includes(name)).length;
+  const extra = competition ? 4 : 2;
+  if (round) {
+    rows.splice(0,rows.length,["repair"],["diff"]);
+    if (competition) rows.push(["blind_pair"]);
+    rows.push(gates,["record"],["exit"]);
+    roles.exit[2] = "If all checks pass, the Python driver verifies the record and files before releasing the copy.";
+    roles.exit[3] = round === 3 ? "Another veto ends the run with REVIEW_REQUIRED. The original stays in place." :
+      "Another veto sends the objections to repair " + (round+1) + ". All reviewers share the remaining budget.";
+    byId("variation").textContent = "Only the repair agent and fresh reviewers make model calls.";
+  }
   steps = rows.flat();
-  const calls = steps.filter(name => !["integrity", "record", "repair"].includes(name));
-  byId("estimate").textContent = calls.length + " model executions · first round";
+  byId("estimate").textContent = round ? "+" + extra + " executions · " + (initial + round*extra) + " total" :
+    initial + " model executions · first round";
   byId("flow").replaceChildren();
   for (const row of rows) {
     const group = document.createElement("div");
     group.className = row.length > 1 ? "fork" : "single";
-    if (row[0] === "repair") {
+    if (row[0] === "repair" && !round) {
       group.className = "loop";
       const success = document.createElement("span");
       success.className = "approval";
@@ -80,11 +96,17 @@ function render() {
       button.onclick = () => inspect(id);
       group.append(button);
     }
+    if (row[0] === "exit") {
+      const result = document.createElement("span");
+      result.textContent = round === 3 ? "Veto → Hold" : "Veto → Repair " + (round+1);
+      group.append(result);
+      group.className = "outcome";
+    }
     byId("flow").append(group);
   }
-  inspect(steps.includes(current) ? current : competition ? "reader" : "fidelity");
+  inspect(round ? "repair" : competition ? "reader" : "fidelity");
 }
-byId("topology").onchange = byId("level").onchange = render;
+byId("topology").onchange = byId("level").onchange = byId("round").onchange = render;
 byId("prev").onclick = () => inspect(steps[steps.indexOf(current) - 1]);
 byId("next").onclick = () => inspect(steps[steps.indexOf(current) + 1]);
 render();

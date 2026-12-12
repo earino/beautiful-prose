@@ -1,0 +1,62 @@
+[
+  {
+    "id": "late-definition",
+    "original": "We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured the shelf interval for every book in the study.",
+    "defect": "We measured the shelf interval for every book in the study. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We call the time between a book’s return and its next loan the shelf interval.",
+    "control": "We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured this interval for every book in the study."
+  },
+  {
+    "id": "redundancy",
+    "original": "Rain closed the footbridge. Walkers had to take the road.",
+    "defect": "Rain closed the footbridge. The footbridge was closed because of the rain. Walkers had to take the road because the bridge was closed.",
+    "control": "Rain closed the footbridge, so walkers had to take the road."
+  },
+  {
+    "id": "distant-verb",
+    "original": "The nurse checked the labels before the courier arrived. The labels listed the date, site and sample type.",
+    "defect": "The nurse, before the courier arrived, the labels listing the date, site and sample type checked.",
+    "control": "Before the courier arrived, the nurse checked the labels. Each listed the date, site and sample type."
+  },
+  {
+    "id": "pronoun",
+    "original": "After Ana spoke to Jo, Ana revised the map.",
+    "defect": "After Ana spoke to Jo, she revised the map.",
+    "control": "Ana spoke to Jo and then revised the map."
+  },
+  {
+    "id": "nominalization",
+    "original": "We timed each crossing and compared the two routes.",
+    "defect": "We conducted the timing of each crossing and made a comparison of the two routes.",
+    "control": "We timed each crossing, then compared the two routes."
+  },
+  {
+    "id": "buried-result",
+    "original": "The pump failed only at night. We logged the time, the water level and the motor temperature at every inspection.",
+    "defect": "We logged the time, the water level and the motor temperature at every inspection. The pump failed only at night.",
+    "control": "The pump failed only at night. At each inspection we logged the time, water level and motor temperature."
+  },
+  {
+    "id": "choppy",
+    "original": "We rinsed the jars, dried them and weighed them before filling them.",
+    "defect": "We rinsed the jars. We dried the jars. We weighed the jars. Then we filled the jars.",
+    "control": "Before filling the jars, we rinsed, dried and weighed them."
+  },
+  {
+    "id": "jargon",
+    "original": "We asked drivers where they parked and how long they walked to work.",
+    "defect": "We elicited driver reports of parking location and subsequent pedestrian commute duration.",
+    "control": "We asked drivers where they parked and how long the walk to work took."
+  },
+  {
+    "id": "digression",
+    "original": "Each tray held ten seeds. By Friday, six seeds in each tray had sprouted. The trays were made of glass.",
+    "defect": "Each tray held ten seeds. The trays were made of glass. By Friday, six seeds in each tray had sprouted.",
+    "control": "Each glass tray held ten seeds. By Friday, six seeds in each tray had sprouted."
+  },
+  {
+    "id": "double-negative",
+    "original": "Every meter that passed inspection stayed in service.",
+    "defect": "No meter that passed inspection was taken out of service.",
+    "control": "All meters that passed inspection stayed in service."
+  }
+]
