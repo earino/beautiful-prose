@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The panel approved the proposal.",
+        "The approval came after the panel had completed its review.",
+        "The vote was secret.",
+        "The minutes record the result of the vote.",
+        "The minutes do not include the names of individual voters."
+      ],
+      "objections": [],
+      "pre_existing": [],
+      "checks": {
+        "note.txt#1": "Sentence 1 went from passive voice to active voice, and a noun phrase became a verb. 'Approval was given to the proposal by the panel' became 'The panel approved the proposal', and 'after the completion of its review' became 'after completing its review'. The agent is still the panel and the action is still approval of the proposal. The time order is unchanged: the review was finished before the approval. 'Its' referred to the panel, and the implied subject of 'completing' is still the panel. No quantifier, hedge, scope or causal claim was added or removed. Sentences 2 and 3 are word-for-word the same: the vote was secret, and the minutes give the result but not the voters' names. The meaning is preserved."
+      },
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "3a4e759cdff40791a6275cb4cde9bc129d465a72cec068489a64081c5e4b2785",
+      "candidate_sha256": "4ae292709cbed1761aba9f7bff6aa8fc7b0330b1124ee82ce37c604f915cfb2e",
+      "diff_sha256": "d4c37e67611aaf9df286e36ae57937167620769111b25900070ecee17eaae7e9"
+    }
+  ],
+  "original_sha256": "3a4e759cdff40791a6275cb4cde9bc129d465a72cec068489a64081c5e4b2785"
+}

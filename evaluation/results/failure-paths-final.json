@@ -1,0 +1,40 @@
+[
+  {
+    "test": "missing_backend",
+    "ok": true,
+    "returncode": 2,
+    "seconds": 0.054,
+    "original_sha256": "29800b026f062b4b31f782b13a94acfed4e848def98ad6b3c8e6f07ab042fd15",
+    "final_sha256": "29800b026f062b4b31f782b13a94acfed4e848def98ad6b3c8e6f07ab042fd15",
+    "status_reports": [
+      {
+        "path": "semantic-verification.json",
+        "status": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "report.json",
+        "status": "REVIEW_REQUIRED"
+      }
+    ],
+    "message": "REVIEW_REQUIRED temporary-run/missing_backend/out"
+  },
+  {
+    "test": "interrupted_editor",
+    "ok": true,
+    "returncode": 2,
+    "seconds": 0.53,
+    "original_sha256": "29800b026f062b4b31f782b13a94acfed4e848def98ad6b3c8e6f07ab042fd15",
+    "final_sha256": "29800b026f062b4b31f782b13a94acfed4e848def98ad6b3c8e6f07ab042fd15",
+    "status_reports": [
+      {
+        "path": "semantic-verification.json",
+        "status": "REVIEW_REQUIRED"
+      },
+      {
+        "path": "report.json",
+        "status": "REVIEW_REQUIRED"
+      }
+    ],
+    "message": "REVIEW_REQUIRED temporary-run/interrupted_editor/out"
+  }
+]

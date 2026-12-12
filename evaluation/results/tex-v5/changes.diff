@@ -1,0 +1,30 @@
+--- a/sections/measure.tex
++++ b/sections/measure.tex
+@@ -1,15 +1,17 @@
+ \section{Measurement}\label{sec:measure}
+ The toy register defines an eligible day as a calendar day during which an invitation is active \cite{register}.
+-For a request that was collected, a calculation of the number of eligible days was made using Equation~\eqref{eq:days}.
++For a collected request, Equation~\eqref{eq:days} counts the eligible days.
+ \begin{equation}\label{eq:days}
+ \waittime_i = \sum_{t=1}^{T_i} I_{it}.
+ \end{equation}
+-Here $I_{it}$ indicates whether request $i$ was eligible on day $t$. Table~\ref{tab:example} represents an illustration of the calculation.
++Here $I_{it}$ equals one if the invitation for request $i$ was active on day $t$ and zero otherwise.
++
++Alder had three eligible days (Table~\ref{tab:example}).
+ \begin{table}[h]
+ \centering
+ \begin{tabular}{lr}
+ Request & Eligible days \\
+ Alder & 3 \\
+ \end{tabular}
+-\caption{The example gives a number of days for the request.}\label{tab:example}
++\caption{Eligible days for the collected request Alder.}\label{tab:example}
+ \end{table}
+--- a/sections/limits.tex
++++ b/sections/limits.tex
+@@ -1,3 +1,3 @@
+ \section{Scope}\label{sec:limits}
+ % TODO: confirm whether the venue wants an archived register.
+-The measurement defined in Section~\ref{sec:measure} pertains only to collected requests. On its own, it supplies no estimate of the wait for readers who cancelled.
++The eligible-day count defined in Section~\ref{sec:measure} applies only to collected requests. On its own, it supplies no estimate of the wait for readers who cancelled.

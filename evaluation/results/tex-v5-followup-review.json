@@ -1,0 +1,21 @@
+{
+  "verdict": "REJECT",
+  "inventory": [
+    "The toy register defines an eligible day as a calendar day during which an invitation is active.",
+    "The authors used Equation (1) to calculate the number of eligible days for a collected request.",
+    "The eligible-day count W_i is the sum of daily eligibility indicators I_it from t = 1 through T_i.",
+    "The table illustrates the calculation with three eligible days for Alder.",
+    "The measurement applies only to collected requests.",
+    "The measurement alone provides no estimate of the wait for readers who cancelled."
+  ],
+  "objections": [
+    "sections/measure.tex#1, sentence before Equation (1). The original explicitly reports that the authors used the equation to calculate eligible days for a collected request. The revision describes what the equation counts. Neither the Alder result nor the revised caption explicitly reports that the equation was used. The revision loses a material claim about the procedure performed."
+  ],
+  "pre_existing": [
+    "sections/measure.tex, Equation (1). The original leaves T_i and the calendar date corresponding to t = 1 undefined. The supplied evidence does not establish these boundaries, which are necessary to reproduce the counting interval."
+  ],
+  "checks": {
+    "sections/measure.tex#1": "The register definition, citation, equation, summation limits and units are unchanged. The explicit binary indicator follows from the original definition and counting equation. The evidence supports three eligible days for Alder and the restriction to collected requests. The revised text and caption retain the example's value but remove its explicit description as an illustration. Most importantly, the revision replaces the report of a completed calculation with a description of the equation. No other sentence explicitly preserves its use.",
+    "sections/limits.tex#1": "The eligible-day count identifies the same measurement as the original section reference. The restriction to collected requests and the limitation concerning readers who cancelled remain unchanged."
+  }
+}

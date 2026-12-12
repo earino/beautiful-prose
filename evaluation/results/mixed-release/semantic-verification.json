@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "REJECT",
+      "inventory": [
+        "The toy register defines an eligible day as a calendar day during which an invitation is active.",
+        "The authors calculated the number of eligible days for a collected request using Equation (1).",
+        "The eligible-day count W_i is the sum of daily eligibility indicators I_it from t = 1 through T_i.",
+        "The table illustrates the calculation with Alder, which has three eligible days.",
+        "The measurement applies only to collected requests and does not independently estimate waiting times for readers who cancelled."
+      ],
+      "objections": [
+        "sections/measure.tex#1, line 3: Changing 'a request that was collected' to 'each collected request' introduces a universal claim about completed calculations. The original does not establish that every collected request was processed. The supplied evidence confirms the eligibility restriction and the Alder example, but does not establish complete coverage."
+      ],
+      "pre_existing": [
+        "sections/measure.tex, Equation (1): The original does not define T_i or specify the starting day of the summation. The observation interval is therefore incomplete.",
+        "sections/measure.tex, line 2: The cited register is fictional. The supplied evidence confirms that the indicator counts eligible calendar days for collected requests, but does not independently establish the active-invitation definition."
+      ],
+      "checks": {
+        "sections/measure.tex#1": "Both versions explicitly report that Equation (1) was used to calculate eligible days. The final version strengthens the original's indefinite singular to a universal claim, which the evidence does not establish. The eligibility definition, equation, indicator interpretation, and citation remain unchanged. The revised table reference preserves its illustrative purpose. The revised caption correctly identifies one example and its eligible-day unit. The Alder value remains three days, consistent with the supplied evidence. The unchanged scope section restricts the measurement to collected requests without establishing that all such requests were processed."
+      },
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "c9755a7bc94b06a287f7536a397f9c20074dddae7915150848776766a3545735",
+      "candidate_sha256": "57731ac443d7325bc6be813ca764e8e82dfed175e7da5e11f7667bf7da557dec",
+      "diff_sha256": "dd433ec9b5830fe8ede5bc6ef1495a1187be97a5609b006cf77a90853e678d29"
+    },
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The toy register defines an eligible day as a calendar day during which an invitation is active.",
+        "The number of eligible days was calculated for a collected request using Equation (1).",
+        "The calculation sums the daily eligibility indicators from day 1 through day T_i for request i.",
+        "The example table reports three eligible days for Alder.",
+        "The measurement applies only to collected requests and does not independently estimate waiting times for readers who cancelled."
+      ],
+      "objections": [],
+      "pre_existing": [
+        "sections/measure.tex leaves T_i and the starting point of the counting interval undefined, which limits reproducibility.",
+        "The supplied synthetic evidence confirms the eligible-day count for collected requests and the Alder example, but does not independently establish the active-invitation definition attributed to the fictional register."
+      ],
+      "checks": {
+        "sections/measure.tex#1": "All three edits preserve meaning. The revised sentence explicitly reports that the calculation was completed using the equation for a collected request. The table introduction retains its illustrative purpose. The caption specifies eligible days and one example request, consistent with the original table heading, single row and supplied evidence. The equation, indicator definition, citation, Alder value of three days and exclusion of cancelled requests remain unchanged."
+      },
+      "attempt": 1,
+      "programmatic_discrepancies": [],
+      "original_sha256": "c9755a7bc94b06a287f7536a397f9c20074dddae7915150848776766a3545735",
+      "candidate_sha256": "973b64483b9bfe15901d705a5abb224d9a1fbc7a945e6a40d0c2db4bd66a3fe1",
+      "diff_sha256": "bc57885beefd59f139e6813047d2c2f5a0fe4410ca7bef92852c6b93d592944a"
+    }
+  ],
+  "original_sha256": "c9755a7bc94b06a287f7536a397f9c20074dddae7915150848776766a3545735"
+}

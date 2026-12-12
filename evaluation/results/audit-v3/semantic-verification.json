@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "Requests entered the waiting list when all copies were on loan. Invitations followed request order when copies returned.",
+        "Readers could defer invitations without leaving the list. The request clock continued until collection, while the eligibility clock paused during deferrals. This accounted for the discrepancy between clocks.",
+        "The study compared branch rankings with and without deferral time. It did not assess fairness.",
+        "The analysis covered adult readers who collected books at participating branches during the sampling week. Open requests were excluded even if a copy had arrived. Linking repeat invitations required a request identifier. The resulting sample may underrepresent long waits.",
+        "Across 12 branches, the estimated median paired difference in request time minus eligible time was 1.8 days. The 95% bootstrap interval of −0.2 to 3.9 days included zero and the prespecified practical threshold of 2 days. The authors concluded that neither direction nor practical importance was established.",
+        "A paper slip showed a legible return date that someone had crossed out and replaced.",
+        "The authors attributed shorter observed collection times to evening reminders. Branches chose their schedules, with no random assignment or adjustment for branch differences.",
+        "The investigators imported records in branch order, converted timestamps to local time and checked both clock tables against the branch register. Excluding deferrals moved Alder from first to seventh with the same readers and loans.",
+        "Collection yield was the number of collections divided by the total number of mutually exclusive collections and cancellations. Open requests were excluded.",
+        "Ballots were sealed before arrival to protect individual votes from branch staff. The protocol did not identify who sealed them. Envelope condition could be verified on arrival.",
+        "A deferred invitation required an explicit request to wait. Silence did not qualify. The request stayed on the list and counted once despite repeated deferrals."
+      ],
+      "objections": [],
+      "pre_existing": [
+        "paper.md, Evening reminders. The claim that reminders caused shorter collection times exceeds the evidence. Branches selected their schedules, and the analysis did not adjust for branch differences. The supplied register explicitly states that the data do not identify a causal effect.",
+        "paper.md, The second clock and The size of the difference. If eligible time accrues only between request and collection, each paired difference must be nonnegative. The reported negative lower bound matches the register, but the bootstrap method is unspecified. The interval leaves a zero versus positive median unresolved. It does not establish that a negative population median is possible."
+      ],
+      "checks": {},
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "6a1f6de37f631d88c615fb68e57c3ae236d55eaf12600cb224fdb14173f45761",
+      "candidate_sha256": "6a1f6de37f631d88c615fb68e57c3ae236d55eaf12600cb224fdb14173f45761",
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "original_sha256": "6a1f6de37f631d88c615fb68e57c3ae236d55eaf12600cb224fdb14173f45761"
+}

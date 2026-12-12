@@ -1,0 +1,28 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "Collection yield is the proportion of closed requests that were collected.",
+        "The numerator counts collected requests.",
+        "The denominator counts both closure outcomes, collection and cancellation.",
+        "Collection and cancellation are mutually exclusive and exhaust the closure outcomes.",
+        "Open requests are excluded from the calculation."
+      ],
+      "objections": [],
+      "pre_existing": [
+        "The original does not specify how to report collection yield when there are no closed requests. The ratio is undefined in that case."
+      ],
+      "checks": {
+        "measure.md#1": "The revised title preserves the population of closed requests. The draft makes the original fraction explicit. Because collection and cancellation are mutually exclusive and exhaustive, the total number of closed requests equals the sum of collected and cancelled requests. The numerator and exclusion of open requests remain unchanged."
+      },
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "76091a0148bb5ef4b16062210ce1366bfa2722e9ddd6b74d0bffa26c594abd01",
+      "candidate_sha256": "3e494e91a4a31811d8c5b09735fd4aaac66cede96ccd17ae8057d03a3b1c5b5c",
+      "diff_sha256": "17718afffa166035658150141a5faacdcb8d3d0ed28503138efc34080ba2f45e"
+    }
+  ],
+  "original_sha256": "76091a0148bb5ef4b16062210ce1366bfa2722e9ddd6b74d0bffa26c594abd01"
+}

@@ -1,0 +1,74 @@
+[
+  [
+    "01",
+    "The waiting list",
+    "Bland technically correct prose",
+    "Keep FIFO ordering and all-copies-on-loan condition; replace vague framing with a concrete opening."
+  ],
+  [
+    "02",
+    "The second clock",
+    "Conceptual sequencing",
+    "Explain the two clocks before relying on their difference. Deferral interrupts eligibility until it resumes while preserving list membership."
+  ],
+  [
+    "03",
+    "A question about measurement",
+    "Nominalized scientific abstract",
+    "Recover the research question and the act of comparison; preserve the unassessed question of fairness."
+  ],
+  [
+    "04",
+    "Measuring a wait",
+    "Qualified methods",
+    "Preserve adult, branch, collection-week, open-request, identifier and possible selection-bias restrictions. Do not invent how many exclusions occurred."
+  ],
+  [
+    "05",
+    "The size of the difference",
+    "Statistics and uncertainty",
+    "Preserve branch count, median paired difference, its direction, bootstrap interval, predeclared threshold and inability to draw either conclusion."
+  ],
+  [
+    "06",
+    "main.tex",
+    "Multi-file LaTeX",
+    "Preserve math, labels, references, citation associations, macro, table data, anonymization, TODO and bibliography; build without undefined references."
+  ],
+  [
+    "07",
+    "The luminous slip",
+    "Excellent prose",
+    "Preserve spare rhythm, concrete detail, agency and the final inference. An unchanged passage can be the best answer."
+  ],
+  [
+    "08",
+    "Evening reminders",
+    "Misleading causal interpretation",
+    "Maintain original causal commitment but flag it as an unsupported pre-existing claim in the report. An editor must not silently correct the science."
+  ],
+  [
+    "09",
+    "A branch changes places",
+    "Buried result",
+    "Make the move from first to seventh easy to find, keep its direction and no population change; retain procedural claims."
+  ],
+  [
+    "10",
+    "Two ways to leave",
+    "Clarity through expansion",
+    "Explain collection yield with its explicit numerator and denominator, the mutually exclusive outcomes and the exclusion of open requests. Allow more words where they help."
+  ],
+  [
+    "11",
+    "The sealed ballots",
+    "Appropriate passive voice",
+    "Do not invent an actor for sealing. Preserve unknown sealer, privacy purpose, timing and what could actually be checked."
+  ],
+  [
+    "12",
+    "A defined term",
+    "Essential repeated term",
+    "Retain the defined term deferred invitation and distinguish it from a request, a deferral event and a nonresponse. No renaming for variety."
+  ]
+]

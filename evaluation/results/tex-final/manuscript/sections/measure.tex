@@ -1,0 +1,15 @@
+\section{Measurement}\label{sec:measure}
+The toy register defines an eligible day as a calendar day during which an invitation is active \cite{register}.
+We used Equation~\eqref{eq:days} to calculate the number of eligible days for a collected request.
+\begin{equation}\label{eq:days}
+\waittime_i = \sum_{t=1}^{T_i} I_{it}.
+\end{equation}
+The indicator $I_{it}$ contributes one to the sum if the invitation for request $i$ was active on day $t$ and zero otherwise. Table~\ref{tab:example} shows the total for Alder.
+\begin{table}[h]
+\centering
+\begin{tabular}{lr}
+Request & Eligible days \\
+Alder & 3 \\
+\end{tabular}
+\caption{Eligible days for the example request, Alder.}\label{tab:example}
+\end{table}

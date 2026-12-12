@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "input": "evaluation/fixtures/latex/main.tex",
+  "output": "evaluation/results/tex-final",
+  "project_root": "evaluation/fixtures/latex",
+  "editorial_mode": "academic",
+  "in_place": false,
+  "whole_project": true,
+  "passes_completed": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "passes_skipped": [],
+  "material_structural_changes": [
+    "Replaced the passive description with a direct report of the calculation performed.",
+    "Made the daily counting rule explicit and linked it to the register definition.",
+    "Identified Alder in the table introduction and caption and clarified that the table shows the total.",
+    "Named the count of eligible days and stated its scope directly.",
+    "Linked the indicator values directly to the sum to clarify how each day contributes to the total.",
+    "No further prose edits are needed. The Scope section preserves the qualification on collected requests.",
+    "Author query for Measurement: Define day 1 and $T_i$ so readers can reproduce the calculation. The draft does not specify the counting period."
+  ],
+  "potential_scientific_issues": [
+    "Measurement, Equation~\\eqref{eq:days}. The manuscript does not define T_i or identify the calendar day corresponding to t = 1. The supplied evidence does not establish these boundaries. A reader cannot determine the exact observation period from the formula.",
+    "Measurement, Table~\\ref{tab:example}. The table reports Alder's total without the daily eligibility records. The supplied evidence confirms the total but does not permit independent reconstruction of the sum.",
+    "sections/measure.tex leaves T_i and the starting point of the counting period undefined. The equation alone does not specify the observation window."
+  ],
+  "observations": [
+    "main.tex, title. The plural “clocks” suggests that the article will distinguish multiple measures of waiting time. The body defines one measure and identifies a population outside its scope. It does not explain a second clock.",
+    "Measurement, opening sentence. The operational definition gives readers a useful starting point before they encounter the notation. Keep the register citation attached to this definition.",
+    "Measurement, second sentence. “A calculation of the number of eligible days was made” separates the action from the collected request. A direct verb would make the operation easier to follow while preserving the report that the calculation took place.",
+    "Measurement, equation and following sentence. The explanation identifies I_{it} but leaves readers to infer that each day with an active invitation contributes 1 and every other day contributes 0. Making that counting rule explicit would connect the register definition to the sum.",
+    "Measurement, table introduction and caption. “Represents an illustration” and “gives a number of days” repeat the table's purpose without naming the result. The caption could identify Alder and the 3 eligible days. The table illustrates the output only.",
+    "Scope, first sentence. The reference to Section~\\ref{sec:measure} maintains continuity, but “the measurement defined in” and “pertains only to” delay the central restriction. The collected-request condition deserves emphasis here because it explains the limit that follows.",
+    "Scope, concluding sentence. “On its own” precisely limits the inference. Keep this qualification and the explicit reference to readers who cancelled.",
+    "Scope, source comment. The TODO concerns a possible venue requirement for archiving the register. The packet supplies no venue decision. Preserve the comment without treating it as a scientific claim or a confirmed requirement."
+  ],
+  "semantic_preservation_checks": [
+    "The revision explicitly reports completed use of the equation for a collected request. The equation and summation bounds are unchanged. The binary indicator makes explicit the original eligibility definition and counting operation. The revised table reference and caption identify Alder as the example and preserve its total of three eligible days. The supplied synthetic evidence confirms the indicator's purpose and Alder's total. The register citation is unchanged.",
+    "The eligible-day count is the measurement defined in the preceding section. The revision preserves the restriction to collected requests and the explicit limitation concerning readers who cancelled. It introduces no additional population or inference."
+  ],
+  "compilation_status": "PASS",
+  "outstanding_issues": [],
+  "backend": {
+    "editor": "codex",
+    "editor_model": "CLI default",
+    "reviewer": "codex",
+    "reviewer_model": "CLI default"
+  },
+  "implementation_sha256": "3db34ca34a253cdbceab62299fc7fc8797d18630ffd57abcb9b2829ff132e7a0",
+  "upstream_versions": {
+    "writing-beats": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "writing-shape": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "style-editing": "d6b1b149b27b9146ded5497623cc9236a9473be9",
+    "writing-clearly-and-concisely": "05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
+    "humanizer": "a32f24407364c74c812b43c15926d638bee1e072"
+  },
+  "original_files": {
+    "main.tex": "be95094a61a458585e300ba690e98bb74c8e0401ae626ad03f39f9bc16bdfc7c",
+    "references.bib": "8435052e964f5c6d7cd7866c8ae5274cb4bd60c67e712180e32a658a3ce233c1",
+    "sections/limits.tex": "021982aa0575ccebf066c25ef85689b8e81fa5ae289cba9304d59f7f068e54cd",
+    "sections/measure.tex": "2233a387d63714c5096c69662ccd870b803718f92321f2998f00dcec1a6a7373"
+  },
+  "approved_files": {
+    "main.tex": "be95094a61a458585e300ba690e98bb74c8e0401ae626ad03f39f9bc16bdfc7c",
+    "references.bib": "8435052e964f5c6d7cd7866c8ae5274cb4bd60c67e712180e32a658a3ce233c1",
+    "sections/limits.tex": "c15501736241a2b64dc65ac798df19a82f0f4590b466d7f10c34bfd481c0d33e",
+    "sections/measure.tex": "6d078b0f341b381f97697cd60bd864019473247c8a52d7f95daf37d2dda0df6f"
+  },
+  "artifact_sha256": {
+    "editorial-report.md": "a5320a8cf8030b9cd689f93acb619dee04998ce4df3bdc48c13c29044c0a35e7",
+    "changes.diff": "36d24748729b3aaf42a488f22ddbc222c05b2e164008b1032ec9f3a7895a51d0",
+    "semantic-verification.json": "5d25049832f58d92200ddcfee4fd8b5c60c6cef274db7a154da3b4034737ed0c",
+    "compilation.json": "97fe4391727976923fd51ceeff0d7de73e3512644cb73d40c46ca59b9c8db031"
+  },
+  "evidence_sha256": {
+    "evaluation/fixtures/evidence/register.txt": "67e0e5505c98d8783b6e5848b2b10929dfdbe52644f1f685b737f8644829ab9e",
+    "references.bib": "8435052e964f5c6d7cd7866c8ae5274cb4bd60c67e712180e32a658a3ce233c1"
+  },
+  "style_sample_sha256": null,
+  "compiled_pdf_sha256": "613847aced49fa739ccf3a5908b616eeab0e140908fe3db7d0b63ad229b15254"
+}

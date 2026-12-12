@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "original": {
+    "status": "PASS",
+    "engine": "pdflatex",
+    "pages": 1,
+    "warnings": [],
+    "diagnostics": [],
+    "source_files": [
+      "main.tex",
+      "sections/limits.tex",
+      "sections/measure.tex"
+    ]
+  },
+  "candidate": {
+    "status": "PASS",
+    "engine": "pdflatex",
+    "pages": 1,
+    "warnings": [],
+    "diagnostics": [],
+    "source_files": [
+      "main.tex",
+      "sections/limits.tex",
+      "sections/measure.tex"
+    ]
+  }
+}

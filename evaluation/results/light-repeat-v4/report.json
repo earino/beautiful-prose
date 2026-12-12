@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "input": "evaluation/results/light-v4/manuscript/note.txt",
+  "output": "evaluation/results/light-repeat-v4",
+  "project_root": "evaluation/results/light-v4/manuscript",
+  "editorial_mode": "light",
+  "in_place": false,
+  "whole_project": false,
+  "passes_completed": [
+    0,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "passes_skipped": [
+    {
+      "pass": 1,
+      "reason": "Light mode preserves structure"
+    },
+    {
+      "pass": 2,
+      "reason": "Light mode preserves structure"
+    },
+    {
+      "pass": 3,
+      "reason": "Light mode preserves structure"
+    }
+  ],
+  "material_structural_changes": [],
+  "potential_scientific_issues": [],
+  "observations": [
+    "Sentence 1, 'after completing its review': this is a plain temporal sequence. A shorter version such as 'approved the proposal after review' would drop the completion and save little. Keep it as written.",
+    "Sentence 2, 'The vote was secret.': the short sentence works as a hinge between outcome and record. Combining it with sentence 3 using 'because' would assert a causal link the text leaves implicit. Keep it as written.",
+    "Sentence 3, 'give the result and omit the names': the parallel verbs separate what is disclosed from what is withheld, and the stress lands on 'individual voters'. The contrast is substantive, not forced symmetry. 'The result' means only the outcome. Do not expand it into a tally the note never reports.",
+    "Cohesion: the sentence subjects move from panel to vote to minutes, each picking up something just introduced. The old-to-new handoff is clean.",
+    "Voice and rhythm: there is no filler, staging or stock significance claim. The three sentences vary in length and the ending lands. No edit with a specifiable gain was identified. Recommendation: preserve the text exactly."
+  ],
+  "semantic_preservation_checks": [],
+  "compilation_status": "NOT_APPLICABLE",
+  "outstanding_issues": [],
+  "backend": {
+    "editor": "claude",
+    "editor_model": "CLI default",
+    "reviewer": "claude",
+    "reviewer_model": "CLI default"
+  },
+  "implementation_sha256": "01daf37fbf86c6ab74bc27c6b047d0a46bdddf786665e55cea52a885cfab092f",
+  "upstream_versions": {
+    "writing-beats": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "writing-shape": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "style-editing": "d6b1b149b27b9146ded5497623cc9236a9473be9",
+    "writing-clearly-and-concisely": "05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
+    "humanizer": "a32f24407364c74c812b43c15926d638bee1e072"
+  },
+  "original_files": {
+    "note.txt": "f1fa1bdb3346f5cefc00cba95aa4412e0af526fd50761674789f6abbb78b652b"
+  },
+  "approved_files": {
+    "note.txt": "f1fa1bdb3346f5cefc00cba95aa4412e0af526fd50761674789f6abbb78b652b"
+  },
+  "artifact_sha256": {
+    "editorial-report.md": "d820f580f995fbfbf01d1679fda3d2b17a5c1fba94190df73a10bf4bb349029b",
+    "changes.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "semantic-verification.json": "d7ce30a0f9bbdc21e821516afebb29c36d827c432fcfea9352f14ed74aadcc0b",
+    "compilation.json": "fa011b614421a5b10c48a1a2f88701d209256d40df6b3a184e60058f7afb90c3"
+  }
+}

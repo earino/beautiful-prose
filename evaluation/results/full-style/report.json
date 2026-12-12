@@ -1,0 +1,67 @@
+{
+  "status": "PASS",
+  "input": "evaluation/fixtures/text/note.txt",
+  "output": "evaluation/results/full-style",
+  "project_root": "evaluation/fixtures/text",
+  "editorial_mode": "full",
+  "in_place": false,
+  "whole_project": false,
+  "passes_completed": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "passes_skipped": [],
+  "material_structural_changes": [
+    "Made the panel the subject and expressed both actions as verbs while preserving their sequence."
+  ],
+  "potential_scientific_issues": [],
+  "observations": [
+    "Sentence 1 delays identification of the panel through a passive construction. Making the panel the subject would clarify who approved the proposal.",
+    "Sentence 1 uses the abstract nouns “approval” and “completion” where verbs could express both actions directly and preserve their sequence.",
+    "Sentence 2 is concise and establishes the condition needed to interpret the final sentence. Preserve it exactly.",
+    "Sentence 3 identifies what the minutes disclose and what they omit. Its parallel verbs make that distinction clear.",
+    "The passage distinguishes the secrecy of the vote from the omission of voters’ names. Preserve both facts without introducing a causal link.",
+    "The current sentence order serves the reader well. The style sample supports the restrained tone and compact middle sentence."
+  ],
+  "semantic_preservation_checks": [
+    "The change from passive to active voice preserves the approving body, the proposal, and the sequence of review and approval. The statements about ballot secrecy and the contents of the minutes are unchanged. No material claim, qualification, or implication changes."
+  ],
+  "compilation_status": "NOT_APPLICABLE",
+  "outstanding_issues": [],
+  "backend": {
+    "editor": "codex",
+    "editor_model": "CLI default",
+    "reviewer": "codex",
+    "reviewer_model": "CLI default"
+  },
+  "implementation_sha256": "074bba4e52e4f1e17a923ccb329b29211b91fd4733f6fedc729a551b8132f5f6",
+  "upstream_versions": {
+    "writing-beats": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "writing-shape": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "style-editing": "d6b1b149b27b9146ded5497623cc9236a9473be9",
+    "writing-clearly-and-concisely": "05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
+    "humanizer": "a32f24407364c74c812b43c15926d638bee1e072"
+  },
+  "original_files": {
+    "note.txt": "29800b026f062b4b31f782b13a94acfed4e848def98ad6b3c8e6f07ab042fd15"
+  },
+  "approved_files": {
+    "note.txt": "f1fa1bdb3346f5cefc00cba95aa4412e0af526fd50761674789f6abbb78b652b"
+  },
+  "artifact_sha256": {
+    "editorial-report.md": "d6ad088c319ba949cdba72f7ae107f5982c238ab5ccb8b0d2b03a6213415c86b",
+    "changes.diff": "d4c37e67611aaf9df286e36ae57937167620769111b25900070ecee17eaae7e9",
+    "semantic-verification.json": "a31587b5eff22080b96ec80cdd59eda7c74928ab32d638352708373816a553d7",
+    "compilation.json": "fa011b614421a5b10c48a1a2f88701d209256d40df6b3a184e60058f7afb90c3"
+  },
+  "evidence_sha256": {},
+  "style_sample_sha256": "94b9f016cb1523c46fcbb05c5e74ae16afbc8c30fb9b61296f0465a4068c8666"
+}

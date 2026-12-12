@@ -1,0 +1,197 @@
+{
+  "format_version": 1,
+  "skills": [
+    {
+      "name": "writing-beats",
+      "repo": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "path": "skills/in-progress/writing-beats",
+      "installation_date": "2026-12-12",
+      "license": "MIT",
+      "local_modifications": [
+        "Codex: remove Claude-only disable-model-invocation from SKILL.md; existing Codex policy is explicit-only.",
+        "Claude: retain upstream SKILL.md; omit Codex UI YAML.",
+        "Copy upstream root LICENSE."
+      ],
+      "sources": {
+        "SKILL.md": {
+          "path": "skills/in-progress/writing-beats/SKILL.md",
+          "sha256": "a96abafa2372eede8267d770138b322d6125da8adaa7ccf0a5e08e4ee13ee71e"
+        },
+        "agents/openai.yaml": {
+          "path": "skills/in-progress/writing-beats/agents/openai.yaml",
+          "sha256": "ddaef01da61d8e3c5f482c4403033c20cf5823f08a1dbf1d4c871670831d01e2"
+        },
+        "LICENSE": {
+          "path": "LICENSE",
+          "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
+        }
+      },
+      "installed_files": {
+        "skills": {
+          "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+          "SKILL.md": "2dfcfb4f37401a2540c027f9731d9c5f8e97cc97b32c712847b807a7b789cd36",
+          "agents/openai.yaml": "ddaef01da61d8e3c5f482c4403033c20cf5823f08a1dbf1d4c871670831d01e2"
+        },
+        "claude-skills": {
+          "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+          "SKILL.md": "a96abafa2372eede8267d770138b322d6125da8adaa7ccf0a5e08e4ee13ee71e"
+        }
+      }
+    },
+    {
+      "name": "writing-shape",
+      "repo": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "commit": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+      "path": "skills/in-progress/writing-shape",
+      "installation_date": "2026-12-12",
+      "license": "MIT",
+      "local_modifications": [
+        "Codex: remove Claude-only disable-model-invocation from SKILL.md; existing Codex policy is explicit-only.",
+        "Claude: retain upstream SKILL.md; omit Codex UI YAML.",
+        "Copy upstream root LICENSE."
+      ],
+      "sources": {
+        "SKILL.md": {
+          "path": "skills/in-progress/writing-shape/SKILL.md",
+          "sha256": "f5e6c57bdd85178ace4a260c92f46da6b64ddee18215b461d875739c68976f72"
+        },
+        "agents/openai.yaml": {
+          "path": "skills/in-progress/writing-shape/agents/openai.yaml",
+          "sha256": "56de45430e23104ff178415f5ecf7821d51a9cfabd8814b1607ebf39da2ef5cd"
+        },
+        "LICENSE": {
+          "path": "LICENSE",
+          "sha256": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5"
+        }
+      },
+      "installed_files": {
+        "skills": {
+          "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+          "SKILL.md": "713a44823ad661330145c68c1b23772d7c92fad4cf9582a9e6de7dad58ea9df2",
+          "agents/openai.yaml": "56de45430e23104ff178415f5ecf7821d51a9cfabd8814b1607ebf39da2ef5cd"
+        },
+        "claude-skills": {
+          "LICENSE": "0e7ac423bf2c6e223b7c5b156f8cf72da49d748e56a1641402c31f22ad07dbb5",
+          "SKILL.md": "f5e6c57bdd85178ace4a260c92f46da6b64ddee18215b461d875739c68976f72"
+        }
+      }
+    },
+    {
+      "name": "style-editing",
+      "repo": "Agenta-AI/agenta",
+      "url": "https://github.com/Agenta-AI/agenta",
+      "commit": "d6b1b149b27b9146ded5497623cc9236a9473be9",
+      "path": ".agents/skills/style-editing",
+      "installation_date": "2026-12-12",
+      "license": "MIT Expat (applicable subtree)",
+      "local_modifications": [
+        "Codex: add explicit-only policy to agents/openai.yaml.",
+        "Claude: add disable-model-invocation: true to frontmatter; omit Codex UI YAML.",
+        "Copy upstream license or public-domain attribution.",
+        "JSON-quote the malformed plain YAML description, preserving its exact text."
+      ],
+      "sources": {
+        "SKILL.md": {
+          "path": ".agents/skills/style-editing/SKILL.md",
+          "sha256": "0793822a919087ad534866b378f6b11d0f9476402defa4b84fe497136b2fa27d"
+        },
+        "LICENSE": {
+          "path": "LICENSE",
+          "sha256": "6e633ec4498dd70302526f22ce29421c5a7c720d191aefd3499bfa0fc8bb6a89"
+        }
+      },
+      "installed_files": {
+        "skills": {
+          "LICENSE": "6e633ec4498dd70302526f22ce29421c5a7c720d191aefd3499bfa0fc8bb6a89",
+          "SKILL.md": "6469f519b9cbc9b446081fbe9065ab02bf4cdd3c81b4300172fdcb8848e408c9",
+          "agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        "claude-skills": {
+          "LICENSE": "6e633ec4498dd70302526f22ce29421c5a7c720d191aefd3499bfa0fc8bb6a89",
+          "SKILL.md": "1f3cb2c04a3a83d99b3e9c3bbc344fe1e2dec9edf5e5255ddbfa97eeacc6e089"
+        }
+      },
+      "quote_description": true
+    },
+    {
+      "name": "writing-clearly-and-concisely",
+      "repo": "obra/the-elements-of-style",
+      "url": "https://github.com/obra/the-elements-of-style",
+      "commit": "05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
+      "path": "skills/writing-clearly-and-concisely",
+      "installation_date": "2026-12-12",
+      "attribution": "William Strunk Jr., The Elements of Style (1918). Public domain. Jesse Vincent (obra) packages the text and skill. The upstream package declares \u201cPublic Domain\u201d and contains no standalone LICENSE file. Source: https://github.com/obra/the-elements-of-style . Reference edition: https://www.gutenberg.org/ebooks/37134 .",
+      "license": "Public Domain (upstream package declaration)",
+      "local_modifications": [
+        "Codex: add explicit-only policy to agents/openai.yaml.",
+        "Claude: add disable-model-invocation: true to frontmatter; omit Codex UI YAML.",
+        "Copy upstream license or public-domain attribution."
+      ],
+      "sources": {
+        "SKILL.md": {
+          "path": "skills/writing-clearly-and-concisely/SKILL.md",
+          "sha256": "1448ea19147b339ce37ae70551b233bb329d6bdfa46f0bf627b43b6133372233"
+        },
+        "elements-of-style.md": {
+          "path": "skills/writing-clearly-and-concisely/elements-of-style.md",
+          "sha256": "d0edf854b5d39e22da68793603830e5bbdddb9266d272007993bcb821ba2799d"
+        }
+      },
+      "installed_files": {
+        "skills": {
+          "elements-of-style.md": "d0edf854b5d39e22da68793603830e5bbdddb9266d272007993bcb821ba2799d",
+          "ATTRIBUTION.md": "54c5aed14e1559edb5fb010294d12205618dbf4411c30eba00ebb69a80099822",
+          "SKILL.md": "1448ea19147b339ce37ae70551b233bb329d6bdfa46f0bf627b43b6133372233",
+          "agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94"
+        },
+        "claude-skills": {
+          "elements-of-style.md": "d0edf854b5d39e22da68793603830e5bbdddb9266d272007993bcb821ba2799d",
+          "ATTRIBUTION.md": "54c5aed14e1559edb5fb010294d12205618dbf4411c30eba00ebb69a80099822",
+          "SKILL.md": "7be2b1e9a821cab5da40efa1cd120b20ed93bcde394240cdb574f148d6ea9308"
+        }
+      }
+    },
+    {
+      "name": "humanizer",
+      "repo": "blader/humanizer",
+      "url": "https://github.com/blader/humanizer",
+      "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+      "path": ".",
+      "installation_date": "2026-12-12",
+      "license": "MIT",
+      "local_modifications": [
+        "Codex: add explicit-only policy to agents/openai.yaml.",
+        "Claude: add disable-model-invocation: true to frontmatter; omit Codex UI YAML.",
+        "Copy upstream license or public-domain attribution."
+      ],
+      "sources": {
+        "SKILL.md": {
+          "path": "SKILL.md",
+          "sha256": "3013910ef5433dab12f0d2b86d9cf9e3421a253ef986518a68ef07aa29629bdc"
+        },
+        "agents/openai.yaml": {
+          "path": "agents/openai.yaml",
+          "sha256": "9d87ff83149a04f86a372948b8ee35fa249de20923867bbc2a49304290aad736"
+        },
+        "LICENSE": {
+          "path": "LICENSE",
+          "sha256": "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96"
+        }
+      },
+      "installed_files": {
+        "skills": {
+          "LICENSE": "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96",
+          "SKILL.md": "3013910ef5433dab12f0d2b86d9cf9e3421a253ef986518a68ef07aa29629bdc",
+          "agents/openai.yaml": "aa807410ad6d2547a766646abffe7feaf5a920ddf17d2226aac279edc3f35230"
+        },
+        "claude-skills": {
+          "LICENSE": "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96",
+          "SKILL.md": "6bce0e31f04f9b05fa18c776be498b65fce20b84f8a9fb923adfe0c9bcf1ceb2"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The panel approved the proposal.",
+        "Approval occurred after the panel completed its review.",
+        "The vote was secret.",
+        "The minutes report the result.",
+        "The minutes omit the names of individual voters."
+      ],
+      "objections": [],
+      "pre_existing": [],
+      "checks": {
+        "note.txt#1": "The change from passive to active voice preserves the approving body, the proposal, and the sequence of review and approval. The statements about ballot secrecy and the contents of the minutes are unchanged. No material claim, qualification, or implication changes."
+      },
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "3a4e759cdff40791a6275cb4cde9bc129d465a72cec068489a64081c5e4b2785",
+      "candidate_sha256": "4ae292709cbed1761aba9f7bff6aa8fc7b0330b1124ee82ce37c604f915cfb2e",
+      "diff_sha256": "d4c37e67611aaf9df286e36ae57937167620769111b25900070ecee17eaae7e9"
+    }
+  ],
+  "original_sha256": "3a4e759cdff40791a6275cb4cde9bc129d465a72cec068489a64081c5e4b2785"
+}

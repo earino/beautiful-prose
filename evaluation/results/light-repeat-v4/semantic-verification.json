@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The panel approved the proposal.",
+        "The approval came after the panel completed its review (temporal ordering).",
+        "The vote was secret.",
+        "The minutes record the result of the vote.",
+        "The minutes do not include the names of individual voters."
+      ],
+      "objections": [],
+      "pre_existing": [],
+      "checks": {},
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "4ae292709cbed1761aba9f7bff6aa8fc7b0330b1124ee82ce37c604f915cfb2e",
+      "candidate_sha256": "4ae292709cbed1761aba9f7bff6aa8fc7b0330b1124ee82ce37c604f915cfb2e",
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "original_sha256": "4ae292709cbed1761aba9f7bff6aa8fc7b0330b1124ee82ce37c604f915cfb2e"
+}

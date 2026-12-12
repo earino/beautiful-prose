@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "Requests entered the waiting list when all copies were on loan. Invitations followed request order.",
+        "Readers could defer invitations without losing their place. Only explicit requests to wait qualified. Repeated deferrals of the same invitation counted once.",
+        "The request clock ran from request to collection. The eligibility clock paused during deferrals. This difference explained the discrepancy between the clocks.",
+        "The study compared branch rankings with and without deferrals. It did not assess fairness.",
+        "The sample included adult readers who collected books at participating branches during the sampling week. Open requests were excluded, and repeat invitations required a request identifier for linkage.",
+        "The comparison covered completed requests with linkable invitations and could underrepresent long waits.",
+        "Records were imported in branch order. Timestamps were converted to local time. Each clock had a separate table checked against the branch register.",
+        "Alder moved from first to seventh when deferrals were excluded. Its readers and loans were unchanged.",
+        "Across 12 branches, the estimated median paired difference was 1.8 days, calculated as request time minus eligible time. The 95% bootstrap interval was −0.2 to 3.9 days.",
+        "The prespecified practical threshold was 2 days. The interval included zero and the threshold. The authors reported that neither direction nor practical importance was established.",
+        "Branches selected their reminder schedules. The authors attributed shorter collection times to evening reminders despite no random assignment or adjustment for branch differences.",
+        "Collection yield used collections as the numerator and mutually exclusive collections and cancellations as the denominator. Open requests were excluded.",
+        "Ballots were sealed before arrival to protect individual voting decisions. The protocol did not identify who sealed them. Envelope condition could be verified on arrival."
+      ],
+      "objections": [],
+      "pre_existing": [
+        "Evening reminders: The causal claim is unsupported. Branches selected their schedules, and the analysis did not adjust for branch differences. The supplied evidence explicitly states that the data do not identify a causal effect.",
+        "The size of the difference: If eligible time is a subset of request-to-collection time, each paired difference must be nonnegative. The reported negative lower bootstrap limit requires clarification of the interval method. The definitions constrain the direction of the difference even if the data cannot establish a strictly positive population median.",
+        "Two ways to leave: The yield denominator includes cancellations, but the stated sampling criteria include only collected requests. The manuscript does not identify a separate source of cancellation records or explain how this yield could be estimated from the stated sample."
+      ],
+      "checks": {
+        "paper.md#1": "The revised queue description preserves the entry condition and invitation order. The deleted opening statement supplied general background. The relocated definition preserves explicit consent to defer, continued list membership and counting once. The clock definitions retain the mechanism for the discrepancy. The research question, fairness exclusion, sampling restrictions, linkage condition and uncertainty about long waits remain intact. The relocated processing steps and Alder rankings match the original and the supplied register. The added distinction between rank change and difference in days is valid. The paired statistic, subtraction order, branch count, units, interval, prespecified threshold and reported uncertainty are unchanged.",
+        "paper.md#2": "The reminder passage retains the original causal claim and both design limitations. Its unsupported causal interpretation is pre-existing. The processing and ranking passage and the definition of deferred invitations were moved to the first hunk without material loss. The yield description preserves the numerator, denominator, mutual exclusivity and exclusion of open requests. The ballot passage is unchanged. The new conclusion accurately repeats the sample restriction, Alder ranking change, reported uncertainty, possible underrepresentation of long waits and absence of a fairness assessment."
+      },
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "6a1f6de37f631d88c615fb68e57c3ae236d55eaf12600cb224fdb14173f45761",
+      "candidate_sha256": "73beb372050564ee5e4bf79443ffcc9fdb7125d955568e240eac1985ebc02d7c",
+      "diff_sha256": "e019dc0a8a3b4d07324133bbd3f94dd484400ca227a2103f452182c6008069ab"
+    }
+  ],
+  "original_sha256": "6a1f6de37f631d88c615fb68e57c3ae236d55eaf12600cb224fdb14173f45761"
+}

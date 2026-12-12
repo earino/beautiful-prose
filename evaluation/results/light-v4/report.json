@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "input": "evaluation/fixtures/text/note.txt",
+  "output": "evaluation/results/light-v4",
+  "project_root": "evaluation/fixtures/text",
+  "editorial_mode": "light",
+  "in_place": false,
+  "whole_project": false,
+  "passes_completed": [
+    0,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "passes_skipped": [
+    {
+      "pass": 1,
+      "reason": "Light mode preserves structure"
+    },
+    {
+      "pass": 2,
+      "reason": "Light mode preserves structure"
+    },
+    {
+      "pass": 3,
+      "reason": "Light mode preserves structure"
+    }
+  ],
+  "material_structural_changes": [
+    "S1: Made the panel the subject and turned the nominalizations 'approval' and 'completion' into the verbs 'approved' and 'completing'. The sentence keeps the same order of events and does not imply that the review caused the approval. With the panel as subject, 'its review' now clearly refers to the panel."
+  ],
+  "potential_scientific_issues": [],
+  "observations": [
+    "Mode note: the packet specifies light mode, and the procedure asks for an audit assessment of passes 1–9 without rewriting. These findings are therefore observations only, and no edits were made.",
+    "S1 (pass 5, actors and action): 'Approval was given to the proposal by the panel after the completion of its review' hides the actor and the action. The actor sits in a trailing 'by' phrase, and the actions are buried in the nouns 'approval' and 'completion'. An active version keeps the meaning: 'The panel approved the proposal after completing its review.' This is the only edit with a clearly specifiable gain.",
+    "S1 (pass 5, pronoun reference): 'its review' has two possible antecedents, 'the proposal' and 'the panel'. The most likely reading is the panel's review of the proposal. Making the panel the grammatical subject, as above, resolves this without adding words.",
+    "S1 to S2 (pass 4, cohesion): the topic shifts from the approval to the vote without a bridge. This works because 'vote' follows naturally from 'approval'. Opening S2 with 'The vote' places familiar material first and puts the new information, 'secret', in the stress position. No connective is needed.",
+    "S2 (pass 6, rhythm): the short sentence 'The vote was secret.' lands the key procedural condition before S3 explains its consequence for the record. Preserve it exactly.",
+    "S3 (pass 5, precision): 'give the result' may leave readers unsure whether the minutes record only the outcome or also a tally. Because the note does not say which, the wording should stay as it is. The ambiguity is recorded here rather than resolved.",
+    "S3 (pass 9, reader experience): the sentence ends on 'individual voters', which emphasizes what the record withholds. This is an appropriate close. Preserve it exactly.",
+    "Pass 7 (voice): there is no generic staging, stock significance claim or filler transition. The plain procedural register suits the content."
+  ],
+  "semantic_preservation_checks": [
+    "The first sentence changes from passive voice to active voice. 'Approval was given to the proposal by the panel' becomes 'The panel approved the proposal', which keeps the same actor (the panel), action (approval) and object (the proposal). 'after the completion of its review' becomes 'after completing its review', which keeps the order of events (review finished, then approval) and still says the review was the panel's. No change in quantifiers, scope, certainty, causality or attribution. The 'its' in the original most naturally refers to the panel, and the active version keeps that reading. The second and third sentences are word-for-word the same, so the secret vote, the recorded result and the left-out voter names are all preserved. Meaning is preserved."
+  ],
+  "compilation_status": "NOT_APPLICABLE",
+  "outstanding_issues": [],
+  "upstream_versions": {
+    "writing-beats": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "writing-shape": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "style-editing": "d6b1b149b27b9146ded5497623cc9236a9473be9",
+    "writing-clearly-and-concisely": "05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
+    "humanizer": "a32f24407364c74c812b43c15926d638bee1e072"
+  },
+  "original_files": {
+    "note.txt": "29800b026f062b4b31f782b13a94acfed4e848def98ad6b3c8e6f07ab042fd15"
+  },
+  "approved_files": {
+    "note.txt": "f1fa1bdb3346f5cefc00cba95aa4412e0af526fd50761674789f6abbb78b652b"
+  },
+  "artifact_sha256": {
+    "editorial-report.md": "3f481383dac3ea88322a3c8e642b63cfd62b2933a7fbc2dc7fc9f208236ae0b1",
+    "changes.diff": "d4c37e67611aaf9df286e36ae57937167620769111b25900070ecee17eaae7e9",
+    "semantic-verification.json": "e84088c12c90897c18488bd4c8f8ce28cafc321e5de4da87057da9cc919e2db1",
+    "compilation.json": "fa011b614421a5b10c48a1a2f88701d209256d40df6b3a184e60058f7afb90c3"
+  }
+}

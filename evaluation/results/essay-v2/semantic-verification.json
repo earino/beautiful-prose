@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The narrator recently found a date slip in a book that their mother kept on a blue shelf.",
+        "The narrator describes their recollection as more limited than a memory of the entire shelf.",
+        "A greasy thumbprint appears at the bottom of the slip, next to the last date.",
+        "The narrator cannot identify whose thumbprint it is."
+      ],
+      "checks": {},
+      "objections": [],
+      "pre_existing": [],
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "2a9a8529c570b9b4a500cd7d0adb5fba233105b68f08fb2e97122997526e34d1",
+      "candidate_sha256": "2a9a8529c570b9b4a500cd7d0adb5fba233105b68f08fb2e97122997526e34d1",
+      "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "original_sha256": "2a9a8529c570b9b4a500cd7d0adb5fba233105b68f08fb2e97122997526e34d1"
+}

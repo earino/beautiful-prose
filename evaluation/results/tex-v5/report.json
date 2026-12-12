@@ -1,0 +1,87 @@
+{
+  "status": "REVIEW_REQUIRED",
+  "input": "evaluation/fixtures/latex/main.tex",
+  "output": "evaluation/results/tex-v5",
+  "project_root": "evaluation/fixtures/latex",
+  "editorial_mode": "academic",
+  "in_place": false,
+  "whole_project": true,
+  "passes_completed": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "passes_skipped": [],
+  "material_structural_changes": [
+    "Replaced the abstract description of the calculation with the counting rule for collected requests.",
+    "Explained how each day's invitation status determines its contribution to the sum.",
+    "Identified Alder's result in the text and clarified what the table reports.",
+    "Named the measure explicitly and stated its scope more directly.",
+    "Put Alder’s invitation first and clarified that the count refers to calendar days on which it was active.",
+    "Reported Alder’s eligible-day count directly to avoid implying that the example establishes the invitation’s full active period.",
+    "Removed a repeated definition of an eligible day before the equation. The indicator definition still explains how each day contributes to the count.",
+    "The original and revised manuscripts leave $T_i$ undefined. The author must specify the observation window for readers to reproduce the count."
+  ],
+  "potential_scientific_issues": [
+    "Measurement, Equation (eq:days): The manuscript does not define the calendar date corresponding to t = 1 or the meaning of T_i. It also does not specify whether the collection day enters the observation window. The supplied evidence does not resolve these boundaries. A reader cannot determine the full set of days to examine for a new request.",
+    "sections/measure.tex leaves T_i and the starting point of the day index undefined. The supplied evidence does not specify these observation boundaries, so the calculation cannot be fully reproduced from the packet."
+  ],
+  "observations": [
+    "Title and opening: The plural “clocks” suggests a comparison of time measures. The article develops only eligible time. The distinction between elapsed time and eligible time remains implicit.",
+    "Measurement, opening sentence: The definition gives readers the eligibility criterion before they encounter the equation. Its placement and citation support the explanation that follows.",
+    "Measurement, second sentence: “A calculation of the number of eligible days was made” obscures the operation. The reader needs to connect each calendar day with an active invitation to one contribution to the request’s total. The collected-request condition is essential here.",
+    "Measurement, sentence after Equation (eq:days): The subject changes from an active invitation to an eligible request. The text leaves readers to infer that I_{it} equals 1 when the invitation for request i is active on day t and 0 otherwise. Making that connection explicit would explain how the sum counts days.",
+    "Measurement, table introduction and caption: “Represents an illustration” and “gives a number of days” repeat the table’s purpose. Neither identifies Alder’s 3 eligible days in prose. The table shows the result alone, so the introduction overstates how much of the calculation readers can inspect.",
+    "Scope, first sentence: Repeating the collected-request restriction gives the closing inference a clear premise. The cross-reference and the phrase “pertains only to” slow the transition to the consequence for readers who cancelled.",
+    "Scope, final sentence: “On its own” precisely limits the inference. The sentence answers the scope question without implying that cancelled readers had no wait or that their waits can never be estimated.",
+    "Scope, source comment: The archival question concerns venue requirements. It remains unresolved and separate from the scientific argument."
+  ],
+  "semantic_preservation_checks": [
+    "The revised calculation retains the collected-request restriction, equation, summation limits and unit of calendar days. The explicit binary indicator follows from the original eligibility definition and the use of an indicator sum to count days. The unchanged table and supplied register evidence support the three-day value for Alder. The revised caption correctly identifies Alder as a collected request within the illustrative calculation. The citation and fictional register attribution remain unchanged.",
+    "The eligible-day count identifies the same measurement defined in the preceding section. The restriction to collected requests and the qualification that this measurement alone supplies no estimate for readers who cancelled are preserved."
+  ],
+  "compilation_status": "PASS",
+  "outstanding_issues": [
+    "External fidelity audit: the revised method describes what the equation counts but no longer explicitly states that the authors used it. This trial is withheld."
+  ],
+  "backend": {
+    "editor": "codex",
+    "editor_model": "CLI default",
+    "reviewer": "codex",
+    "reviewer_model": "CLI default"
+  },
+  "implementation_sha256": "64f02a407f261fc0eb9bc63579caf6942338e17f89d8c9d00b86179ca9f2a294",
+  "upstream_versions": {
+    "writing-beats": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "writing-shape": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "style-editing": "d6b1b149b27b9146ded5497623cc9236a9473be9",
+    "writing-clearly-and-concisely": "05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
+    "humanizer": "a32f24407364c74c812b43c15926d638bee1e072"
+  },
+  "original_files": {
+    "main.tex": "be95094a61a458585e300ba690e98bb74c8e0401ae626ad03f39f9bc16bdfc7c",
+    "references.bib": "8435052e964f5c6d7cd7866c8ae5274cb4bd60c67e712180e32a658a3ce233c1",
+    "sections/limits.tex": "021982aa0575ccebf066c25ef85689b8e81fa5ae289cba9304d59f7f068e54cd",
+    "sections/measure.tex": "2233a387d63714c5096c69662ccd870b803718f92321f2998f00dcec1a6a7373"
+  },
+  "approved_files": {
+    "main.tex": "be95094a61a458585e300ba690e98bb74c8e0401ae626ad03f39f9bc16bdfc7c",
+    "references.bib": "8435052e964f5c6d7cd7866c8ae5274cb4bd60c67e712180e32a658a3ce233c1",
+    "sections/limits.tex": "6a88a252c3d0eb49852ea144deb41bafcd0565315d0ab5c60a83f46fb8b30690",
+    "sections/measure.tex": "0c0d37602ce93b728c18252bb8adbb9bbbb14c41060caf6ec0c781ae180b1336"
+  },
+  "artifact_sha256": {
+    "editorial-report.md": "7b2780b1c2e540bf87493714975dc622519e7ecb4b8a09ca696354d782d5f196",
+    "changes.diff": "933dd082dbcce3b8218ae118e3aa6268abdb7c422dfa9222f6b98ea0c199571c",
+    "semantic-verification.json": "831e09c51b4be22450790fba4939950b6168ff4c7ba548811d01f22bdf984d0e",
+    "compilation.json": "97fe4391727976923fd51ceeff0d7de73e3512644cb73d40c46ca59b9c8db031"
+  },
+  "compiled_pdf_sha256": "639066adbc084b6427144d2dee3ccf6a7f87812910f631d22182560ae7d981c4"
+}

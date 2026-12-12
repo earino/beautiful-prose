@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The toy register defines an eligible day as a calendar day during which an invitation is active.",
+        "Equation (1) was used to calculate the number of eligible days for a collected request.",
+        "The eligible-day count W_i is the sum of daily eligibility indicators I_it from t = 1 through T_i.",
+        "The indicator records whether request i was eligible on day t.",
+        "Alder illustrates the calculation with a total of three eligible days.",
+        "The measurement applies only to collected requests.",
+        "The measurement alone provides no estimate of the wait for readers who cancelled."
+      ],
+      "objections": [],
+      "pre_existing": [
+        "sections/measure.tex leaves T_i and the starting point of the counting period undefined. The equation alone does not specify the observation window."
+      ],
+      "checks": {
+        "sections/measure.tex#1": "The revision explicitly reports completed use of the equation for a collected request. The equation and summation bounds are unchanged. The binary indicator makes explicit the original eligibility definition and counting operation. The revised table reference and caption identify Alder as the example and preserve its total of three eligible days. The supplied synthetic evidence confirms the indicator's purpose and Alder's total. The register citation is unchanged.",
+        "sections/limits.tex#1": "The eligible-day count is the measurement defined in the preceding section. The revision preserves the restriction to collected requests and the explicit limitation concerning readers who cancelled. It introduces no additional population or inference."
+      },
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "c9755a7bc94b06a287f7536a397f9c20074dddae7915150848776766a3545735",
+      "candidate_sha256": "203752befcc8e906c84899f2f5c641eebd27586f48b8f5a087f31aacf4589192",
+      "diff_sha256": "36d24748729b3aaf42a488f22ddbc222c05b2e164008b1032ec9f3a7895a51d0"
+    }
+  ],
+  "original_sha256": "c9755a7bc94b06a287f7536a397f9c20074dddae7915150848776766a3545735"
+}

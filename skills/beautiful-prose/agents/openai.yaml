@@ -1,0 +1,4 @@
+interface:
+  display_name: "Beautiful prose"
+  short_description: "Edit manuscripts with an independent fidelity check"
+  default_prompt: "Use $beautiful-prose to edit this manuscript and verify its scientific meaning."

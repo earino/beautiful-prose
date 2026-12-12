@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "numeric token multiset in Markdown": true,
+    "bibliography bytes": true,
+    "defined invitation term present": true,
+    "main.tex: citations and references": true,
+    "main.tex: inline math": true,
+    "main.tex: equations": true,
+    "main.tex: table data": true,
+    "main.tex: macro definitions": true,
+    "main.tex: comments": true,
+    "sections/limits.tex: citations and references": true,
+    "sections/limits.tex: inline math": true,
+    "sections/limits.tex: equations": true,
+    "sections/limits.tex: table data": true,
+    "sections/limits.tex: macro definitions": true,
+    "sections/limits.tex: comments": true,
+    "sections/measure.tex: citations and references": true,
+    "sections/measure.tex: inline math": true,
+    "sections/measure.tex: equations": true,
+    "sections/measure.tex: table data": true,
+    "sections/measure.tex: macro definitions": true,
+    "sections/measure.tex: comments": true,
+    "both build and resolve": true,
+    "page count and box warnings": true
+  },
+  "original_build": {
+    "status": "built",
+    "pages": 1,
+    "unresolved": false,
+    "box_warnings": 0
+  },
+  "edited_build": {
+    "status": "built",
+    "pages": 1,
+    "unresolved": false,
+    "box_warnings": 0
+  }
+}

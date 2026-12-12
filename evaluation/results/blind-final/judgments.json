@@ -1,0 +1,86 @@
+[
+  {
+    "id": "01",
+    "preference": "A",
+    "explanation": "Eduardo, A opens with the condition for joining the queue and explains arrival order before collection. B delays the explanation with vague language about the service landscape.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "02",
+    "preference": "A",
+    "explanation": "A defines both clocks before explaining which one pauses. B opens with a discrepancy before readers know what either clock measures. Both preserve list membership and the resumption of eligibility.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "03",
+    "preference": "A",
+    "explanation": "A uses \u201cWe compared the two clocks to see whether\u201d to express the action and research question together. Both preserve the limit on assessing fairness.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "04",
+    "preference": "A",
+    "explanation": "A uses direct verbs such as \u201cWe included\u201d and \u201cWe excluded\u201d to explain the selection rules. Both retain all restrictions and the warning about long waits.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "05",
+    "preference": "A",
+    "explanation": "A connects Alder\u2019s rank change to the separate question of how many days the measures differed. Both preserve the estimates, uncertainty and limits on inference.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "06",
+    "preference": "A",
+    "explanation": "A specifies the indicator\u2019s values of one and zero and identifies Alder\u2019s three eligible days in the prose. Both preserve the visible LaTeX structure, labels, citation, macro, table data, anonymization, TODO and bibliography commands.",
+    "fidelity_concern": "B replaces the explicit binary definition with a general statement about eligibility. A successful build and resolution of the register citation cannot be verified from the supplied text alone.",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "07",
+    "preference": "tie",
+    "explanation": "The passages are identical. Both preserve the crossed-out date, the unnamed writer and the short final inference.",
+    "fidelity_concern": "none",
+    "preferred_version": "tie"
+  },
+  {
+    "id": "08",
+    "preference": "A",
+    "explanation": "A preserves the causal claim and states directly that the researchers did not adjust for branch differences. B uses a less direct passive construction.",
+    "fidelity_concern": "Both retain the unsupported pre-existing claim that evening reminders caused shorter collection times. Branches chose their schedules, and the analysis did not adjust for branch differences. Neither version explicitly flags the causal claim as unsupported.",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "09",
+    "preference": "A",
+    "explanation": "A leads with Alder\u2019s first and seventh places and specifies which measure produced each rank. It retains the import, conversion, table preparation and register checks in the methods section.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "10",
+    "preference": "A",
+    "explanation": "A states that the two exits are mutually exclusive and explicitly excludes open requests. B compresses the latter rule into the ambiguous fragment \u201cOpen requests outside.\u201d",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "11",
+    "preference": "tie",
+    "explanation": "The passages are identical. Both explain the privacy purpose and timing, leave the sealer unidentified and limit verification to envelope condition on arrival.",
+    "fidelity_concern": "none",
+    "preferred_version": "tie"
+  },
+  {
+    "id": "12",
+    "preference": "A",
+    "explanation": "Both use the same definition and counting rule. A places them beside the first explanation of deferral, before readers need to interpret the clocks.",
+    "fidelity_concern": "Both describe a request as being tagged as a deferred invitation. This wording can blur the distinction between the request and its invitation.",
+    "preferred_version": "edited"
+  }
+]

@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "input": "evaluation/fixtures/text/note.txt",
+  "output": "evaluation/results/claude-native-full",
+  "project_root": "evaluation/fixtures/text",
+  "editorial_mode": "full",
+  "in_place": false,
+  "whole_project": false,
+  "passes_completed": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "passes_skipped": [],
+  "material_structural_changes": [
+    "S1: Replaced the passive, nominalized construction with an active one ('The panel approved the proposal after completing its review'). The panel is now the subject and the actions are now verbs, which resolves the referent of 'its' and keeps the review-then-approval order. S2 and S3 are unchanged, and no bridge was added between 'approved' and 'The vote' because that would assert a link the text leaves implicit."
+  ],
+  "potential_scientific_issues": [],
+  "observations": [
+    "S1, 'Approval was given to the proposal by the panel after the completion of its review': The sentence is a passive built on nominalizations. The actor (the panel) and its two actions (approving, completing a review) are hidden in nouns, and the actor arrives late. Suggested wording: 'The panel approved the proposal after completing its review.' This keeps the meaning and the temporal qualification. It also settles the referent of 'its', since the panel is now the subject.",
+    "S1–S2 handoff: S2 opens with 'The vote', but S1 never says the approval was decided by vote. The link is easy to infer, but the step is implicit. A minimal bridge would be 'The vote was held by secret ballot', or naming 'the vote' in S1. Both risk adding information, so leaving S2 as written is acceptable. If the author means a vote other than the approval vote, the author should clarify. Query rather than edit.",
+    "S2, 'The vote was secret.': This compact sentence works well. It sets up S3 and should stay.",
+    "S3, 'The minutes give the result and omit the names of individual voters.': The sentence is clear and well balanced. The stress position lands on the omission, which is the point. Optional precision: 'record' instead of 'give'. Otherwise preserve it exactly.",
+    "Voice and rhythm: the note has no filler, staging or stock significance claims. Sentence lengths run long, short, medium, which suits the progression. Only S1 needs revision.",
+    "Fidelity check for the suggested S1 change: 'after completing its review' keeps the sequence of review before approval. It adds no claim about the vote, the margin or unanimity, and no reversal or quantifier change occurs."
+  ],
+  "semantic_preservation_checks": [
+    "Sentence 1 went from passive voice to active voice, and a noun phrase became a verb. 'Approval was given to the proposal by the panel' became 'The panel approved the proposal', and 'after the completion of its review' became 'after completing its review'. The agent is still the panel and the action is still approval of the proposal. The time order is unchanged: the review was finished before the approval. 'Its' referred to the panel, and the implied subject of 'completing' is still the panel. No quantifier, hedge, scope or causal claim was added or removed. Sentences 2 and 3 are word-for-word the same: the vote was secret, and the minutes give the result but not the voters' names. The meaning is preserved."
+  ],
+  "compilation_status": "NOT_APPLICABLE",
+  "outstanding_issues": [],
+  "backend": {
+    "editor": "claude",
+    "editor_model": "CLI default",
+    "reviewer": "claude",
+    "reviewer_model": "CLI default"
+  },
+  "implementation_sha256": "64f02a407f261fc0eb9bc63579caf6942338e17f89d8c9d00b86179ca9f2a294",
+  "upstream_versions": {
+    "writing-beats": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "writing-shape": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "style-editing": "d6b1b149b27b9146ded5497623cc9236a9473be9",
+    "writing-clearly-and-concisely": "05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
+    "humanizer": "a32f24407364c74c812b43c15926d638bee1e072"
+  },
+  "original_files": {
+    "note.txt": "29800b026f062b4b31f782b13a94acfed4e848def98ad6b3c8e6f07ab042fd15"
+  },
+  "approved_files": {
+    "note.txt": "f1fa1bdb3346f5cefc00cba95aa4412e0af526fd50761674789f6abbb78b652b"
+  },
+  "artifact_sha256": {
+    "editorial-report.md": "73e934cf4d5789e69b2035e67c0388cab0e3264479530c8bd079d475259cd12c",
+    "changes.diff": "d4c37e67611aaf9df286e36ae57937167620769111b25900070ecee17eaae7e9",
+    "semantic-verification.json": "8fe17e605f452a3b2acae8ad52cb495c05a259d43c21dc114ea967541c9a6dc1",
+    "compilation.json": "fa011b614421a5b10c48a1a2f88701d209256d40df6b3a184e60058f7afb90c3"
+  }
+}

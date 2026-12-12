@@ -1,0 +1,6 @@
+Synthetic reference evidence for software testing. No claims are drawn from a real library.
+Sampling population: adult readers with collected books at participating branches in the sampling week, repeat invitations linkable by request identifier. Open requests excluded.
+Branches: 12. Paired difference: median request-to-collection time minus eligible time, 1.8 days, 95% bootstrap interval −0.2 to 3.9 days. Practical threshold specified before analysis: 2 days.
+Alder: ranked first with deferrals included and seventh with them excluded. Same readers and loans.
+Reminder schedule chosen by each branch. No random assignment or adjustment. Data do not identify a causal effect.
+The LaTeX example uses a fictional reference. Its event indicator counts eligible calendar days for collected requests only; Alder example = 3 days.

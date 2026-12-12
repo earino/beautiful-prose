@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "input": "evaluation/fixtures/expansion/measure.md",
+  "output": "evaluation/results/expansion-final",
+  "project_root": "evaluation/fixtures/expansion",
+  "editorial_mode": "academic",
+  "in_place": false,
+  "whole_project": false,
+  "passes_completed": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "passes_skipped": [],
+  "material_structural_changes": [
+    "Named the measure and the population in the heading.",
+    "Defined the two mutually exclusive outcomes before explaining the calculation.",
+    "Specified which requests to count and which count to divide by the other. Made the exclusion of open requests explicit."
+  ],
+  "potential_scientific_issues": [
+    "The original does not specify how to report collection yield when there are no closed requests. The ratio is undefined in that case."
+  ],
+  "observations": [
+    "The title “Two ways to leave” gives the number of exits but leaves readers to infer what exits and from which state.",
+    "“Collection yield among closures” identifies the population before the passage explains what qualifies as a closure.",
+    "“Top” and “Bottom” rely on the reader to imagine a fraction. No fraction appears in the supplied text.",
+    "“Top: collected” leaves the unit of counting implicit. The word “requests” first appears in the final fragment.",
+    "“Bottom: both exits” can briefly suggest that each request must meet both conditions. “Mutually exclusive” clarifies that the denominator combines two separate groups.",
+    "“Open requests outside” conveys the exclusion but leaves its connection to the calculation implicit."
+  ],
+  "semantic_preservation_checks": [
+    "The revised title preserves the population of closed requests. The draft makes the original fraction explicit. Because collection and cancellation are mutually exclusive and exhaustive, the total number of closed requests equals the sum of collected and cancelled requests. The numerator and exclusion of open requests remain unchanged."
+  ],
+  "compilation_status": "NOT_APPLICABLE",
+  "outstanding_issues": [],
+  "backend": {
+    "editor": "codex",
+    "editor_model": "CLI default",
+    "reviewer": "codex",
+    "reviewer_model": "CLI default"
+  },
+  "implementation_sha256": "64f02a407f261fc0eb9bc63579caf6942338e17f89d8c9d00b86179ca9f2a294",
+  "upstream_versions": {
+    "writing-beats": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "writing-shape": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "style-editing": "d6b1b149b27b9146ded5497623cc9236a9473be9",
+    "writing-clearly-and-concisely": "05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
+    "humanizer": "a32f24407364c74c812b43c15926d638bee1e072"
+  },
+  "original_files": {
+    "measure.md": "3972fd3db854bf1d7213045a18b392f5f85ea37b7f8524a5fdcc844a94e02b05"
+  },
+  "approved_files": {
+    "measure.md": "f1ae1bb89ef6ebeb835428e2caa8b45ca9a78c59e103a7318e35b1ca6e90a9c6"
+  },
+  "artifact_sha256": {
+    "editorial-report.md": "ec34f976966a88cdd833014c77c8e0be63cb3e7484ba2e8a8de2df6bb374532e",
+    "changes.diff": "17718afffa166035658150141a5faacdcb8d3d0ed28503138efc34080ba2f45e",
+    "semantic-verification.json": "31f599fcd43c61ec561308595327c29574c321d2aa831833282ba981106f2954",
+    "compilation.json": "fa011b614421a5b10c48a1a2f88701d209256d40df6b3a184e60058f7afb90c3"
+  }
+}

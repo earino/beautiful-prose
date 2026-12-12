@@ -1,0 +1,86 @@
+[
+  {
+    "id": "01",
+    "preference": "B",
+    "explanation": "Eduardo, B opens with the condition that puts a request on the list. It then explains arrival order before describing who receives the invitation.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "02",
+    "preference": "B",
+    "explanation": "B defines each clock before explaining which one pauses. It also states that the reader stays on the list and that eligibility resumes after the deferral.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "03",
+    "preference": "B",
+    "explanation": "\u201cWe compared the two clocks to see whether\u201d states the action and research question together. The next sentence preserves the limit on conclusions about fairness.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "04",
+    "preference": "B",
+    "explanation": "B uses direct verbs to explain inclusion and exclusion. It retains all sampling restrictions, the identifier requirement and the warning about long waits.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "05",
+    "preference": "B",
+    "explanation": "B distinguishes a change in rank from a difference in days. It preserves all numerical results, the subtraction order, the predeclared threshold and both limits on inference.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "06",
+    "preference": "B",
+    "explanation": "B explains the binary indicator explicitly and gives the table a specific caption. It preserves the equation, macro, labels, references, citation, table data, anonymization, TODO and bibliography commands.",
+    "fidelity_concern": "A successful build cannot be verified from the supplied text. Both versions depend on external section files and a bibliography database.",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "07",
+    "preference": "tie",
+    "explanation": "Both passages are identical. The two short closing sentences preserve the rhythm and the inference from the crossed-out date.",
+    "fidelity_concern": "none",
+    "preferred_version": "tie"
+  },
+  {
+    "id": "08",
+    "preference": "B",
+    "explanation": "B makes responsibility for the lack of adjustment explicit with \u201cwe did not adjust.\u201d Both preserve the original causal statement.",
+    "fidelity_concern": "Both retain the unsupported pre-existing claim that evening reminders caused shorter collection times. Branches chose their schedules, and the analysis did not adjust for branch differences. Neither passage explicitly flags the causal claim as unsupported.",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "09",
+    "preference": "B",
+    "explanation": "B leads the section with Alder\u2019s move from first to seventh and confirms that the readers and loans stayed the same. The preceding methods section retains the import, time conversion, tables and register checks.",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "10",
+    "preference": "B",
+    "explanation": "B gives mutual exclusivity and the exclusion of open requests separate, complete sentences. Both versions would be clearer if they explicitly named the numerator and denominator instead of using \u201cTop\u201d and \u201cBottom.\u201d",
+    "fidelity_concern": "none",
+    "preferred_version": "edited"
+  },
+  {
+    "id": "11",
+    "preference": "tie",
+    "explanation": "The passages are identical. Both leave the sealer unidentified, explain the privacy purpose and timing, and limit verification to envelope condition on arrival.",
+    "fidelity_concern": "none",
+    "preferred_version": "tie"
+  },
+  {
+    "id": "12",
+    "preference": "tie",
+    "explanation": "The definition is identical in both versions. B moves it to the discussion of the clocks. Both retain the term, require an explicit request to wait and count repeated deferrals only once per deferred invitation.",
+    "fidelity_concern": "none",
+    "preferred_version": "tie"
+  }
+]

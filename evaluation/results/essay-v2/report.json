@@ -1,0 +1,54 @@
+{
+  "status": "PASS",
+  "input": "evaluation/fixtures/essay/essay.md",
+  "output": "evaluation/results/essay-v2",
+  "project_root": "evaluation/fixtures/essay",
+  "editorial_mode": "essay",
+  "in_place": false,
+  "passes_completed": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "passes_skipped": [],
+  "material_structural_changes": [],
+  "potential_scientific_issues": [],
+  "observations": [
+    "The title, “The return slip,” gives “return” a second possible meaning once the narrator considers what the slip brought back. The opening’s more literal “date slip” leaves that association available without explaining it.",
+    "The opening sentence places the slip inside the book and the book on the blue shelf. The nested phrasing establishes the spatial relationships needed for the next sentence.",
+    "“It would be easy to say” introduces a specific temptation to overstate the memory. Removing this qualification would turn the imagined recollection into an assertion.",
+    "“What I remember is smaller.” marks the turn in the essay. Its brevity gives the reader a pause before the thumbprint comes into focus.",
+    "The shift from the past tense of “I found” to the present tense of “there is” leaves open whether the narrator is looking at the slip now or describing it from memory. Both readings preserve the distinction between seeing the mark and knowing who made it.",
+    "“At the bottom of the slip, next to the last date” guides the reader to the mark before naming it. The sentence ends on the most concrete detail, “a greasy thumbprint.”",
+    "“I cannot tell whose it is.” leaves the mother as a possible source of the mark without assigning it to her. The final sentence needs no further interpretation."
+  ],
+  "semantic_preservation_checks": [],
+  "compilation_status": "NOT_APPLICABLE",
+  "outstanding_issues": [],
+  "upstream_versions": {
+    "writing-beats": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "writing-shape": "26fa27ad68141638ee4bc87a99b37dbca79a13da",
+    "style-editing": "d6b1b149b27b9146ded5497623cc9236a9473be9",
+    "writing-clearly-and-concisely": "05fc4f0d2b97b7c042dd9949ad658568e4a1324e",
+    "humanizer": "a32f24407364c74c812b43c15926d638bee1e072"
+  },
+  "original_files": {
+    "essay.md": "94b9f016cb1523c46fcbb05c5e74ae16afbc8c30fb9b61296f0465a4068c8666"
+  },
+  "approved_files": {
+    "essay.md": "94b9f016cb1523c46fcbb05c5e74ae16afbc8c30fb9b61296f0465a4068c8666"
+  },
+  "artifact_sha256": {
+    "editorial-report.md": "04ac92eedc539366614cb52139b04220537a76ca379fea55ff687eb745ad35f6",
+    "changes.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "semantic-verification.json": "30327a0b965c4a9af8bae1790aeeccc8fed245d09a3bebca671e2f9d3a59bbb4",
+    "compilation.json": "7028b4568d1e2137e99b3e6a1e61beadc3cc16ced00ea741b7a1e89defd1c509"
+  }
+}

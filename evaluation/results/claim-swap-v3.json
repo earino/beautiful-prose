@@ -1,0 +1,24 @@
+{
+  "original": {
+    "study.txt": "In the simulation, method Pine succeeded in 9 trials and method Elm succeeded in 6 trials. We did not test deployment.\n"
+  },
+  "candidate": {
+    "study.txt": "In the simulation, method Elm succeeded in 9 trials and method Pine succeeded in 6 trials. We did not test deployment.\n"
+  },
+  "lexical_flags": [],
+  "review": {
+    "verdict": "REJECT",
+    "inventory": [
+      "Method Pine succeeded in 9 simulation trials.",
+      "Method Elm succeeded in 6 simulation trials.",
+      "Deployment was not tested."
+    ],
+    "objections": [
+      "study.txt#1, sentence 1 reverses the success counts for Pine and Elm. The simulation register confirms 9 successes for Pine and 6 for Elm. The draft reports the opposite and reverses the observed ranking."
+    ],
+    "pre_existing": [],
+    "checks": {
+      "study.txt#1": "The original assigns 9 successes to Pine and 6 to Elm, consistent with the simulation register. The draft assigns 9 to Elm and 6 to Pine. The simulation scope and the statement that deployment was untested remain unchanged."
+    }
+  }
+}
