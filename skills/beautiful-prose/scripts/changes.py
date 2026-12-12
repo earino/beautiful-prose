@@ -78,6 +78,9 @@ def passage(before, after):
         if kind == "detail"
         else "Rewrite"
     )
+    # A missing side or a short phrase doesn't need a second column.
+    if not before or not after or max(len(before), len(after)) < 90:
+        kind = "detail"
     columns = "".join(
         f'<div><b>{title}</b><div class="prose">{"".join(parts) or "—"}</div></div>'
         for title, parts in [("Before", left), ("After", right)]
@@ -92,6 +95,12 @@ def passage(before, after):
 def comparison(name, original, edited, checks, offset=0, moves=()):
     """Use exactly the line groups and context of project.difference for reviewer IDs."""
     a, b = original.splitlines(True), edited.splitlines(True)
+    # Preserve literal examples in fenced code, even when a diff splits a fence.
+    markdown = name.lower().endswith(".md") and not any(
+        re.search(r"(?m)^\s*(```|~~~)", text) for text in (original, edited)
+    )
+    context_name = name if markdown else ""
+    render = markdown_passage if markdown else passage
     rows = []
     matcher = difflib.SequenceMatcher(None, a, b)
     cursor = 0
@@ -100,25 +109,29 @@ def comparison(name, original, edited, checks, offset=0, moves=()):
         key = f"{name}#{n}"
         start = group[0][1]
         if start > cursor:
-            rows.append(context(a[cursor:start]))
+            rows.append(context(context_name, a[cursor:start]))
         rows.append('<section class="group">')
         first = offset + count + 1
         for op, i, j, k, end in group:
             cursor = j
             if op == "equal":
-                rows.append(context(a[i:j]))
+                rows.append(context(context_name, a[i:j]))
                 continue
             count += 1
             index = offset + count
-            kind, label, body = passage("".join(a[i:j]), "".join(b[k:end]))
+            kind, label, body = render("".join(a[i:j]), "".join(b[k:end]))
             for start_line, end_line, reason in moves:
                 if i < end_line and start_line < j:
                     body += f'<details class="reason"><summary>Why this paragraph moved</summary><p>{escape(reason)}</p></details>'
             line = f"Before L{i + 1}" if i != j else ""
             dest = f"After L{k + 1}" if end != k else ""
             where = " · ".join(filter(None, [line, dest]))
+            info = escape(f"{name} · {where}")
             rows.append(
-                f'<article class="{kind}" id="edit-{index}" tabindex="-1"><header><b>{index:02} &nbsp; {label}</b><span>{escape(name)} &nbsp; {where}</span></header>{body}</article>'
+                f'<article class="{kind}" id="edit-{index}" tabindex="-1" data-location="{info}" '
+                f'aria-label="Change {index} · {label}"><button type="button" class="marker" '
+                f'title="{label} · {info}" aria-label="Notes for change {index} · {label}" '
+                f'aria-controls="margin" aria-expanded="false">{index:02}</button>{body}</article>'
             )
         if checks.get(key):
             scope = f"change {first}" if first == index else f"changes {first}–{index}"
@@ -127,12 +140,78 @@ def comparison(name, original, edited, checks, offset=0, moves=()):
             )
         rows.append("</section>")
     if cursor < len(a):
-        rows.append(context(a[cursor:]))
+        rows.append(context(context_name, a[cursor:]))
     return "".join(rows), count
 
 
-def context(lines):
-    return '<div class="context prose">' + escape("".join(lines)) + "</div>"
+ANCHOR = re.compile(r"""[ \t]*<a\s+(?:id|name)=["'][^"'<>]+["']\s*></a>[ \t]*""", re.I)
+LINK = re.compile(r"(?<!!)\[([^\[\]\n]+)\]\(([^()\s]+)\)")
+PREFIX = re.compile(r"^(#{1,6}|>)[ \t]+")
+BOLD = re.compile(r"\*\*([^*\n]+)\*\*")
+
+
+def reading(text):
+    """Recognize common prose markup without interpreting any user HTML."""
+    lines = []
+    markers = []
+    for line in text.splitlines(True):
+        if ANCHOR.fullmatch(line.rstrip("\r\n")):
+            markers.append(line.strip())
+            continue
+        prefix = PREFIX.match(line)
+        if prefix:
+            markers.append(prefix[1])
+            line = line[prefix.end() :]
+        markers.extend(m[2] for m in LINK.finditer(line))
+        markers.extend("bold" for _ in BOLD.finditer(line))
+        line = LINK.sub(r"\1", line)
+        lines.append(BOLD.sub(r"\1", line))
+    return "".join(lines), markers
+
+
+def markdown_passage(before, after):
+    a, old_marks = reading(before)
+    b, new_marks = reading(after)
+    raw = passage(before, after)
+    if a == before and b == after:
+        return raw
+    if a == b or (before and after and (not a.strip() or not b.strip())):
+        # A destination or formatting change must remain visible in the comparison.
+        return raw
+    kind, label, body = passage(a, b)
+    if PREFIX.match(before or after) and max(len(a.splitlines()), len(b.splitlines())) == 1:
+        body = f'<div class="heading">{body}</div>'
+    if before and after and old_marks != new_marks:
+        body += '<button type="button" class="markup">Markup also changed · Show source</button>'
+    return kind, label, f'<div class="reading">{body}</div><div class="source">{raw[2]}</div>'
+
+
+def context(name, lines):
+    text = "".join(lines).strip("\r\n")
+    if not text.strip():
+        return ""
+    literal = '<div class="context prose">' + escape(text) + "</div>"
+    if not name.lower().endswith(".md"):
+        return literal
+    _, marks = reading(text)
+    if not marks:
+        return literal
+    parts = []
+    for block in re.split(r"(?:\r?\n){2,}", text):
+        plain, _ = reading(block)
+        if not plain.strip():
+            continue
+        kind = "prose"
+        if block.startswith("#") and PREFIX.match(block):
+            kind = "heading title" if block.startswith("# ") else "heading"
+        elif block.startswith("> "):
+            kind = "quote prose"
+        elif BOLD.fullmatch(block):
+            kind = "heading"
+        parts.append(f'<div class="context {kind}">{escape(plain)}</div>')
+    return (
+        '<div class="reading">' + "".join(parts) + '</div><div class="source">' + literal + "</div>"
+    )
 
 
 def checked_text(root, name, expected):
@@ -212,7 +291,8 @@ def build(out):
         moves = list(move_lines(name, before, report.get("document", {}).get("moves", [])))
         body, num = comparison(name, before, after, last["checks"], count, moves)
         count += num
-        rows.append(f'<div class="file">{body}</div>')
+        entry = "entry" if name == Path(report["input"]).name else "chapter"
+        rows.append(f'<div class="file"><h2 class="{entry}">{escape(name)}</h2>{body}</div>')
     nonce = secrets.token_hex(16)
     page = read(TEMPLATE).replace("@nonce@", nonce).replace("@count@", str(count))
     body = (

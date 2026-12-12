@@ -6,137 +6,202 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@title@ · Beautiful Prose</title>
 <style nonce="@nonce@">
-:root{--ink:#172e29;--paper:#f8f6ed;--rust:#8d3926;--line:#c8ccbf;--green:#115944}
+:root{--ink:#172e29;--paper:#fbfaf4;--rust:#8d3926;--line:#d6d9cd;--green:#115944;--bar:52px}
 *{box-sizing:border-box}
-body{margin:0 auto;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif;max-width:1220px;padding:0 clamp(16px,5vw,68px) 25vh;overflow-wrap:anywhere}
-.mast,header,nav,.legend,.controls,.title,.step{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.mast,header,nav,.title{justify-content:space-between}
-.mast{padding:18px 0;border-bottom:1px solid var(--ink)}
-.brand{font:26px Georgia,serif;letter-spacing:-1px}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+nav{position:sticky;top:0;background:var(--paper);z-index:2;border-bottom:1px solid var(--line)}
+.tools,.tools>div,label{display:flex;align-items:center;gap:12px}
+.tools{max-width:1260px;padding:7px 20px;margin:auto;justify-content:space-between}
+.tools .name{min-width:0}
+.brand{font:20px Georgia,serif;letter-spacing:-.7px;white-space:nowrap}
 i{color:var(--rust)}
-small,b,.count{font:600 12px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
-.title{padding:32px 0 24px}
-h1{font:normal clamp(38px,5vw,66px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:0;max-width:100%}
-.legend{font-size:14px}
-nav{position:sticky;top:0;background:var(--paper);z-index:2;padding:12px 0;border-block:1px solid var(--ink);margin-bottom:20px}
-button,select{cursor:pointer;background:transparent;color:inherit;border:1px solid #87978b;border-radius:6px;padding:9px 13px;font:500 14px system-ui}
-button:hover,select:hover{background:#e8ebdf}
-button:disabled{opacity:.45;cursor:default}
-.step button{background:var(--ink);color:var(--paper);font-size:20px;line-height:1;padding:9px 14px}
-.step button:hover{background:#376049}
-.step{font-variant-numeric:tabular-nums}
-label{cursor:pointer;font-size:14px;display:flex;gap:6px;align-items:center}
-input{accent-color:var(--green);height:17px;width:17px}
-summary{cursor:pointer;font-size:15px;font-weight:550;padding:12px 0}
-details{border-block-end:1px solid var(--line);margin:0 0 22px}
-details[open]{padding-bottom:12px}
-details p,li,blockquote{max-width:80ch;margin:6px 0 16px}
-blockquote{border-left:2px solid var(--rust);padding-left:16px;font:20px/1.5 Georgia,serif}
-h3{font:26px Georgia,serif}
-article{background:#fffef9;border:1px solid #d5d7ca;border-radius:9px;padding:clamp(16px,2.4vw,32px);margin:16px 0;scroll-margin-top:var(--offset,120px)}
-article.active{border-color:var(--green);box-shadow:inset 4px 0 var(--green)}
-header{font:13px/1.4 ui-monospace,monospace;color:#4f625b;margin-bottom:18px}
-header b{color:var(--rust)}
-.explain{color:var(--green);font-size:13px;border:none;border-bottom:1px dotted;border-radius:0;padding:2px 0}
-.reason{margin:12px 0 0}
-.review{scroll-margin-top:var(--offset,120px)}
-.columns{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+h1{font:500 13px ui-monospace,monospace;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin:0}
+button,select{cursor:pointer;background:transparent;color:inherit;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font:500 13px system-ui}
+button:hover,select:hover,button[aria-expanded=true]{background:#e5ebe1}
+button:disabled{opacity:.35;cursor:default}
+.tools .step{gap:4px;white-space:nowrap}
+.step button{font:18px/1 system-ui;width:32px;height:31px;padding:0}
+#position{font:13px ui-monospace,monospace;margin-right:5px}
+label{cursor:pointer;font-size:13px;gap:5px}
+input{accent-color:var(--green);height:15px;width:15px;margin:0}
+.legend{font-size:12px;white-space:nowrap}
+.legend>*{padding:1px 5px}
+#layout{display:grid;grid-template-columns:minmax(0,1fr);max-width:1040px;margin:0 auto}
+main{min-width:0;padding:6px 26px 26px 64px}
+h2,#location{font:12px/1.4 ui-monospace,monospace;color:#506259}
+h2{border-bottom:1px solid var(--line);padding:10px 0}
+.file:only-of-type h2.entry{display:none}
+article,.context{margin:10px 0}
+article{position:relative;scroll-margin-top:calc(var(--bar) + 10px)}
+article:before{content:"";position:absolute;inset:2px auto 2px -12px;border-left:2px solid #c3cdc2}
+article.active:before{border-color:var(--green)}
+.marker{position:absolute;right:calc(100% + 17px);top:0;color:#58685f;border:0;border-radius:4px;font:12px/1.2 ui-monospace,monospace;padding:6px;min-width:30px}
+.active .marker,.marker:hover{background:var(--green);color:white}
+.prose{font:17px/1.48 Georgia,serif;white-space:pre-wrap;tab-size:4}
+.context{color:#536157}
+.heading{font:600 14px/1.5 system-ui;color:var(--ink);margin-top:16px}
+.markup{font-size:12px;border:0;text-decoration:underline;color:var(--green);padding:3px 0}
+.heading.title{font:26px Georgia,serif}
+.heading .prose{font:inherit}
+body:not(.literal) .source,body.literal .reading{display:none}
+.context.quote{font-style:italic;padding-left:1em}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:6px 0}
 .columns>div{min-width:0}
-.columns b{display:block;color:var(--rust);margin-bottom:8px}
+.columns b{display:block;color:var(--rust);font:600 10px/1.6 system-ui;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
 .columns>div+div b{color:var(--green)}
-.prose{font:clamp(19px,1.8vw,23px)/1.62 Georgia,serif;white-space:pre-wrap;tab-size:4}
-.inline,.context{max-width:72ch;margin:auto}
-.context{font-size:18px;color:#425650}
-del,ins{padding:.06em 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-del{color:#7d2f22;background:#fbe2d9;text-decoration:line-through;text-decoration-thickness:1px}
-ins{color:#084d38;background:#d7efe0;text-decoration:underline;text-underline-offset:.16em}
+del,ins{box-decoration-break:clone;-webkit-box-decoration-break:clone;text-decoration-thickness:1px}
+del{color:#7d2f22;background:#fbe2d9;text-decoration-line:line-through}
+ins{color:#084d38;background:#d7efe0;text-decoration-line:underline;text-underline-offset:.16em}
 .inline del+ins{margin-left:.22em}
-.legend>*{padding:2px 8px}
-.review{color:#365549;padding:0 12px}
-.review p{white-space:pre-wrap}
-pre{white-space:pre-wrap;font:14px/1.6 ui-monospace,monospace}
-body:not(.expanded) .context,body[data-view=auto] .detail .columns,body[data-view=auto] .rewrite .inline,body[data-view=both] .inline,body[data-view=one] .columns,body.noedits nav,body.noedits .legend{display:none}
-.empty{font:26px/1.5 Georgia,serif}
-:focus-visible{outline:3px solid #995229;outline-offset:3px}
-@media(max-width:720px){
-.columns{grid-template-columns:1fr;gap:20px}
-.title{padding:20px 0}
-nav,.controls,.step{gap:7px}
-select{max-width:146px;padding-inline:6px}
-small{font-size:10px}
-header{gap:6px;font-size:12px}
-.prose{font-size:18px}
+summary{cursor:pointer;font-weight:550;padding:6px 0}
+details p,li,blockquote{margin:5px 0 12px}
+blockquote{border-left:2px solid var(--rust);padding-left:12px;font:16px/1.45 Georgia,serif}
+h3{font-size:14px}
+#raw{border-top:1px solid var(--line);margin-top:20px}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace}
+#margin{position:sticky;top:var(--bar);align-self:start;max-height:calc(100dvh - var(--bar));overflow:auto;padding:16px 18px;font-size:14px;background:#f2f3e9;border-left:1px solid var(--line)}
+#margin header{position:sticky;top:-16px;background:inherit;padding-block:6px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#caption{font:20px Georgia,serif}
+#location{margin-bottom:10px}
+#margin details p{white-space:pre-wrap}
+#margin summary{color:var(--green)}
+.showNotes #layout{grid-template-columns:minmax(0,1fr) clamp(285px,28vw,360px);max-width:1320px}
+body:not(.expanded) .context,body[data-view=auto] .detail .columns,body[data-view=auto] .rewrite .inline,body[data-view=both] .inline,body[data-view=one] .columns,body.noedits .tools>div:not(.name),.enhanced main details:not(#raw){display:none}
+.empty{font:20px Georgia,serif}
+:focus-visible{outline:2px solid #995229;outline-offset:2px}
+article:focus{outline:none}
+@media(max-width:1080px){.brand,.legend{display:none}.tools,.tools>div{gap:7px}}
+@media(max-width:840px){
+.showNotes #layout{display:block}
+#margin header{top:-10px}
+#margin{position:fixed;inset:auto 0 0;max-height:43dvh;z-index:3;border:0;border-top:1px solid var(--green);padding:10px 16px}
+.showNotes main{padding-bottom:45dvh}
 }
-@media print{nav,.legend{display:none}article{break-inside:avoid}body{padding:0}del,ins{print-color-adjust:exact}}
+@media(max-width:700px){
+.tools{padding:5px 8px;flex-wrap:wrap}
+.tools .name{max-width:46%}
+.tools .controls{order:3;flex-basis:100%;justify-content:space-between}
+main{padding:4px 12px 16px 44px}
+.columns{grid-template-columns:1fr;gap:6px}
+.prose{font-size:16px}
+.marker{right:calc(100% + 10px)}
+article:before{left:-8px}
+}
+@media(max-width:400px){.controls select{width:85px}.controls label{font-size:12px;gap:2px}.tools .controls{gap:4px}.controls button{padding-inline:5px}}
+@media print{nav,#margin,.marker{display:none}#layout,.showNotes #layout{display:block}main{padding:0}del,ins{print-color-adjust:exact}}
 </style></head>
-<body data-view="auto">
-<div class="mast"><div class="brand">Beautiful <i>Prose</i></div><small>Original &amp; approved edit</small></div>
-<div class="title"><h1>@title@</h1><div class="legend"><del>Removed</del><ins>Added</ins></div></div>
+<body data-view="auto" class="expanded">
 <nav aria-label="Review changes">
+<div class="tools">
+<div class="name"><span class="brand">Beautiful <i>Prose</i></span><h1 title="@title@">@title@</h1></div>
+<div class="legend"><del>Removed</del><ins>Added</ins></div>
 <div class="controls">
 <select id="view" aria-label="Comparison layout">
-<option value="auto">Adaptive view</option><option value="one">Inline edits</option><option value="both">Before &amp; after</option>
+<option value="auto">Adaptive</option><option value="one">Inline</option><option value="both">Side by side</option>
 </select>
-<label><input type="checkbox" id="context"> Show context</label>
+<label><input type="checkbox" id="context" checked> Context</label>
+<label id="sourceLabel"><input type="checkbox" id="source"> Source</label>
+<button id="notesBtn" aria-controls="margin" aria-expanded="false">Notes</button>
 </div>
 <div class="step"><span id="position" aria-live="polite">@count@ changes</span>
 <button id="prev" title="Previous change (K)" aria-label="Previous change">↑</button>
 <button id="next" title="Next change (J)" aria-label="Next change">↓</button></div>
-</nav>
+</div></nav>
+<div id="layout">
 <main>@body@</main>
+<aside id="margin" hidden aria-labelledby="caption">
+<header><span id="caption"></span><button id="close" aria-label="Close notes">✕</button></header>
+<div id="location"></div><div id="annotations"></div>
+</aside>
+</div>
 <script nonce="@nonce@">
 const entries = Array.from(document.querySelectorAll("article"));
 const get = id => document.getElementById(id);
 const bar = document.querySelector("nav");
 const page = document.body;
 let active = -1;
-function select(index, jump) {
+function annotate() {
+  const entry = entries[active];
+  const notes = get("annotations");
+  notes.replaceChildren();
+  get("caption").textContent = entry.getAttribute("aria-label");
+  get("location").textContent = entry.dataset.location;
+  for (const source of [entry.querySelector(".reason"),entry.closest(".group").querySelector(".review"),get("notes")]) {
+    if (!source) continue;
+    const copy = source.cloneNode(true);
+    copy.removeAttribute("id");
+    copy.open = !notes.childElementCount;
+    notes.append(copy);
+  }
+  if (!notes.childElementCount) notes.textContent="No notes recorded.";
+  get("margin").scrollTop=0;
+}
+function toggle(open) {
+  get("margin").hidden=!open;
+  page.classList.toggle("showNotes",open);
+  get("notesBtn").setAttribute("aria-expanded",String(open));
+  entries[active].querySelector(".marker").setAttribute("aria-expanded",String(open));
+  if (open) annotate();
+}
+function align() {
+  const entry=entries[active];
+  const top = entry.getBoundingClientRect().top;
+  const previous = entry.previousElementSibling;
+  const heading = previous?.matches(".heading,.context") && previous.offsetHeight < 60;
+  const target = bar.offsetHeight + (heading ? previous.offsetHeight+20 : 10);
+  window.scrollBy(0,top-target);
+}
+function select(index,jump) {
   if (!entries[index]) return;
-  if (entries[active]) entries[active].classList.remove("active");
-  active = index;
-  const entry = entries[index];
+  if (entries[active]) {
+    entries[active].classList.remove("active");
+    entries[active].querySelector(".marker").setAttribute("aria-expanded","false");
+  }
+  active=index;
+  const entry=entries[index];
   entry.classList.add("active");
-  get("position").textContent = "Change " + (index + 1) + " of " + entries.length;
-  get("prev").disabled = index === 0;
-  get("next").disabled = index === entries.length - 1;
+  entry.querySelector(".marker").setAttribute("aria-expanded",String(!get("margin").hidden));
+  get("position").textContent=(index+1)+" / "+entries.length;
+  get("prev").disabled=index===0;
+  get("next").disabled=index===entries.length-1;
+  if (!get("margin").hidden) annotate();
   if (jump) {
     entry.focus({preventScroll:true});
-    entry.scrollIntoView({block:"start"});
+    align();
   }
-}
-function resize() {
-  page.style.setProperty("--offset", (bar.offsetHeight+12)+"px");
 }
 if (!entries.length) page.classList.add("noedits");
 else {
+  page.classList.add("enhanced");
+  const resize=()=>page.style.setProperty("--bar",bar.offsetHeight+"px");
   resize();
   window.addEventListener("resize",resize);
-  get("prev").onclick = () => select(active-1,true);
-  get("next").onclick = () => select(active+1,true);
-  get("view").onchange = e => {page.dataset.view=e.target.value; select(active,true)};
-  get("context").onchange = e => {page.classList.toggle("expanded",e.target.checked);select(active,true)};
+  get("prev").onclick=()=>select(active-1,true);
+  get("next").onclick=()=>select(active+1,true);
+  get("view").onchange=e=>{page.dataset.view=e.target.value;align()};
+  if(!document.querySelector(".source")) get("sourceLabel").remove();
+  else get("source").onchange=()=>{
+    const top=entries[active].getBoundingClientRect().top;
+    page.classList.toggle("literal",get("source").checked);
+    if(top>bar.offsetHeight && top<innerHeight) window.scrollBy(0,entries[active].getBoundingClientRect().top-top);
+  };
+  get("context").onchange=e=>{page.classList.toggle("expanded",e.target.checked);align()};
+  get("notesBtn").onclick=()=>{toggle(get("margin").hidden);align()};
+  get("close").onclick=()=>{toggle(false);select(active,true)};
   document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && !get("margin").hidden) get("close").click();
     if(e.ctrlKey||e.altKey||e.metaKey||e.target.matches("input,select")) return;
     if(e.key==="j") select(active+1,true);
     if(e.key==="k") select(active-1,true);
   });
-  for (const group of document.querySelectorAll(".group")) {
-    const review = group.querySelector(".review");
-    if (!review) continue;
-    for (const entry of group.querySelectorAll("article")) {
-      const button = document.createElement("button");
-      button.className="explain";
-      button.textContent="Review notes";
-      button.onclick=()=>{
-        review.open=true;
-        entry.after(review);
-        review.querySelector("summary").focus();
-        review.scrollIntoView({block:"nearest"});
-      };
-      entry.querySelector("header").append(button);
-    }
-  }
-  entries.forEach((entry,index)=>entry.onclick=()=>select(index,false));
+  entries.forEach((entry,index)=>entry.onclick=e=>{
+    const marker=e.target.closest(".marker");
+    const open=active!==index || get("margin").hidden;
+    if(active!==index) select(index,false);
+    if(e.target.closest(".markup")) {get("source").click();align()}
+    if(marker) {toggle(open);align()}
+  });
   select(0,false);
+  if(entries[0].getBoundingClientRect().top>innerHeight*.35) align();
 }
 </script></body></html>

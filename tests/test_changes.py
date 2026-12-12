@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/beautiful-prose/scripts"))
-from changes import comparison, move_lines, passage, words
+from changes import comparison, move_lines, passage, words, reading, markdown_passage
 from document import Document
 from project import difference
 
@@ -25,10 +25,29 @@ class Comparison(unittest.TestCase):
 
     def test_layout_and_markup(self):
         self.assertEqual(passage("This bird is blue.", "This bird is red.")[0], "detail")
-        self.assertEqual(passage("Hello.", "An entirely new passage.")[0], "rewrite")
+        # A short rewrite retains its label but fits inline.
+        self.assertEqual(passage("Hello.", "An entirely new passage.")[:2], ("detail", "Rewrite"))
         self.assertIn("↵", passage("A", "A\n")[2])
         self.assertEqual(passage("A", "")[1], "Removed")
         self.assertEqual(passage("", "A")[1], "Added")
+
+    def test_compact_layout(self):
+        for before, after in [("", "added " * 35), ("gone " * 35, ""), ("Bird", "Cat")]:
+            self.assertEqual(passage(before, after)[0], "detail")
+        self.assertEqual(passage("birds " * 25, "cats " * 25)[0], "rewrite")
+
+    def test_continuous_context_and_margin(self):
+        a = "## <script>\n\nOld.\n\n> Shared.\n\nOld.\n"
+        b = a.replace("Old.", "New.")
+        page, count = comparison("p.md", a, b, {"p.md#1": "One review."})
+        self.assertEqual(count, 2)
+        self.assertEqual(page.count('class="marker"'), 2)
+        self.assertEqual(page.count("One review."), 1)
+        self.assertEqual(page.count('class="context quote prose">Shared.</div>'), 1)
+        self.assertEqual(page.count("&gt; Shared.</div>"), 1)
+        self.assertIn('class="context heading"', page)
+        self.assertNotIn("<script>", page)
+        self.assertNotIn("<header>", page)
 
     def test_hunk_ids_and_escaping(self):
         name = "chapters/one<em>.tex"
@@ -44,6 +63,26 @@ class Comparison(unittest.TestCase):
         self.assertNotIn("<em>", page)
         self.assertNotIn("<img", page)
         self.assertNotIn("</script>", page)
+
+    def test_reading_view_preserves_text(self):
+        raw = '# Title\n<a id="trace"></a>\n**Left**\n> [Example](#trace)\n'
+        self.assertEqual(reading(raw)[0], "Title\nLeft\nExample\n")
+        page, _ = comparison("x.md", raw + "First.", raw + "Next.", {})
+        self.assertIn('class="source"', page)
+        self.assertNotIn('<a id="trace">', page)
+        self.assertIn("&lt;a id=&quot;trace&quot;&gt;", page)
+        literal, _ = comparison("x.txt", raw + "First.", raw + "Next.", {})
+        self.assertNotIn('class="reading"', literal)
+
+    def test_link_change_stays_visible(self):
+        html = markdown_passage("[Read](old)", "[Read](new)")[2]
+        self.assertIn("old", html)
+        self.assertIn("new", html)
+        self.assertNotIn('class="source"', html)
+        mixed = markdown_passage("[Read](old)", "[Open](new)")[2]
+        self.assertIn("Markup also changed", mixed)
+        self.assertIn('class="source"', mixed)
+        self.assertNotIn("<a ", mixed)
 
     def test_exact_recorded_reason(self):
         text = "First.\n\nSecond.\n\nLast."

@@ -28,7 +28,7 @@ A bus operator cuts the last bus of the night. On-time arrivals rise from 90% to
 
 ## Can you show me what changed?
 
-After an edit, ask **“Can you show me the changes you made?”** Beautiful Prose opens a private comparison in your browser. A small correction appears right in the sentence. A rewritten passage gets room for both versions. Press **J** and **K** to step through changes, or turn on context to read the paragraphs around them.
+After an edit, ask **“Can you show me the changes you made?”** Beautiful Prose opens a private comparison in your browser. A small correction appears right in the sentence. A rewritten passage gets room for both versions. Press **J** and **K** to step through changes, or click a number in the margin to read the notes for that passage.
 
 [Open a saved run](skills/beautiful-prose/references/integration.md#show-previous-changes) to see the editor’s notes and the independent reviewer’s comments. The viewer works offline and makes no model calls.
 
