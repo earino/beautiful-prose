@@ -6,8 +6,8 @@
 <title>Who gets the last word? · Zeroshot and Beautiful Prose</title>
 <meta name="description" content="Explore the native Zeroshot editing graph. Follow a reader’s veto through a repair and a second independent review.">
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="graph.css">
-<script src="graph.js" defer></script>
+<link rel="stylesheet" href="graph.css?v=2">
+<script src="graph.js?v=2" defer></script>
 </head>
 <body id="top">
 <header><nav aria-label="Main"><a class="brand" href="index.html">Beautiful <i>Prose</i></a><span><a href="#trace">Read the pair</a><a href="#evidence">Results</a><a href="#lessons">Build</a><a href="#run">Try it</a></span></nav></header>
@@ -15,7 +15,8 @@
 <section class="opening">
 <div><p class="label">Engineering notes &nbsp; / &nbsp; Native Zeroshot</p>
 <h1>Who gets the<br>last <em>word?</em></h1></div>
-<p>We gave one AI reader the power to overrule three other checks. Would you have sent the same edit back? <a href="#trace">Read both drafts.</a></p>
+<div class="invitation"><p>We gave one AI reader the power to overrule three other checks. Would you have sent the same edit back? <a href="#trace">Read both drafts.</a></p>
+<a class="watch" href="replay.html"><span>▶</span> Watch the run in 3D <small>23 s at 2×</small></a></div>
 </section>
 <section class="chapter" id="trace">
 <p class="label">01 &nbsp; / &nbsp; A recorded test</p>
@@ -136,7 +137,7 @@
 <p>We went back to the library study and planted the same late definition. This time we also shortened the last sentence.</p>
 <div class="pair"><div><p class="label">Original ending</p><p>For the purpose of calculating the median, we made use of the loan records.</p></div><div><p class="label">Edited ending</p><p>We used the loan records to calculate the median.</p></div></div>
 <p>The reader preferred the original overall, even as it praised the shorter ending. Again, the reader alone vetoed the edit. The repair put the definition first and kept the shorter sentence exactly. A fresh reader preferred that version to the original. This time the diff contained a real change.</p>
-<p>We saw this once in a light-mode competition run. We supplied the mixed edit at the final editing step. Zeroshot ran the reviews and the repair. <a href="https://github.com/earino/beautiful-prose/blob/main/evaluation/reader/mixed.json">Read the votes and the repaired text ↗</a></p>
+<p><a href="replay.html">Watch the mixed edit travel through the graph in 3D</a>. We saw this once in a light-mode competition run. We supplied the mixed edit at the final editing step. Zeroshot ran the reviews and the repair. <a href="https://github.com/earino/beautiful-prose/blob/main/evaluation/reader/mixed.json">Read the votes and the repaired text ↗</a></p>
 </section>
 <section class="chapter" id="study">
 <p class="label">04 &nbsp; / &nbsp; Earlier editing study</p>

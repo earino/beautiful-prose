@@ -32,6 +32,8 @@ We wrote [the fixtures](cases.json) before starting the batch and used every res
 
 ## Can a good edit survive a veto?
 
+[Watch the recorded run](../../docs/replay.html) · [Timing and playback details](player/README.md)
+
 [mixed.py](mixed.py) runs a separate live light-mode competition graph. It asks the director for an empty focus to skip the paragraph contest and replaces the final editing instruction with a fixed mixed draft. Both reviews, the repair and all decisions use the production graph. The script checks the candidate hash before interpreting the first vote.
 
 The first reader preferred the original and objected to the late definition. The other gates passed. The repair restored the original order while keeping “We used the loan records to calculate the median.” The second reader preferred the repaired draft. Both diffs against the original were nonempty. This single graph probe does not estimate a repair success rate. It does not go through the outer publication driver.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow the edit · Beautiful Prose</title>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="replay.css">
+<script defer src="recording.js"></script>
+<script defer src="assets/prose-scene.js"></script>
+<script defer src="replay.js"></script>
+</head>
+<body>
+<header><nav><a class="brand" href="index.html">Beautiful <i>Prose</i></a><a href="graph.html#explorer">Explore the graph ↗</a></nav></header>
+<main>
+<section class="lede"><h1>Follow the <em>edit.</em></h1><p>We moved a definition too late and made the last sentence clearer. Could the editor fix one change and keep the other?</p></section>
+<div class="player">
+<section class="studio" aria-label="Recorded native Zeroshot graph">
+<div class="bar"><span class="label"><i></i> Zeroshot &nbsp; / &nbsp; Replay</span><button id="reset">Reset view</button></div>
+<div id="space"><canvas aria-hidden="true"></canvas><div id="titles"></div></div>
+<div class="bar bottom"><span id="hint">Drag to rotate · Select a stage to seek</span><div class="legend"><span>Active</span><span>Veto</span><span>Passed</span></div></div>
+</section>
+<section class="manuscript" aria-label="Document at the playhead">
+<div class="folio"><span class="label">Study.txt</span><span id="version"></span></div>
+<div id="draft"></div>
+<div class="sheetfoot"><span id="delta"></span><button id="compare" aria-pressed="false">View original</button></div>
+</section>
+<section class="transport" aria-label="Playback controls">
+<div class="timeline"><input id="seek" aria-label="Elapsed seconds" type="range" min="0" max="45.831" step=".001" value="0"><div id="ticks"></div></div>
+<div class="controls"><button id="play">▶ Play</button><button id="back" aria-label="Previous event">‹</button><button id="forward" aria-label="Next event">›</button><span id="clock">0:00 / 0:46</span>
+<select id="rate" aria-label="Playback speed"><option value=".5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select>
+<div id="jumps"></div></div>
+</section>
+</div>
+<noscript>Enable JavaScript to play this recording.</noscript>
+<section class="story" aria-live="polite">
+<div><p class="label" id="phase"></p><h2 id="headline"></h2></div>
+<div><p id="caption"></p><div id="votes"></div></div>
+</section>
+<details><summary>What’s recorded and what’s animated?</summary>
+<p>This is a replay of one 45.831-second native Zeroshot 17.8.0 run with GPT-6.3 Astra. It uses the actual draft snapshots and elapsed times from the event log. The graph groups short script steps together. The paper’s travel illustrates the handoffs. The times below show when each step actually ran.</p>
+<p>We used light mode and skipped the paragraph contest. We instructed the final editor to insert the mixed edit. The reviewers and repair agent received their usual instructions. Approval here means the graph passed its checks. This test stopped before the outer Python release checks.</p>
+<table><thead><tr><th>Step</th><th>Start (s)</th><th>End (s)</th></tr></thead><tbody id="events"></tbody></table>
+<p><a href="graph.html#evidence">How reliable was this reader?</a> · <a href="https://github.com/earino/beautiful-prose/blob/main/evaluation/reader/mixed.json">Read the original votes ↗</a> · <a href="assets/three-LICENSE.txt">Three.js license</a></p>
+</details>
+</main></body></html>

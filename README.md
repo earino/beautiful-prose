@@ -42,6 +42,10 @@ In native competition, a separate reader compares the complete drafts in random 
 
 ## How does a reader stop an edit?
 
+[Watch a real run in 3D](https://earino.github.io/beautiful-prose/replay.html) · [Local replay](docs/replay.html)
+
+Follow one paragraph through two rounds of review. Pause at the veto and compare the draft with the original. The timestamps and all four drafts come from [the recorded mixed edit](evaluation/reader/player/README.md).
+
 [Explore the native Zeroshot graph](https://earino.github.io/beautiful-prose/graph.html) or open [the local page](docs/graph.html) in a browser. Switch between workflows, inspect what each reviewer sees and follow a real veto on a deliberately awkward paragraph.
 
 On ten fictional passages the reader vetoed [29 of 40 planted edits and none of 40 controls](evaluation/reader/README.md). Three pairs got a veto on some readings and passed on others. Each pair appeared four times.

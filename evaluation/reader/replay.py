@@ -84,7 +84,20 @@ def repair():
         assert record["quality"]["preferred"] == preferred
         assert record["verdict"] == record["voice"]["verdict"] == "APPROVE"
         assert not record["programmatic_discrepancies"]
-    print("Both nonempty diffs and candidate hashes verified.")
+    path = HERE.parents[1] / "docs/recording.js"
+    recording = json.loads(
+        path.read_text().strip().removeprefix("const recording = ").removesuffix(";")
+    )
+    assert [n["name"] for n in recording["nodes"]] == data["nodes"]
+    assert recording["duration"] == 45831
+    assert all(0 <= n["start"] <= n["end"] <= recording["duration"] for n in recording["nodes"])
+    assert recording["drafts"] == [
+        original,
+        data["final"].replace("median.", "median shelf interval."),
+        mixed,
+        data["final"],
+    ]
+    print("Both nonempty diffs, candidate hashes and replay snapshots verified.")
 
 
 def matrix(data):

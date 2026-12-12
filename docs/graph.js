@@ -25,7 +25,10 @@ const roles = {
 };
 
 let steps, current;
-function inspect(id) {
+const narrow = window.matchMedia("(max-width: 639px)");
+const panel = document.querySelector(".board aside");
+
+function inspect(id, reveal = true) {
   current = id;
   const [name, type, text, next] = roles[id];
   byId("role").textContent = name;
@@ -37,7 +40,22 @@ function inspect(id) {
   byId("prev").disabled = index === 0;
   byId("next").disabled = index === steps.length - 1;
   for (const button of byId("flow").querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(button.dataset.node === id));
+    const selected = button.dataset.node === id;
+    button.setAttribute("aria-pressed", String(selected));
+    if (selected) {
+      // Narrow layouts place the one shared panel between rows without moving focus.
+      panel.style.order = Number(button.parentElement.style.order) + 1;
+    }
+  }
+  if (reveal) {
+    const node = byId("flow").querySelector('[aria-pressed="true"]').getBoundingClientRect();
+    const detail = panel.getBoundingClientRect();
+    const top = Math.min(node.top, detail.top) - 12;
+    const bottom = Math.max(node.bottom, detail.bottom) + 12;
+    if (top < 0 || bottom > innerHeight) {
+      window.scrollBy({top: top < 0 || bottom - top > innerHeight ? top : bottom - innerHeight,
+                       behavior: "instant"});
+    }
   }
 }
 
@@ -79,8 +97,9 @@ function render() {
   byId("estimate").textContent = round ? "+" + extra + " executions · " + (initial + round*extra) + " total" :
     initial + " model executions · first round";
   byId("flow").replaceChildren();
-  for (const row of rows) {
+  for (const [position, row] of rows.entries()) {
     const group = document.createElement("div");
+    group.style.order = position * 2;
     group.className = row.length > 1 ? "fork" : "single";
     if (row[0] === "repair" && !round) {
       group.className = "loop";
@@ -104,7 +123,7 @@ function render() {
     }
     byId("flow").append(group);
   }
-  inspect(round ? "repair" : competition ? "reader" : "fidelity");
+  inspect(round ? "repair" : narrow.matches ? "director" : competition ? "reader" : "fidelity", false);
 }
 byId("topology").onchange = byId("level").onchange = byId("round").onchange = render;
 byId("prev").onclick = () => inspect(steps[steps.indexOf(current) - 1]);
