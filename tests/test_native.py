@@ -37,10 +37,22 @@ def scripted(name, p, case):
     if name == "repair":
         assert p["feedback"] == ["Restore the source"]
         return dict(patch=[] if case == "hold" else [dict(path="test.md", old=NEW, new=OLD)])
-    if name in native.STYLES:
+    if name == "distill":
+        return {"brief": "Observed delay"}
+    if name == "radical":
+        assert set(p) == {"brief", "sample", "mode"} and OLD not in json.dumps(p)
+        return {"radical": "A delay was measured."}
+    if name in native.STYLES or name == "narrative":
         return {name: NEW}
     if name == "selector":
         assert set(p) == {"context", "options", "sample", "mode"}
+        if case == "radical":
+            assert (
+                len(p["options"]) == 6
+                and OLD in p["options"]
+                and "A delay was measured." in p["options"]
+            )
+            return dict(choice="F", reason="sixth option")
         return dict(
             choice="ABCD"[p["options"].index(OLD if case == "keep" else NEW)],
             reason="private selection",
@@ -72,6 +84,7 @@ def scripted(name, p, case):
 class Native(unittest.TestCase):
     def spec(self, case, competition=True, mode="academic"):
         args = SimpleNamespace(
+            ambition=case if case in ("radical", "bold", "restrained") else "balanced",
             engine="codex",
             reviewer_engine="claude",
             model="test",
@@ -84,6 +97,25 @@ class Native(unittest.TestCase):
         with patch.object(native, "technique", return_value="test"):
             spec = native.prepare(args, mode, VERDICT, "test", orig, orig, {"e": "source"}, "", {})
         return spec
+
+    def test_ambition_does_not_change_fidelity(self):
+        baseline = None
+        for level, count in (("balanced", 3), ("restrained", 3), ("bold", 4), ("radical", 5)):
+            graph, runtime, _ = self.spec(level)
+            nodes = runtime["nodes"]
+            self.assertEqual(len(set(nodes) & {*native.STYLES, "narrative", "radical"}), count)
+            loop = next(n for n in graph["root"]["children"] if n["kind"] == "loop")
+            gates = next(n for n in loop["body"]["children"] if n["kind"] == "par")["branches"]
+            if baseline is None:
+                baseline = gates
+            self.assertEqual(baseline, gates)
+            self.assertEqual(loop["maxIterations"], 4)
+
+    def test_radical_graph(self):
+        nodes, rounds = self.run_graph("radical")
+        self.assertIn("distill", nodes)
+        self.assertIn("radical", nodes)
+        self.assertEqual(rounds[-1]["verdict"], "APPROVE")
 
     def test_native_bindings(self):
         graph, runtime, _ = self.spec("keep")

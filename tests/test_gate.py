@@ -226,6 +226,15 @@ class Gate(unittest.TestCase):
         )
         self.assertFalse(any("prose-native-" in str(node) for node in runtime["nodes"].values()))
 
+    def test_ambition_only_guides_editors(self):
+        run, report = self.run_case("keep", "--ambition", "radical")
+        self.assertEqual(run.returncode, 0, report["outstanding_issues"])
+        self.assertEqual(report["ambition"], "radical")
+        calls = self.calls()
+        self.assertIn("Editorial ambition (radical)", calls[0]["prompt"])
+        self.assertNotIn("Editorial ambition", calls[-1]["prompt"])
+        self.assertEqual(report["editorial_mode"], "light")
+
     def test_incomplete_graph(self):
         fake = self.fake_dir / "zeroshot"
         fake.write_text("#!/bin/sh\necho zeroshot 17.8.0\n")

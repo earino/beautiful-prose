@@ -3,6 +3,7 @@
 import json
 import shutil
 
+from ambition import guidance
 from metrics import estimate, priced
 from workers import PROCEDURE, sections, technique
 
@@ -12,7 +13,7 @@ def workload(args, mode, original, evidence, sample, baseline, reviewer_model, d
     body = estimate(json.dumps(original, ensure_ascii=False))
     support = estimate(json.dumps(evidence, ensure_ascii=False))
     voice = estimate(sample)
-    rules = estimate(PROCEDURE.read_text())
+    rules = estimate(PROCEDURE.read_text() + guidance(args))
     plan = [body + support + voice + rules + 300]
     movement = (
         mode not in ("light", "audit")

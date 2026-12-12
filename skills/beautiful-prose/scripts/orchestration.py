@@ -8,6 +8,7 @@ import subprocess
 import sys
 import os
 import tempfile
+from ambition import guidance, labels
 from workers import PROCEDURE, WorkerError, technique
 from metrics import estimate
 
@@ -171,7 +172,9 @@ def build(args, mode, verdict, reviewer_model, *, challenge=False):
         ]
 
     stages = []
-    rules = PROCEDURE.read_text()
+    level = getattr(args, "ambition", "balanced")
+    latitude = guidance(args)
+    rules = PROCEDURE.read_text() + latitude
     if not challenge:
         stages.append(
             node(
@@ -222,35 +225,79 @@ def build(args, mode, verdict, reviewer_model, *, challenge=False):
                         vote="route",
                     )
                 )
+                styles = STYLES.copy()
+                preparation = []
+                if level == "restrained":
+                    styles["expressive"] = (
+                        "Keep the opening and progression. Improve cadence by adjusting pauses and emphasis."
+                    )
+                if level in ("bold", "radical"):
+                    styles["expressive"] = (
+                        "Read the passage aloud internally. Use sentence music, purposeful repetition and a precise ending to give the idea force without exaggeration."
+                    )
+                    styles["narrative"] = (
+                        "Start with the human or intellectual consequence if supported. Rebuild the explanation around what the reader will want to understand next."
+                    )
+                if level == "radical":
+                    preparation.append(
+                        node(
+                            "distill",
+                            "focus context mode",
+                            dict(brief=TEXT),
+                            "Extract a self-contained factual brief for the focus alone. Include every claim, number, unit, qualification, citation, attribution and protected token exactly as required. Describe its purpose, authorial stance and links to surrounding ideas. Use notes with no quotations or copied sentence structures. Do not propose wording or add facts.",
+                        )
+                    )
+                    styles["radical"] = (
+                        "Write one complete paragraph from the brief. The author has supplied the facts. Choose the most illuminating way to tell them. Preserve every qualification, attribution and literal protected token. Return only the paragraph."
+                    )
                 alternatives = parallel(
                     "alternatives",
                     [
                         node(
                             k,
-                            "focus context mode sample claims",
+                            "brief mode sample"
+                            if k == "radical"
+                            else "focus context mode sample claims",
                             {k: TEXT},
-                            craft + "Return only the full replacement for focus. " + v,
+                            (
+                                rules
+                                if k == "radical"
+                                else craft + "Return only the full replacement for focus. "
+                            )
+                            + v,
                         )
-                        for k, v in STYLES.items()
+                        for k, v in styles.items()
                     ],
                 )
+                alphabet = labels(len(styles) + 1)
                 shuffle = node(
                     "shuffle",
-                    "focus conservative expressive explanatory",
+                    "focus " + " ".join(styles),
                     dict(options=STRINGS, origins=STRINGS),
                 )
                 selector = node(
                     "selector",
                     "context mode sample options",
                     dict(choice=TEXT, reason=TEXT),
-                    "Choose one opening or passage for clarity, accuracy in context, interest and voice. Options are A, B, C, D in order. Return a single uppercase letter and a short comparison. Do not edit.",
+                    "Choose one opening or passage for clarity, accuracy in context, interest and voice. Options are "
+                    + ", ".join(alphabet)
+                    + " in order. Return a single uppercase letter and a short comparison. Do not edit."
+                    + (
+                        latitude
+                        + " Judge the reading experience, never how different or conspicuous an entry is. Describe the gain and any tradeoff."
+                        if latitude
+                        else ""
+                    ),
                 )
                 select = node(
                     "select", "focus current options choice", dict(current=FILES, focus=TEXT)
                 )
                 promote = "current focus options origins choice reason".split()
                 compete = group(
-                    "seq", "contest", promote, children=[alternatives, shuffle, selector, select]
+                    "seq",
+                    "contest",
+                    promote,
+                    children=preparation + [alternatives, shuffle, selector, select],
                 )
                 stages.append(
                     group(

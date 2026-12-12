@@ -3,6 +3,7 @@
 
 import argparse
 import orchestration as native
+from ambition import LEVELS, labels
 from native_checks import unpack, sha
 from collections import Counter
 import fcntl
@@ -164,6 +165,7 @@ def render(out, report, semantic, compilation):
         f"# Editorial report — {report['status']}",
         "",
         f"Mode: {report['editorial_mode']}",
+        f"Editorial ambition: {report['ambition']}",
         f"Text compared with original: {report.get('text_outcome', 'UNVERIFIED')}",
         f"Independent reviews: {len(semantic['rounds'])}",
         f"Compilation: {compilation['status']}",
@@ -320,8 +322,8 @@ def accept_native(args, report, sem, result, current, hunks, initial, hashes, pa
     if contest:
         report["contest"] = (
             dict(
-                options=dict(zip("ABCD", result["options"])),
-                origins=dict(zip("ABCD", result["origins"])),
+                options=dict(zip(labels(len(result["options"])), result["options"])),
+                origins=dict(zip(labels(len(result["options"])), result["origins"])),
                 choice=result["choice"],
                 reason=result["reason"],
             )
@@ -392,6 +394,7 @@ def execute(args):
         output=str(out),
         project_root=str(root),
         editorial_mode=mode,
+        ambition=args.ambition,
         in_place=args.in_place,
         whole_project=whole,
         passes_completed=[],
@@ -679,6 +682,7 @@ def print_plan(report):
             "input",
             "version",
             "editorial_mode",
+            "ambition",
             "backend",
             "status",
             "outstanding_issues",
@@ -717,6 +721,12 @@ def main():
     )
     parser.add_argument("input", type=Path, nargs="?")
     parser.add_argument("--mode", choices=["academic", "full", "essay", "light", "audit"])
+    parser.add_argument(
+        "--ambition",
+        choices=list(LEVELS),
+        default="balanced",
+        help="Editorial latitude independent of genre and scientific review",
+    )
     parser.add_argument("--backend", choices=["python", "zeroshot"], default="python")
     parser.add_argument("--topology", choices=["standard", "competition"], default="standard")
     parser.add_argument(

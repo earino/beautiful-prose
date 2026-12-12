@@ -26,6 +26,12 @@ A bus operator cuts the last bus of the night. On-time arrivals rise from 90% to
 
 [The optional native Zeroshot backend](skills/beautiful-prose/references/integration.md#zeroshot) runs the editors and reviewers in one graph. You can give Claude the expressive edit and Codex the scientific review. A veto routes the draft to a repair agent. A fresh reviewer compares the result with the original. Zeroshot can retain manuscript text in local history. The default Python backend still works independently.
 
+## How much should the editor try?
+
+Set [editorial ambition](skills/beautiful-prose/references/integration.md#editorial-ambition) separately from genre. A methods section might need only a light touch. The opening of the same paper might be worth writing from scratch. Both deserve the same scrutiny.
+
+Try `--ambition radical` with native Zeroshot competition. One editor receives a factual brief without the original paragraph. It has to work out how to explain the idea for itself. Its version competes with four other edits and the original. The default remains `balanced`.
+
 ## Install
 
 Use Python 3.10+ on macOS or Linux and sign in to either Claude Code or Codex. **Claude Code alone can handle both editing and review.** You can use it without installing Codex or creating an OpenAI account. Keep the clone in a stable location.

@@ -8,6 +8,7 @@ import signal
 import subprocess
 import tempfile
 from time import monotonic
+from ambition import guidance
 from document import DocumentError
 from metrics import Metrics, claude_result, codex_events, estimate
 
@@ -345,7 +346,7 @@ def editorial(args, original, mode, evidence, sample, history):
             phase=phase,
         )
 
-    rules = PROCEDURE.read_text()
+    rules = PROCEDURE.read_text() + guidance(args)
     contract = ask(
         "document editor",
         rules

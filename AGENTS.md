@@ -6,7 +6,7 @@ Start with `skills/beautiful-prose/SKILL.md` and `references/integration.md` ins
 
 * The Python backend is the default. `workers.py` starts fresh model clients, applies anchored edits section by section and uses `document.py` for paragraph moves. The Python review loop lives in `run.py`. Preserve its ability to run without Zeroshot.
 * The native Zeroshot backend compiles one graph in `orchestration.py`. Zeroshot runs the agents, branches, joins, verifier signals and bounded repair loop. Use `native_checks.py` for deterministic script operations. Keep model execution in native agent bindings. The standard and competition topologies share this backend.
-* Both paths use `references/editorial.md`, protected-content checks, compilation, file hashes and local publication. Check both paths when changing shared behavior. Record intentional differences in the integration guide.
+* Both paths use `references/editorial.md`, `ambition.py`, protected-content checks, compilation, file hashes and local publication. Check both paths when changing shared behavior. Record intentional differences in the integration guide.
 
 ## Review boundaries
 

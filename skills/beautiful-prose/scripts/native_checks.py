@@ -4,6 +4,7 @@ import hashlib
 import json
 import secrets
 import sys
+from ambition import labels
 from document import Document
 from integrity import check_invariants
 from project import difference, seal
@@ -67,17 +68,18 @@ def transform(name, p):
     if name == "skip":
         return dict(current=p["current"])
     if name == "shuffle":
-        labels = list(p)
-        secrets.SystemRandom().shuffle(labels)
+        origins = list(p)
+        secrets.SystemRandom().shuffle(origins)
         return dict(
-            options=strings([p[k] for k in labels], "alternatives"),
-            origins=["original" if k == "focus" else k for k in labels],
+            options=strings([p[k] for k in origins], "alternatives"),
+            origins=["original" if k == "focus" else k for k in origins],
         )
     if name == "select":
         key = p["choice"]
-        if key not in list("ABCD"):
+        letters = labels(len(p["options"]))
+        if key not in list(letters):
             raise ValueError("Invalid selector response")
-        choice = p["options"]["ABCD".index(key)]
+        choice = p["options"][letters.index(key)]
         return dict(
             focus=choice,
             current=files({k: v.replace(focus, choice, 1) for k, v in current.items()}),

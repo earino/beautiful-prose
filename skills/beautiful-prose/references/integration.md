@@ -95,6 +95,26 @@ The default planning budget is 128,000 tokens for each worker. Set `--context-wi
 
 Negative estimated headroom stops the job before the first inference. The driver checks the size of each actual request again before dispatch, including schemas. A larger map, diff or review packet can still hold a run after earlier calls. Automatic truncation would weaken the review, so a held run has no approved manuscript.
 
+## Editorial ambition
+
+Choose `--ambition` separately from genre, backend and topology. The default `balanced` preserves previous behavior. The level appears in the dry run and editorial reports. Light mode keeps its limits on structure. Audit mode produces an assessment only.
+
+| Level | What editors explore | Native competition options including the original |
+| --- | --- | ---: |
+| restrained | Small changes to clarity and cadence | 4 |
+| balanced | The existing editorial procedure | 4 |
+| bold | Alternative openings, a more deliberate rhythm and a narrative built around the consequences | 5 |
+| radical | Rebuilding the explanation from its evidence and intended effect | 6 |
+
+Python and native standard editors explore the alternatives within their existing passes. Native competition adds a narrative editor at bold and radical. At radical, a separate agent distills facts from the selected passage and its context. The radical editor receives only the resulting brief, mode and optional style sample. The brief may retain source terminology and can omit information. All candidates compete anonymously with the original. The final candidate still goes through the full independent review. The reader offers advice. Scientific fidelity and protected content retain veto authority, as does voice in competition.
+
+```sh
+python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md \
+  --mode academic --backend zeroshot --topology competition --ambition radical --dry-run
+```
+
+A radical contest adds three model executions over a balanced contest when a suitable paragraph exists. The cost buys more alternatives. Which version people prefer remains an open question.
+
 ## Zeroshot
 
 Choose `--backend zeroshot` to run a single local [Zeroshot](https://github.com/the-open-engine/zeroshot) graph. Python remains the default. **Zeroshot can store manuscript text, evidence, prompts and replies in its local run history.** Model providers process the inputs for their nodes. Use this backend only when those storage and processing conditions suit the document.
@@ -120,7 +140,7 @@ The launcher removes OPENAI_API_KEY, ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN 
 ### Control flow
 
 - The director reads the manuscript. Structure and craft agents propose exact patches. Light mode omits structure. Audit mode sends the unchanged manuscript to independent review.
-- Competition reserves one unique plain paragraph of at most 2,000 characters. Three parallel agents produce alternatives. A script shuffles them with the original. The selector receives four options, local context, mode and an optional sample. Its inputs omit identities and editor reasoning. An ineligible focus skips the contest. The final editor may change the selection before verification.
+- Competition reserves one unique plain paragraph of at most 2,000 characters. Three to five parallel agents produce alternatives. A script shuffles them with the original. The selector receives anonymous options, local context, mode and an optional sample. Its inputs omit identities and editor reasoning. An ineligible focus skips the contest. The final editor may change the selection before verification.
 - A native parallel group runs the fidelity verifier and integrity checks. Competition adds an independent voice verifier with veto power and an advisory reader. The fidelity verifier receives only the original, candidate, evidence, diff and hunk IDs. Active Memory and postmortem are off. Codex uses read-only settings with shell, plugins, web search and multi-agent features disabled. Claude uses an empty tool list, strict MCP configuration and disabled slash commands. The native harness controls session persistence and configuration. Use a trusted local installation.
 - Native verifier signals govern a bounded loop. A rejection routes specific objections to the repair agent. Each revision goes back to fresh reviewers with the same original. Three failed repairs exhaust the loop. Invalid patches, incomplete coverage and missing terminal approval also prevent release.
 - Python scripts inside the graph handle exact replacements, randomization, diff generation, protected-content checks and review records. A one-way journal copy preserves objections if the graph fails. The outer driver validates the approved byte hashes, compiles where applicable and publishes a local copy. No graph node delivers to Git or a submission service.
