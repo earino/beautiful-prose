@@ -33,6 +33,14 @@ def review_reply(case, packet):
 
 
 def remediation_reply(packet):
+    if os.environ["BP_TEST_CASE"] in ("repair-link", "always-ambiguous"):
+        if os.environ["BP_TEST_CASE"] == "repair-link" and any(
+            "unique excerpt" in issue for issue in packet["objections"]
+        ):
+            edit = {"old": "[project](https://example.org/)", "new": "https://example.org/"}
+        else:
+            edit = {"old": "nonexistent passage", "new": "https://example.org/"}
+        return {"files": {"paper.md": {"edits": [edit]}}}
     # Simulate an editor which does not resolve a specific objection.
     if os.environ["BP_TEST_CASE"]=="remedy":
         return {"files":{"paper.md":{"edits":[{"old":EDIT.strip(),"new":ORIGINAL.strip()}]}}}
@@ -53,6 +61,9 @@ def fake_codex():
     elif role == "section editor":
         edits = [{"old": ORIGINAL.strip(), "new": EDIT.strip()}] if ORIGINAL.strip() in packet["chunk"] else []
         if edits and case == "invariant":edits[0]["new"] = "The draft counted 7 samples."
+        if edits and case in ("repair-link", "always-ambiguous", "changed-url"):
+            replacement = "https://example.net/" if case == "changed-url" else "[project](https://example.org/)"
+            edits.append({"old": "https://example.org/", "new": replacement})
         data={"edits": edits, "changes":[SECRET] if edits else []}
     elif "review" in role:
         if case=="offline": sys.exit(12)
@@ -99,6 +110,33 @@ class Gate(unittest.TestCase):
 
     def verify(self):
         return subprocess.run([sys.executable,str(SCRIPT),"--verify",str(self.output)],env=self.env("verify"),capture_output=True,text=True,timeout=10)
+
+    def test_link_repair_keeps_other_edits_and_rechecks_final_text(self):
+        self.input.write_text(ORIGINAL + "https://example.org/\n")
+        run, report = self.run_case("repair-link")
+        self.assertEqual(run.returncode, 0, report)
+        self.assertEqual(report["text_outcome"], "EDITED")
+        expected = EDIT + "https://example.org/\n"
+        self.assertEqual((self.output / "manuscript/paper.md").read_text(), expected)
+        reviews = [call["packet"] for call in self.calls() if "review" in call["role"]]
+        self.assertEqual(len(reviews), 2)
+        self.assertEqual(reviews[-1]["final"]["paper.md"], expected)
+        self.assertEqual(self.verify().returncode, 0)
+
+    def test_ambiguous_corrections_exhaust_budget_without_rollback_pass(self):
+        source = ORIGINAL + "https://example.org/\n"
+        self.input.write_text(source)
+        run, report = self.run_case("always-ambiguous", "--in-place")
+        self.assertEqual(report["status"], "REVIEW_REQUIRED", report)
+        self.assertEqual(len([c for c in self.calls() if c["role"] == "remediation editor"]), 3)
+        self.assertEqual(self.input.read_text(), source)
+        self.assertFalse((self.output / "manuscript").exists())
+
+    def test_changed_bare_url_requires_review(self):
+        self.input.write_text(ORIGINAL + "https://example.org/\n")
+        run, report = self.run_case("changed-url")
+        self.assertEqual(report["status"], "REVIEW_REQUIRED", report)
+        self.assertIn("bare URL", str(report["outstanding_issues"]))
 
     def test_reviewer_unavailable_blocks_publication(self):
         run,report=self.run_case("offline","--in-place")
@@ -148,6 +186,7 @@ class Gate(unittest.TestCase):
 
     def test_repair_is_compared_to_original(self):
         run,report=self.run_case("remedy")
+        self.assertEqual(report["text_outcome"], "UNCHANGED")
         self.assertEqual(report["status"],"PASS",report)
         reviews=[r for r in self.calls() if "review" in r["role"]]
         self.assertEqual(len(reviews),2)

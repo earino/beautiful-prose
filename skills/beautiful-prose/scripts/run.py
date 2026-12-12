@@ -98,7 +98,8 @@ def revise(args, original, current, objections):
         "Resolve only these objections against the ORIGINAL. Prefer restoring the affected "
         "original wording when uncertain. Keep strong existing prose and notation. Return "
         "JSON with files mapping changed file paths to objects containing edits, each an "
-        "exact unique old text and new replacement. No files outside the manuscript.",
+        "exact unique old text from candidate and new replacement. Preserve unrelated edits. "
+        "Keep URLs in their original format. No files outside the manuscript.",
         dict(original=original, candidate=current, objections=objections),
         args.timeout,
         args.model,
@@ -107,15 +108,13 @@ def revise(args, original, current, objections):
     if not isinstance(files, dict) or not files.keys() <= current.keys():
         raise WorkerError("Invalid remediation file list")
     revised = current.copy()
-    restored = []
     for path, operations in files.items():
         try:
             revised[path] = apply_edits(current[path], operations)
-        except WorkerError:
-            # The editor identified the affected file but did not supply an unambiguous repair.
-            revised[path] = original[path]
-            restored.append(path)
-    return revised, restored
+        except WorkerError as exc:
+            # Discard this batch atomically. The next round starts from the same candidate.
+            return current, f"{path}: {exc}. Use a longer, unique excerpt from candidate."
+    return revised, None
 
 
 def load_evidence(paths, snapshot):
@@ -147,6 +146,7 @@ def render(out, report, semantic, compilation):
         f"# Editorial report — {report['status']}",
         "",
         f"Mode: {report['editorial_mode']}",
+        f"Text compared with original: {report.get('text_outcome', 'UNVERIFIED')}",
         f"Independent reviews: {len(semantic['rounds'])}",
         f"Compilation: {compilation['status']}",
     ]
@@ -344,6 +344,7 @@ def execute(args):
             report["material_structural_changes"] = history["changes"]
             candidate = Path(stage) / "candidate"
             shutil.copytree(base, candidate)
+            repairs = 0
             for attempt in range(4):
                 for name, body in current.items():
                     if body != read(candidate / name):
@@ -375,18 +376,21 @@ def execute(args):
                 objections = decision["objections"] + problems
                 if not objections:
                     break
-                if attempt == 3:
-                    raise WorkerError(
-                        "Fidelity hold after three remediation rounds: "
-                        + " | ".join(objections)
-                    )
-                current, restored = revise(args, original, current, objections)
-                if restored:
-                    report["observations"].append(
-                        "Restored original wording in "
-                        + ", ".join(restored)
-                        + " because a remediation patch was ambiguous."
-                    )
+                feedback = []
+                while True:
+                    if repairs >= 3:
+                        raise WorkerError(
+                            "Fidelity hold after three remediation rounds: "
+                            + " | ".join(objections + feedback)
+                        )
+                    repairs += 1
+                    current, error = revise(args, original, current, objections + feedback)
+                    if not error:
+                        break
+                    record.setdefault("repair_errors", []).append(error)
+                    report["observations"].append("Discarded ambiguous correction. " + error)
+                    feedback = [error]
+            report["text_outcome"] = "UNCHANGED" if current == original else "EDITED"
             if current == original:
                 report["material_structural_changes"] = []
             sem["status"] = "PASS"

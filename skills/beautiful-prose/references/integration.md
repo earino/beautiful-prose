@@ -51,6 +51,8 @@ Codex workers use a new ephemeral read-only session for each request. Claude wor
 
 Builds run in separate disposable directories. TeX supports pdflatex, xelatex and lualatex and invokes bibtex or biber as needed. macOS sandbox-exec or Linux bwrap is required for a sandboxed build. Unavailable tools, unresolved references, new overfull warnings or a supplied page limit violation prevent release. Page counts and log diagnostics cannot establish that every float looks right. Use the generated PDF for the venue's visual check.
 
+A passed review can leave a strong draft intact. Check `text_outcome` in `report.json` for `EDITED` or `UNCHANGED` after verification. An ambiguous correction consumes one of the three allowed attempts. The runner discards that correction batch and asks the editor for an exact match against the same candidate. Each successful repair goes back to a fresh reviewer. If the attempts run out, the runner returns `REVIEW_REQUIRED`.
+
 ## In-place mode and recovery
 
 Add `--in-place` only when the caller wants the source replaced. In-place mode stages the full candidate, obtains approval, verifies source hashes, and backs up each file to be changed under `OUTPUT/backup/`. Each individual replacement is atomic. The runner locks cooperating in-place runs on the project directory; ordinary author edits are checked by hashes. A group of files does not change atomically for unrelated readers. Keep output and backups until downstream verification completes.

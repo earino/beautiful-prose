@@ -154,6 +154,8 @@ def _scan(files):
                 # Preserve pipe tables as data. Separate captions can be edited.
                 for table in re.finditer(r"(?m)^.*\|.*\n[ \t]*\|?[ \t]*:?-+:?[ \t]*\|[^\n]*\n(?:[^\n]*\|[^\n]*(?:\n|$))+", text):
                     tokens["Markdown table"][table.group().rstrip()] += 1
+            for url in re.finditer(r"https?://[^\s<>`]+", text, re.I):
+                tokens["bare URL"][url.group().rstrip(".,;:!?")] += 1
         text = _consume(text, MATH, "math expression", tokens)
         for m in NUMBER.finditer(text):
             op = COMPARISON.search(text[max(0, m.start()-4):m.start()])
