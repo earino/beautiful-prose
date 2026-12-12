@@ -41,6 +41,11 @@ def words(before, after):
                 continue
         spans.append((equal, x, y))
     similarity = 2 * common / max(1, len(before) + len(after))
+    # A new sentence can dominate the length comparison even when most of
+    # the shorter passage survives. Keep that common text in one reading flow.
+    shorter = min(len(before), len(after))
+    if shorter >= 60 and common >= 0.85 * shorter and sum(not same for same, _, _ in spans) <= 3:
+        return "detail", spans
     if similarity < 0.35:
         return "rewrite", [(False, before, after)]
     small = (

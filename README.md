@@ -30,9 +30,9 @@ A bus operator cuts the last bus of the night. On-time arrivals rise from 90% to
 
 After an edit, ask **“Can you show me the changes you made?”** Beautiful Prose opens the comparison in your browser. In **Adaptive** view, small edits appear in the sentence. Larger rewrites appear side by side.
 
-![Adaptive view of the Zeroshot article. Edits 1 and 3 appear inline, with deletions struck through in red and additions underlined in green. Edit 2 shows the original and revised paragraphs side by side.](docs/assets/adaptive-view.png)
+![The last bus in Adaptive view. The first edit replaces “resulted in an increase in” with “raised” inline. The second shows the original and shorter account of the trip home side by side.](docs/assets/adaptive-view.png)
 
-*In edit 2, the new opening sentence explains why the reader preferred the right draft. The rest of the paragraph stays in view so you can judge whether the explanation helps.*
+*The last sentence went from 29 words to 16. Read the version on the right. Did anything important get lost?*
 
 Press **J** or **K** to move between changes. Click a number in the margin to read the notes for that passage. The viewer works offline and makes no model calls.
 

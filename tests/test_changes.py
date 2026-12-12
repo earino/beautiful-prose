@@ -31,6 +31,21 @@ class Comparison(unittest.TestCase):
         self.assertEqual(passage("A", "")[1], "Removed")
         self.assertEqual(passage("", "A")[1], "Added")
 
+    def test_adaptive_keeps_shared_sentences_inline(self):
+        tail = " Only then did a script match the vote to the original. That single vote sent the edit back."
+        old = "The reader chose the right draft." + tail
+        new = (
+            "In the right draft, you could use the example to check your understanding of the definition. "
+            "The reader chose that draft." + tail
+        )
+        for before, after in [(old, new), (new, old)]:
+            layout, _, html = passage(before, after)
+            self.assertEqual(layout, "detail")
+            self.assertEqual(html.split('<div class="columns">')[0].count(tail), 1)
+            _, spans = words(before, after)
+            self.assertEqual("".join(x for _, x, _ in spans), before)
+            self.assertEqual("".join(y for _, _, y in spans), after)
+
     def test_compact_layout(self):
         for before, after in [("", "added " * 35), ("gone " * 35, ""), ("Bird", "Cat")]:
             self.assertEqual(passage(before, after)[0], "detail")
