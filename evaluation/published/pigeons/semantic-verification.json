@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "Pathologists and radiologists spend years developing essential visual skills.",
+        "Understanding how these skills develop and which image properties support accurate diagnosis is of considerable interest.",
+        "Appropriate animal models can often provide important insights into human behavioral tasks.",
+        "Pigeons (Columba livia) and humans share many visual system properties.",
+        "Pigeons are promising surrogate observers of medical images, a capability reported as previously undocumented.",
+        "After differential food reinforcement training, pigeons demonstrated a remarkable ability to distinguish benign from malignant human breast histopathology.",
+        "Pigeons generalized their histopathological discrimination to novel image sets.",
+        "Color availability and image compression modestly affected pigeon histological accuracy, as they do human accuracy.",
+        "Further training could mitigate these effects.",
+        "Pigeons demonstrated comparable ability to detect cancer-relevant microcalcifications on mammograms.",
+        "Classification of suspicious mammographic densities is quite difficult for humans.",
+        "On the mammographic mass classification task, pigeons demonstrated only image memorization and failed to generalize to novel examples.",
+        "The results suggest that pigeons are well suited to research on human medical image perception.",
+        "Pigeons may also be useful in assessing and developing medical imaging hardware, image processing, and image analysis tools."
+      ],
+      "objections": [],
+      "pre_existing": [
+        "The conclusion that pigeons were capable only of memorization is stronger than failure to generalize alone establishes. The packet supplies no experimental evidence that excludes other explanations for this failure.",
+        "The historical novelty claim and comparisons with human performance cannot be independently verified from the supplied packet, which contains no supporting references or experimental evidence."
+      ],
+      "checks": {
+        "original.txt#1": "The opening questions preserve the original research motivation and diagnostic scope. The animal-model claim retains its frequency qualifier. The species, shared visual properties, proposed surrogate role, and novelty claim remain intact. The draft explicitly reports completed differential food reinforcement training, successful breast histopathology discrimination, and generalization to novel images. Removing 'remarkable' and 'even more importantly' reduces evaluative emphasis without changing a reported quantitative result or experimental outcome. The modest effects of color and compression, comparison with humans, and potential mitigation through further training retain their original scope and uncertainty. The mammographic microcalcification result remains distinct from the mass classification result. Human difficulty, pigeon memorization, and failure to generalize on the latter task are preserved. The concluding research and technology applications retain their tentative status. No experimental evidence was supplied for independent validation."
+      },
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "d42adefe588f4c4c30f1cfa56feb57b6aa22b773b66516bafac7de6231c6817c",
+      "candidate_sha256": "f57fce480e760f4dd30ce30a221f3ac43c0c38571ea493790bce066d83cdf2c5",
+      "diff_sha256": "059d85ed335a13069e6f45fc67ac0f33f10b70c4d1ca5c40cad5cb1ddc80bb79"
+    }
+  ],
+  "original_sha256": "d42adefe588f4c4c30f1cfa56feb57b6aa22b773b66516bafac7de6231c6817c"
+}

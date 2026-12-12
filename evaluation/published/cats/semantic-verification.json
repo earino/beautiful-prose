@@ -1,0 +1,94 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "Many animals probably hold mental representations of other individuals’ locations. This is a form of socio-spatial cognition.",
+        "The study tested whether cats mentally locate their owner or a familiar cat at the source of that individual’s vocalization.",
+        "In Experiment 1, the researchers placed speaker 1 outside a familiar room and speaker 2 inside it, as far apart as possible, then left the cat alone.",
+        "During habituation, the cat heard its owner call its name five times from speaker 1.",
+        "Shortly after the fifth habituation call, one of the two speakers played a single call of the cat’s name in either the owner’s or a stranger’s voice.",
+        "The experiment included all four combinations of matching or different sound and location relative to habituation.",
+        "As predicted, cats showed the greatest surprise when the owner’s voice came from the different location, making the owner appear to have suddenly changed position.",
+        "This reaction disappeared with cat vocalizations in Experiment 2 and non-vocal sounds in Experiment 3.",
+        "The results suggest that cats have mental representations of their out-of-sight owner linked to hearing the owner’s voice. The authors interpret this as a previously unidentified socio-spatial cognitive ability."
+      ],
+      "objections": [],
+      "pre_existing": [
+        "The original reports the greatest surprise and the disappearance of the reaction without providing measurements, statistical comparisons or uncertainty estimates. The supplied packet does not permit independent verification of these findings or distinguish an absent effect from an undetected effect.",
+        "The claim that this cognitive ability was previously unidentified cannot be verified from the supplied packet."
+      ],
+      "checks": {
+        "original.txt#1": "The revision preserves the probabilistic opening claim, the definition of socio-spatial cognition and the research question. It retains the completed experimental procedures, speaker positions, maximum separation, isolation of the cat, habituation count, test timing, single test call and voice alternatives. The statement that voice and location varied independently describes the fully crossed manipulation established by the original four conditions. It does not assert independent random assignment or statistical independence. The matching criteria correctly refer to habituation. The explanation of the apparent location change correctly identifies speaker 2 and retains the distinction between apparent movement and actual movement. The predicted condition, relative surprise, stimulus substitutions and experiment numbers remain unchanged. The conclusion preserves the tentative inference, the association between the owner’s voice and mental representation, and the original novelty claim. No experimental evidence was supplied for separate verification."
+      },
+      "attempt": 0,
+      "programmatic_discrepancies": [
+        "numeric value, unit or comparison: gained 1 occurrence(s) of '2'",
+        "numeric value, unit or comparison: gained 2 occurrence(s) of '1'"
+      ],
+      "original_sha256": "aab439dda3042310dd119eb5c8bf8b318eceeeee73a37c3d3d36a99b2d4ca0f7",
+      "candidate_sha256": "1691be17c674b49555fbef641c4222980d9264c3a03bd16f60d462902a21fa41",
+      "diff_sha256": "8012b7e4e5e431c28f3ca852facf948a94a5978710474dd93d5064800426bfe6"
+    },
+    {
+      "verdict": "REJECT",
+      "inventory": [
+        "Many animals probably have mental representations of where other individuals are. This is a form of socio-spatial cognition.",
+        "The researchers tested whether cats mentally map the position of their owner or a familiar cat to the source of that individual’s vocalization.",
+        "In Experiment 1, the researchers placed speaker 1 outside a familiar room and speaker 2 inside it, as far from speaker 1 as possible. They then left the cat alone in the room.",
+        "During habituation, the cat heard its owner call its name five times from speaker 1.",
+        "Shortly after the fifth habituation vocalization, one of the two speakers played a single call of the cat’s name in either the owner’s voice or a stranger’s voice.",
+        "The four test conditions covered all combinations of matching or changing the sound and speaker location.",
+        "As predicted, cats showed the most surprise when the owner’s voice came from the other location, making the owner appear to have changed position suddenly.",
+        "The reaction disappeared with cat vocalizations in Experiment 2 and non-vocal sounds in Experiment 3.",
+        "The results suggest that cats have mental representations of their out-of-sight owner linked to hearing the owner’s voice. The researchers interpret this as a previously unidentified socio-spatial cognitive ability."
+      ],
+      "objections": [
+        "original.txt#1, Experiment 1 test phase. The original reports that a speaker played the call. The revision states that the cat heard it. Playback establishes stimulus presentation, but does not establish auditory perception. The packet supplies no evidence that the cat heard the test call."
+      ],
+      "pre_existing": [
+        "The original reports that the reaction disappeared in Experiments 2 and 3. The packet contains no measurements or statistical comparisons that establish the absence of the reaction.",
+        "The original interprets surprise as evidence of a mental representation. The packet does not describe how surprise was measured or how alternative explanations were assessed.",
+        "The original claims that the cognitive ability was previously unidentified. The packet supplies no literature evidence to verify that claim."
+      ],
+      "checks": {
+        "original.txt#1": "The opening retains the probability qualifier and the definition of socio-spatial cognition. The research question retains both possible individuals and their corresponding vocalization sources. The speaker positions, maximum separation, isolation procedure and habituation sequence remain intact. The test phase preserves the timing, number of calls, voice alternatives and speaker alternatives, but changes a report of playback into a claim of perception. The four original combinations support the description of voice and location as independently varied experimental factors. The revision preserves all four condition names, the predicted maximum surprise, the apparent change in the owner’s position and the reported disappearance of the reaction in Experiments 2 and 3. The conclusion retains its tentative interpretation, the voice–owner association, the out-of-sight qualification and the novelty claim."
+      },
+      "attempt": 1,
+      "programmatic_discrepancies": [],
+      "original_sha256": "aab439dda3042310dd119eb5c8bf8b318eceeeee73a37c3d3d36a99b2d4ca0f7",
+      "candidate_sha256": "9190144fccb9142f2dd2f31b2a3baf42e5eaca09ed0e895ad47361ad256dd9a9",
+      "diff_sha256": "e2a804f6a9ef6d60cbf38cf58f350aa278b6b25c3726f676b28a2c54c419e27a"
+    },
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "Many animals probably hold mental representations of where other individuals are. This ability is a form of socio-spatial cognition.",
+        "The researchers tested whether cats mentally map the position of their owner or a familiar cat to the source of that individual's vocalization.",
+        "In Experiment 1, the researchers placed speaker 1 outside a familiar room and speaker 2 inside it, as far from speaker 1 as possible. They then left the cat alone in the room.",
+        "During habituation, speaker 1 played the owner's voice calling the cat's name five times.",
+        "Shortly after the fifth habituation call, one of the two speakers played the owner's or a stranger's voice calling the cat's name once.",
+        "The four test conditions combined the same or a different sound with the same or a different speaker location relative to habituation.",
+        "As predicted, cats showed the most surprise when the owner's voice came from the different location, making the owner appear to have suddenly changed position.",
+        "The reported reaction disappeared with cat vocalizations in Experiment 2 and non-vocal sounds in Experiment 3.",
+        "The results suggest that cats have mental representations of their out-of-sight owner linked to hearing the owner's voice. The researchers interpret this as evidence of a previously unidentified socio-spatial cognitive ability."
+      ],
+      "objections": [],
+      "pre_existing": [
+        "The original reports that the reaction disappeared in Experiments 2 and 3. The packet supplies no measurements or statistical comparisons that establish the absence of the reaction or a difference between experiments.",
+        "The original does not describe how the researchers measured surprise. The packet therefore does not permit independent assessment of the behavioral interpretation.",
+        "The packet supplies no literature evidence to verify the claim that the cognitive ability was previously unidentified."
+      ],
+      "checks": {
+        "original.txt#1": "The opening retains the probability qualifier and the classification of the ability. Mentally locating an individual at the source of its vocalization preserves the spatial mapping hypothesis for both the owner and the familiar cat. The draft explicitly reports the completed speaker placement, isolation, habituation and test procedures, with the original locations, sequence, timing, call counts and voice identities. The statement that the researchers varied voice and location independently describes the two fully crossed experimental factors established by the four original conditions. It does not assert random assignment or statistical independence of observations. The draft preserves all four condition labels, the predicted maximum surprise, the apparent change in the owner's position and the reported disappearance of the reaction in Experiments 2 and 3. Removing the phrase about auditory stimuli leaves the role of the sounds clear. The conclusion retains the tentative inference, the link between the owner's voice and the mental representation of the unseen owner, and the original novelty claim."
+      },
+      "attempt": 2,
+      "programmatic_discrepancies": [],
+      "original_sha256": "aab439dda3042310dd119eb5c8bf8b318eceeeee73a37c3d3d36a99b2d4ca0f7",
+      "candidate_sha256": "51e5bc80cda8b9424bc99b3d9ce399923598a15b2eca7ea42c9d97b29f36288d",
+      "diff_sha256": "cf288c1b69b9baef3c1326b50e2f59a93d4ef95640969cda444c27146e038946"
+    }
+  ],
+  "original_sha256": "aab439dda3042310dd119eb5c8bf8b318eceeeee73a37c3d3d36a99b2d4ca0f7"
+}

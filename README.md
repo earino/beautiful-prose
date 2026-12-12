@@ -2,25 +2,13 @@
 
 Beautiful Prose is an editorial skill for Codex and Claude Code. It edits academic papers, essays, and technical reports. After the last edit, a separate reviewer compares the revision with the original and can veto a change that alters a claim.
 
-[Visit the project page](https://earino.github.io/beautiful-prose/) · [Read the evaluation](evaluation/RESULTS.md) · [See the actual diff](evaluation/results/md-v3/changes.diff)
+[**Which version would you publish?** Try the blind comparison](https://earino.github.io/beautiful-prose/) · [Methods and licensed sources](evaluation/published/README.md)
 
-## How does a library branch go from first to seventh with the same readers and the same loans?
+Can a cat tell where you are from your voice? Takagi and colleagues played each cat a recording of its owner calling its name five times through a speaker outside the room. A moment later, the cat heard either its owner’s voice or a stranger’s. Either voice could come from the same speaker or a second one inside the room.
 
-In our fictional library study, a reader could ask to collect a book later without leaving the waiting list. We called that a deferral. One clock counted every day from request to collection. The other paused during the deferral. Alder ranked first when the comparison included deferrals and seventh when it excluded them.
+Try explaining that experiment in a few sentences. You need to keep track of two speakers, two voices, and four ways to combine them. The reader needs to know that the cats showed the most surprise when their owner’s voice came from the second speaker. The authors also took care to distinguish what the cats did from what they might have been thinking.
 
-**Original paragraph**
-
-> We imported the records in branch order, converted timestamps to local time and produced one table for each clock. We checked each table against the branch register. The rank comparison then showed that Alder moved from first to seventh when we excluded deferrals, although its readers and loans were the same in both tables.
-
-**Edited paragraph**
-
-> Alder ranked first when we included deferrals and seventh when we excluded them. Its readers and loans were the same in both tables.
-
-The draft’s results paragraph began with how we imported records and converted timestamps. Only at the end did it report Alder’s change in rank. The editor moved the processing details into “Measuring a wait.” In “The second clock,” it introduced deferrals before explaining why the clocks gave different answers. It gave Alder’s change in rank a paragraph of its own.
-
-The revision also made clear why rank alone couldn’t tell us how many days the two measures differed by. Across the participating branches, the study could not establish whether the difference between the clocks was practically important. It did not assess which ranking was fairer to readers.
-
-[Original paper](evaluation/fixtures/markdown/paper.md) · [Edited paper](evaluation/results/md-v3/manuscript/paper.md)
+The comparison shows one single-prompt edit and one Beautiful Prose rerun from the same model. [Both first attempts are documented](evaluation/published/README.md#selection-and-first-attempts). You can compare both edits with the published text before you see the labels. We included a second paper about pigeons learning to classify medical images. Both papers are available under CC BY 4.0.
 
 ## Install
 
@@ -35,7 +23,7 @@ python3 packaging/install.py
 
 The first command after cloning fetches five pinned skills and verifies their hashes. The second registers all six skills for your account. Open a new client session. In Codex, enter `$beautiful-prose --mode academic main.tex`. In Claude Code, enter `/beautiful-prose --mode essay article.md`.
 
-## What the tests found
+## What the synthetic tests found
 
 In one test, the original draft said the authors used an equation. The edited sentence explained what the equation computes. The equation was intact, and the sentence was easier to read. But the sentence no longer said the authors had used the equation. Both style judges preferred the edited draft. The first fidelity reviewer approved it too. We kept the failed example, revised the review instructions, and repeated the test against the original. The follow-up review caught the omission.
 
@@ -53,7 +41,7 @@ python3 "$runner" main.tex --mode academic --non-interactive --out editorial-run
 python3 "$runner" --verify editorial-run
 ```
 
-The chosen model service receives the manuscript and supporting material. Authors remain responsible for scientific correctness and any disclosure their venue requires. Codex and Claude participated in development and evaluation. The evaluation uses synthetic texts.
+The chosen model service receives the manuscript and supporting material. Authors remain responsible for scientific correctness and any disclosure their venue requires. Codex and Claude participated in development and evaluation. The synthetic tests and the published abstract comparison are separate.
 
 [Modes, limits, reports, and recovery](skills/beautiful-prose/references/integration.md) · [Editorial procedure](skills/beautiful-prose/references/editorial.md) · [Reproduce the trials](evaluation/README.md) · [Install and update](packaging/INSTALL.md)
 
@@ -66,4 +54,4 @@ The chosen model service receives the manuscript and supporting material. Author
 | Clarity and concision | Jesse Vincent’s [Writing Clearly and Concisely](https://github.com/obra/the-elements-of-style), with William Strunk Jr.’s early text |
 | Voice and stock phrasing | Siqi Chen’s [Humanizer](https://github.com/blader/humanizer) |
 
-The original implementation, documentation, and synthetic evaluation materials use the [MIT license](LICENSE). Upstream resources retain their own licenses and attribution. [Pinned sources and modifications](upstream-lock.json). The landing page uses [Instrument Serif under the SIL Open Font License](docs/assets/Instrument-Serif-LICENSE.txt).
+The original implementation, documentation, and synthetic evaluation materials use the [MIT license](LICENSE). The published abstracts and their adaptations use [CC BY 4.0](evaluation/published/README.md). Upstream resources retain their own licenses and attribution. [Pinned sources and modifications](upstream-lock.json). The landing page uses [Instrument Serif under the SIL Open Font License](docs/assets/Instrument-Serif-LICENSE.txt).

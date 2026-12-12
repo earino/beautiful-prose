@@ -1,0 +1,41 @@
+{
+  "status": "REVIEW_REQUIRED",
+  "rounds": [
+    {
+      "verdict": "REJECT",
+      "inventory": [
+        "Pathologists and radiologists spend years developing medically essential visual skills.",
+        "Understanding skill acquisition and identifying image properties critical to diagnostic accuracy are important research objectives.",
+        "Appropriate animal models can often provide insights into human behavioral tasks.",
+        "Pigeons (Columba livia) and humans share many visual system properties.",
+        "Pigeons show previously undocumented promise as surrogate observers of medical images.",
+        "After differential food reinforcement training, pigeons demonstrated remarkable discrimination between benign and malignant human breast histopathology.",
+        "Pigeons generalized this discrimination to novel image sets.",
+        "Color availability and image compression modestly affected histological accuracy in pigeons, as in humans.",
+        "Further training could mitigate these effects.",
+        "Pigeons showed comparable ability to detect cancer-relevant mammographic microcalcifications.",
+        "Classification of suspicious mammographic masses is quite difficult for humans.",
+        "On the mass classification task, pigeons demonstrated only image memorization and failed to generalize to novel examples.",
+        "The pattern of successes and difficulties suggests that pigeons are well suited to research on human medical image perception.",
+        "Pigeons may also assist in assessing and developing medical imaging hardware, image processing, and image analysis tools."
+      ],
+      "objections": [
+        "original.txt#1, sentence 6. The original characterizes the pigeons’ histopathological discrimination ability as remarkable. The revision reports successful discrimination without preserving that qualitative assessment of performance. Successful discrimination alone does not establish the strength of the ability claimed in the original.",
+        "original.txt#1, sentence 12. The original explicitly limits the finding of memorization alone to classification of suspicious mammographic masses. The revision places that finding in a separate, unqualified sentence. Its scope is uncertain because it can also describe the pigeons’ overall ability, which conflicts with their demonstrated generalization on the histopathology task."
+      ],
+      "pre_existing": [
+        "The original attributes performance on mammographic masses exclusively to memorization. Failure to generalize alone cannot establish that memorization was the only learning mechanism. The packet supplies no experimental evidence to assess that inference.",
+        "The original claims that the surrogate-observer capability was previously undocumented. The packet supplies no literature evidence to verify this priority claim."
+      ],
+      "checks": {
+        "original.txt#1": "The opening retains the duration of clinical training and both research questions. The animal-model rationale, shared visual properties, species identification, surrogate-observer potential, and novelty claim remain intact. The revision explicitly reports completed differential food reinforcement training and successful discrimination of human breast histopathology, but removes the original qualitative assessment of discrimination strength. Generalization to novel image sets remains explicit. The modest effects of color and compression, comparison with humans, and potential mitigation through further training retain their original meaning. The microcalcification result retains its comparative strength. The mass classification result retains human difficulty and failure to generalize, but the separate memorization conclusion no longer explicitly limits that finding to this task. The concluding research and technology applications retain their tentative status. No numerical results, statistical tests, units, formulas, or supporting experimental evidence were supplied."
+      },
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "d42adefe588f4c4c30f1cfa56feb57b6aa22b773b66516bafac7de6231c6817c",
+      "candidate_sha256": "868a3c563387cc4a8541f9ad01f08204780e734b7117766482ee2ed0500af900",
+      "diff_sha256": "297b9593db84c9a3e6dc36ad2c06c9d90e0a36d6550673063fef8a6c78b00792"
+    }
+  ],
+  "original_sha256": "d42adefe588f4c4c30f1cfa56feb57b6aa22b773b66516bafac7de6231c6817c"
+}
