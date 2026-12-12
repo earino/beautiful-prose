@@ -9,6 +9,8 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from fixture import script_agents
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/beautiful-prose/scripts"))
 from run import Metrics, VERDICT, WorkerError, native, quality_approved  # noqa: E402
@@ -198,21 +200,7 @@ class Native(unittest.TestCase):
             self.skipTest("optional Zeroshot CLI")
         spec = self.spec(case, competition, mode)
 
-        def strip_prompts(value):
-            if isinstance(value, dict):
-                value.pop("instructions", None)
-                for child in value.values():
-                    strip_prompts(child)
-            elif isinstance(value, list):
-                for child in value:
-                    strip_prompts(child)
-
-        strip_prompts(spec[0])
-        for k, binding in list(spec[1]["nodes"].items()):
-            if binding["kind"] == "agent":
-                spec[1]["nodes"][k] = dict(
-                    kind="script", command=[sys.executable, str(Path(__file__).resolve()), k, case]
-                )
+        script_agents(spec, Path(__file__), case)
         report = {}
         sem = {"rounds": []}
         with tempfile.TemporaryDirectory() as home, patch.dict("os.environ", HOME=home):

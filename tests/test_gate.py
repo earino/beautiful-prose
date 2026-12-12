@@ -85,6 +85,8 @@ def fake_codex():
                 }
             ]
         }
+        if len(blocks) == 1 and case == "accept":
+            data["moves"] = []
         if case == "bad-move":
             data["moves"][0]["id"] = "not-a-real-paragraph"
     elif role == "document reader":
@@ -154,13 +156,13 @@ class Gate(unittest.TestCase):
             BP_TEST_INPUT=str(self.input),
         )
 
-    def command(self):
+    def command(self, mode="light"):
         return [
             sys.executable,
             str(self.script),
             str(self.input),
             "--mode",
-            "light",
+            mode,
             "--out",
             str(self.output),
         ]
@@ -198,6 +200,64 @@ class Gate(unittest.TestCase):
         self.assertEqual(run.returncode, 2)
         self.assertFalse(self.calls())
         self.assertIn("Zeroshot", str(report["outstanding_issues"]))
+
+    @unittest.skipUnless(shutil.which("zeroshot"), "optional Zeroshot CLI")
+    def test_backend_parity(self):
+        for mode, case, expected in [
+            ("academic", "accept", EDIT),
+            ("essay", "accept", EDIT),
+            ("full", "accept", EDIT),
+            ("light", "accept", EDIT),
+            ("audit", "accept", ORIGINAL),
+            ("light", "remedy", ORIGINAL),
+            ("light", "reject", None),
+        ]:
+            with self.subTest(mode=mode, case=case):
+                results = {}
+                for backend in ("python", "zeroshot"):
+                    self.output = self.base / f"{backend}-{mode}-{case}"
+                    cmd = self.command(mode) + ["--backend", backend, "--ambition", "bold"]
+                    if backend == "zeroshot":
+                        cmd[1:1] = [str(ROOT / "tests/offline_native.py"), case]
+                    run = subprocess.run(
+                        cmd, env=self.env(case), capture_output=True, text=True, timeout=60
+                    )
+                    self.assertEqual(run.returncode, 0 if expected else 2, run.stdout + run.stderr)
+                    report = json.loads((self.output / "report.json").read_text())
+                    self.assertEqual(report["backend"]["scheduler"], backend)
+                    self.assertEqual(
+                        report["status"],
+                        "PASS" if expected else "REVIEW_REQUIRED",
+                        report["outstanding_issues"],
+                    )
+                    self.assertEqual(self.input.read_text(), ORIGINAL)
+                    approved = self.output / "manuscript/paper.md"
+                    self.assertEqual(approved.exists(), bool(expected))
+                    self.assertEqual(self.verify().returncode == 0, bool(expected))
+                    self.assertEqual(self.viewer().returncode == 0, bool(expected))
+                    if expected:
+                        self.assertEqual(approved.read_text(), expected)
+                        self.assertIn("Adaptive", (self.output / "changes.html").read_text())
+                        results[backend] = {
+                            k: report[k]
+                            for k in (
+                                "editorial_mode",
+                                "ambition",
+                                "text_outcome",
+                                "passes_completed",
+                                "compilation_status",
+                                "original_files",
+                                "approved_files",
+                                "upstream_versions",
+                            )
+                        }
+                        results[backend]["diff"] = (self.output / "changes.diff").read_bytes()
+                    sem = json.loads((self.output / "semantic-verification.json").read_text())
+                    self.assertEqual(
+                        len(sem["rounds"]), {"accept": 1, "remedy": 2, "reject": 4}[case]
+                    )
+                if expected:
+                    self.assertEqual(results["python"], results["zeroshot"])
 
     @unittest.skipUnless(shutil.which("zeroshot"), "optional Zeroshot CLI")
     def test_native_export(self):

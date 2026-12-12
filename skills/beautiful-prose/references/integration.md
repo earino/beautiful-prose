@@ -16,6 +16,21 @@ In Codex, invoke any of the following:
 
 Use `/beautiful-prose` in Claude Code. The invoking agent passes the arguments to the driver. Invoking a skill by name is a client convention; the Python driver implements argument parsing. TeX preflight requires the top-level document in every mode. A standalone fragment returns REVIEW_REQUIRED before inference. Audit delivers an assessment and a byte-identical copy when approved.
 
+## Backend parity
+
+The default Python backend runs independently of Zeroshot. Both backends support Codex and Claude Code, the five editorial modes, all four ambition levels, and the same approval requirements. A successful edit on either path produces the same core reports and works with the same verifier and local comparison viewer.
+
+| Behavior | Python | Native Zeroshot |
+| --- | --- | --- |
+| Planning and editing | Section edits and a paragraph move planner support longer drafts. | Editors receive whole drafts and return exact patches. Each request must fit the model. |
+| Standard workflow | Python coordinates the stages and review loop. | The graph coordinates the same editorial responsibilities. |
+| Competition | The CLI rejects this topology. | The graph can compare proposals in parallel. A blind reader and voice reviewer can veto the final draft even when the paragraph contest is skipped. |
+| Provider selection | Editor and reviewer settings apply by role. | The same settings apply, with optional per-node overrides and native login controls. |
+| Measurement and storage | The driver records worker usage and patch metrics. | The driver uses the native receipt. Available metrics differ and local graph history can retain inputs. |
+| Final approval | Independent fidelity review, protected content checks and up to three repairs against the original. | Same requirements. Competition shares the three repairs across all vetoes. |
+
+Both paths use the same local publication checks, backup and recovery rules. A failed gate prevents release. Progress through the passes, the final status, the approved files and the ability to verify them matter across backends. Different model runs can produce different prose.
+
 ## Pipeline
 
 Run after scientific and methodological review and substantive revisions. Pass experimental records to preserve statistical interpretation. The final gate inside this stage is independent of the editor. Downstream substantive scientific review and final venue validation remain distinct steps. The driver never changes data, analysis scripts or experiments. Feed the approved source tree to final production only when both the run and its verifier exit zero.

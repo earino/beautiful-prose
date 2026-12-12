@@ -133,6 +133,8 @@ The original implementation, documentation, and synthetic evaluation materials u
 
 ## Development
 
+Read the [contributor checklist](AGENTS.md#before-calling-a-change-complete) and [backend comparison](skills/beautiful-prose/references/integration.md#backend-parity) before changing either implementation. Record user-visible changes in the [changelog](CHANGELOG.md#unreleased).
+
 Run `python3 -m unittest discover -s tests -v` from a clean checkout. The tests use temporary homes, offline fixtures and scripted model replies. The real TeX tests require pdfLaTeX, BibTeX and the OS sandbox. Use `BP_REQUIRE_TEX=1` to require them. CI also rebuilds and installs the pinned upstream materials on macOS and Linux. The live trials in [evaluation](evaluation/README.md) require authenticated CLIs and can incur usage charges.
 
 Use `uvx ruff@0.14.10 check .` and `uvx ruff@0.14.10 format --check .` before contributing.

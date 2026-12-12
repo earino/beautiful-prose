@@ -36,3 +36,23 @@ def install(root, home, check=True):
         capture_output=True,
         text=True,
     )
+
+
+def script_agents(spec, worker, case):
+    """Replace every model binding before the real engine runs."""
+
+    def strip_prompts(value):
+        if isinstance(value, dict):
+            value.pop("instructions", None)
+            for child in value.values():
+                strip_prompts(child)
+        elif isinstance(value, list):
+            for child in value:
+                strip_prompts(child)
+
+    strip_prompts(spec[0])
+    for k, binding in list(spec[1]["nodes"].items()):
+        if binding["kind"] == "agent":
+            spec[1]["nodes"][k] = dict(
+                kind="script", command=[sys.executable, str(worker.resolve()), k, case]
+            )
