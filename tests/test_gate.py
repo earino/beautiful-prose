@@ -66,11 +66,29 @@ def fake_codex():
         )
     if role == "document editor":
         data = {
-            "map": SECRET,
+            "map": SECRET * 12000 if case == "oversized" else SECRET,
             "claims": ["The draft counted samples."],
             "issues": [],
             "observations": [SECRET],
         }
+    elif role == "document architect":
+        blocks = [
+            block for group in packet["document"].values() for block in group if block["movable"]
+        ]
+        data = {
+            "moves": [
+                {
+                    "id": blocks[-1]["id"],
+                    "anchor": blocks[0]["id"],
+                    "position": "before",
+                    "reason": SECRET,
+                }
+            ]
+        }
+        if case == "bad-move":
+            data["moves"][0]["id"] = "not-a-real-paragraph"
+    elif role == "document reader":
+        data = {"files": {path: {"edits": []} for path in packet["assembled"]}, "changes": []}
     elif role == "section editor":
         edits = (
             [{"old": ORIGINAL.strip(), "new": EDIT.strip()}]
@@ -353,6 +371,102 @@ class Gate(unittest.TestCase):
         for name in ("a.md", "b.md"):
             self.assertEqual((self.project / name).read_text(), "Before " + name)
         self.assertFalse((self.output / "in-place-journal.json").exists())
+
+    def test_move_over_chunk_boundary_with_full_review(self):
+        text = (
+            "# Opening\n\nAnchor.\n\n"
+            + "\n\n".join(f"Observation {i}." + ("x" * 160) for i in range(230))
+            + "\n\n# Tail\n\nPrerequisite.\n"
+        )
+        self.input.write_text(text)
+        run, report = self.run_case("accept", "--mode", "academic")
+        self.assertEqual(run.returncode, 0, report["outstanding_issues"])
+        self.assertGreater(report["plan"]["chunks"], 2)
+        self.assertEqual(len(report["document"]["moves"]), 1)
+        trace = self.calls()
+        reader = next(item for item in trace if item["role"] == "document reader")
+        final = trace[-1]["packet"]
+        self.assertEqual(reader["packet"]["assembled"], final["final"])
+        self.assertEqual(final["original"]["paper.md"], text)
+        self.assertTrue(
+            final["final"]["paper.md"].startswith("# Opening\n\nPrerequisite.\n\nAnchor.")
+        )
+        self.assertIn("+Prerequisite.", final["complete_diff"])
+        self.assertNotIn(SECRET, trace[-1]["prompt"])
+        for request in trace:
+            if request["role"] == "section editor":
+                self.assertNotIn("original_manuscript", request["packet"])
+                self.assertNotIn("revision_at_start_of_pass", request["packet"])
+        self.assertEqual(self.verify().returncode, 0)
+
+    def test_cross_file_move_is_verified(self):
+        self.input.write_text("# Start\n\nFirst.\n")
+        other = self.project / "end.md"
+        other.write_text("# Results\n\nSecond.\n\nEarlier.\n")
+        run, report = self.run_case(
+            "accept", "--project-root", str(self.project), "--include", "end.md", "--mode", "essay"
+        )
+        self.assertEqual(run.returncode, 0, report["outstanding_issues"])
+        output = self.output / "manuscript"
+        self.assertEqual((output / "paper.md").read_text(), "# Start\n\nEarlier.\n\nFirst.\n")
+        self.assertEqual((output / "end.md").read_text(), "# Results\n\nSecond.\n")
+        self.assertEqual(self.verify().returncode, 0)
+
+    def test_unknown_move_holds(self):
+        source = "# A\n\nIntro.\n\n# B\n\nEnd."
+        self.input.write_text(source)
+        run, report = self.run_case("bad-move", "--mode", "full", "--in-place")
+        self.assertEqual(run.returncode, 2)
+        self.assertEqual(source, self.input.read_text())
+        self.assertIn("movement plan", report["outstanding_issues"][0])
+
+    def test_over_budget_never_calls_worker(self):
+        self.input.write_text("A long manuscript.\n\n" * 5000)
+        run, report = self.run_case("accept", "--reviewer-context-window", "32768")
+        self.assertEqual(run.returncode, 2)
+        self.assertLess(report["plan"]["context"]["estimated_review_headroom"], 0)
+        self.assertEqual(self.calls(), [])
+        self.assertFalse((self.output / "manuscript").exists())
+
+    def test_actual_packet_rechecked_when_map_exceeds_plan(self):
+        run, report = self.run_case("oversized", "--context-window", "65000")
+        self.assertEqual(run.returncode, 2)
+        self.assertTrue(report["plan"]["context"]["fits_estimate"])
+        self.assertEqual(len(self.calls()), 1)
+        self.assertEqual(report["metrics"]["call_count"], 1)
+        self.assertEqual(report["metrics"]["calls"][-1]["status"], "blocked")
+
+    def test_light_and_audit_have_no_moves(self):
+        self.input.write_text("# A\n\nIntro.\n\n# B\n\nEnd.")
+        for mode in ("light", "audit"):
+            self.output = self.base / mode
+            run, report = self.run_case("accept", "--mode", mode)
+            self.assertEqual(run.returncode, 0, report)
+            self.assertFalse(report["plan"]["movement_pass"])
+            self.assertEqual(report["document"]["moves"], [])
+        self.assertFalse(any(c["role"] == "document architect" for c in self.calls()))
+
+    def test_tilde_input_and_output(self):
+        path = self.home / "text.MD"
+        path.write_text(ORIGINAL)
+        run = subprocess.run(
+            [
+                sys.executable,
+                self.script,
+                "~/text.MD",
+                "--in-place",
+                "--out",
+                "~/out",
+                "--mode",
+                "light",
+            ],
+            env=self.env("accept"),
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(path.read_text(), EDIT)
+        self.assertEqual((self.home / "out/backup/text.MD").read_text(), ORIGINAL)
 
     def test_plan_never_calls_models_or_writes_outputs(self):
         rates = self.base / "rates.json"

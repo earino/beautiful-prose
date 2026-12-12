@@ -8,6 +8,7 @@ import signal
 import subprocess
 import tempfile
 from time import monotonic
+from document import DocumentError
 from metrics import Metrics, claude_result, codex_events, estimate
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -32,21 +33,22 @@ def call(engine, role, instruction, packet, timeout, model=None, *, metrics=None
         status="interrupted",
     )
     try:
-        result = _invoke(engine, role, instruction, packet, timeout, model, record)
+        result = _invoke(engine, role, instruction, packet, timeout, model, record, metrics)
         record["status"] = "ok"
         return result
     except subprocess.TimeoutExpired as exc:
         record["status"] = "timeout"
         raise WorkerError(f"{role}: timed out after {timeout} seconds") from exc
     except (WorkerError, OSError) as exc:
-        record["status"] = "failed"
+        if record["status"] != "blocked":
+            record["status"] = "failed"
         record["error_type"] = type(exc).__name__
         raise
     finally:
         metrics.finish_call(record, start)
 
 
-def _invoke(engine, role, instruction, packet, timeout, model, record):
+def _invoke(engine, role, instruction, packet, timeout, model, record, metrics):
     cli = shutil.which(engine)
     if not cli:
         raise WorkerError(f"{engine} CLI unavailable for {role}")
@@ -110,6 +112,23 @@ def _invoke(engine, role, instruction, packet, timeout, model, record):
                     "changes": {"type": "array", "items": text},
                 }
             )
+        limit = (
+            metrics.review_limit
+            if role == "independent scientific fidelity reviewer"
+            else metrics.editor_limit
+        )
+        record["context_limit"] = limit
+        required = (
+            record["estimated_prompt_tokens"]
+            + metrics.reserve
+            + estimate(json.dumps(schema) if schema else "")
+        )
+        record["estimated_context_tokens"] = required
+        if required > limit:
+            record["status"] = "blocked"
+            raise WorkerError(
+                f"{role}: estimated {required} tokens including reserve exceed context budget {limit}"
+            )
         if engine == "codex":
             args = [
                 cli,
@@ -153,7 +172,11 @@ def _invoke(engine, role, instruction, packet, timeout, model, record):
                 "Answer the supplied editorial role in JSON. No tools.",
             ]
             if schema:
-                args.extend(["--json-schema", json.dumps(schema)])
+                encoded = json.dumps(schema)
+                if len(encoded.encode()) >= 120000:
+                    record["status"] = "blocked"
+                    raise WorkerError("Claude schema exceeds the safe command argument size")
+                args.extend(["--json-schema", encoded])
 
             if model:
                 args.extend(["--model", model])
@@ -285,7 +308,8 @@ def _apply(text, result):
             raise WorkerError("Overlapping edits in the original passage")
         parts.extend([text[cursor:start], new])
         cursor = end
-    return "".join(parts) + text[cursor:]
+    parts.append(text[cursor:])
+    return "".join(parts)
 
 
 def sections(text, limit=18000):
@@ -343,6 +367,43 @@ For many sections keep a global map covering every section, including the conclu
         history["passes_completed"].extend(range(1, 10))
         return original.copy()
     current = original.copy()
+    if history["plan"]["movement_pass"]:
+        phase = "1–3 document"
+        layout = ask(
+            "document architect",
+            rules
+            + """
+Plan passes 1–3 across the entire document. Return only {"moves":[{"id":"...","anchor":"...","position":"before","reason":"..."}]}.
+Use the exact supplied paragraph IDs. Position is before or after a stationary anchor.
+Move only intact movable prose next to another movable paragraph of the same file type.
+Preserve dependencies, section purposes, local citation context and venue conventions.
+Use each source once. Never move an anchor. Multiple moves at one anchor retain request order.
+Avoid gratuitous moves. If there is no clear improvement, return an empty moves array.""",
+            dict(
+                mode=mode,
+                argument_map=contract,
+                document=history["document"].packet(),
+                technique_references={s: technique(s) for s in ("writing-beats", "writing-shape")},
+            ),
+        )
+        planned = layout.get("moves")
+        if isinstance(planned, list):
+            metrics.edits["proposed"] += len(planned)
+        try:
+            current, moves = history["document"].move(planned)
+        except DocumentError as exc:
+            if isinstance(planned, list):
+                metrics.edits["rejected"] += len(planned)
+            raise WorkerError(f"Unsafe movement plan: {exc}") from exc
+        metrics.edits["applied"] += len(moves)
+        history["moves"].extend(moves)
+        for move in moves:
+            history["changes"].append(
+                f"Moved {move['id']} {move['position']} {move['anchor']}. {move['reason']}"
+            )
+    # Preserve the pairing between a source chunk and its edited text across all phases.
+    source_chunks = {path: sections(body) for path, body in current.items()}
+    active = {path: parts.copy() for path, parts in source_chunks.items()}
     phases = [
         ([1, 2, 3], ["writing-beats", "writing-shape"]),
         ([4, 5, 6, 7], ["style-editing", "writing-clearly-and-concisely", "humanizer"]),
@@ -361,9 +422,7 @@ For many sections keep a global map covering every section, including the conclu
                 "writing-clearly-and-concisely", "elements-of-style.md"
             )
         # Give each section the same global map. The final pass sees the entire revised manuscript.
-        phase_input = dict(current)
-        for path, body in phase_input.items():
-            chunks = sections(body)
+        for path, chunks in active.items():
             new = []
             for i, chunk in enumerate(chunks):
                 packet = dict(
@@ -375,11 +434,11 @@ For many sections keep a global map covering every section, including the conclu
                     style_sample=sample,
                     technique_references=references,
                 )
+                if passes[0] == 8:
+                    packet["original_chunk"] = source_chunks[path][i]
                 if passes[0] in (1, 8):
-                    packet.update(
-                        original_manuscript=original,
-                        revision_at_start_of_pass=phase_input,
-                    )
+                    packet["previous_context"] = chunks[i - 1][-500:] if i else ""
+                    packet["next_context"] = chunks[i + 1][:500] if i + 1 < len(chunks) else ""
                 guide = (
                     rules + f"\nPerform passes {passes} in order for the target chunk. "
                     "The meta procedure overrides upstream staging, per-paragraph approval, "
@@ -390,7 +449,7 @@ For many sections keep a global map covering every section, including the conclu
                     "Leave the TeX preamble, title macros, "
                     "counts of math tokens, numeric values and comments intact. Never insert an "
                     "extra symbolic restatement or convert a written quantity into digits. Retain all improved material from "
-                    "earlier phases. Edit only this chunk. Return edits as a JSON list under "
+                    "earlier phases. Edit only this chunk. Never copy or relocate text across chunk boundaries in a local edit. Return edits as a JSON list under "
                     "'edits' with exact unique old and replacement new text; no overlapping "
                     "edits. Keep unchanged text out of edits. Return 'changes' as a list of "
                     "brief concrete material interventions or an empty list. Preserve strong "
@@ -412,9 +471,10 @@ For many sections keep a global map covering every section, including the conclu
                     replacement = apply_edits(chunk, result, metrics)
                 new.append(replacement)
                 history["changes"].extend(strings(result.get("changes"), "changes"))
+            active[path] = new
             current[path] = "".join(new)
         history["passes_completed"].extend(passes)
-    if len(original) > 1 or any(len(sections(t)) > 1 for t in original.values()):
+    if len(original) > 1 or any(len(parts) > 1 for parts in active.values()):
         phase = "9 document"
         final = ask(
             "document reader",

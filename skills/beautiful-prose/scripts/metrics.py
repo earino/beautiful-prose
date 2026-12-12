@@ -5,7 +5,7 @@ import json
 import math
 from time import monotonic
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 TOKEN_FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_tokens", "output_tokens")
 
 
@@ -99,7 +99,10 @@ def claude_result(envelope, record):
 
 
 class Metrics:
-    def __init__(self, rates=None):
+    def __init__(self, rates=None, editor_limit=128000, review_limit=None, reserve=20000):
+        self.editor_limit = editor_limit
+        self.review_limit = review_limit or editor_limit
+        self.reserve = reserve
         self.started = monotonic()
         self.rates = rates or {}
         self.calls = []
@@ -116,21 +119,30 @@ class Metrics:
         self.calls.append(record)
 
     def report(self):
-        phases = {}
+        def totals(calls):
+            result = {}
+            for key in (*TOKEN_FIELDS, "cost_usd"):
+                values = [c.get(key) for c in calls if c["status"] != "blocked"]
+                result[key] = sum(values) if None not in values else None
+            return result
+
+        groups = {}
         for call in self.calls:
-            phase = phases.setdefault(call["phase"], dict(calls=0, seconds=0))
-            phase["calls"] += 1
-            phase["seconds"] = round(phase["seconds"] + call["seconds"], 4)
-        totals = {}
-        for key in (*TOKEN_FIELDS, "cost_usd"):
-            values = [c.get(key) for c in self.calls]
-            totals[key] = sum(values) if None not in values else None
+            groups.setdefault(call["phase"], []).append(call)
+        phases = {
+            name: dict(
+                calls=sum(c["status"] != "blocked" for c in calls),
+                seconds=round(sum(c["seconds"] for c in calls), 4),
+                totals=totals(calls),
+            )
+            for name, calls in groups.items()
+        }
         return dict(
             wall_seconds=round(monotonic() - self.started, 4),
             phases=phases,
             stages=self.timings,
             calls=self.calls,
-            call_count=len(self.calls),
+            call_count=sum(phase["calls"] for phase in phases.values()),
             edits=dict(self.edits),
-            totals=totals,
+            totals=totals(self.calls),
         )

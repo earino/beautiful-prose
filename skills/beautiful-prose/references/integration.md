@@ -10,11 +10,11 @@ In Codex, invoke any of the following:
     $beautiful-prose manuscript.md
     $beautiful-prose --mode academic main.tex
     $beautiful-prose --mode essay article.md
-    $beautiful-prose --mode light introduction.tex
+    $beautiful-prose --mode light main.tex
     $beautiful-prose --mode full paper.tex
     $beautiful-prose --mode audit main.tex
 
-Use `/beautiful-prose` in Claude Code. The invoking agent passes the arguments to the driver. Invoking a skill by name is a client convention; the Python driver implements argument parsing. A standalone TeX fragment can be edited in light mode, but compilation needs a top-level document for release approval. Run light mode on the top-level manuscript for a verified project build. Audit delivers an assessment and a byte-identical copy when approved.
+Use `/beautiful-prose` in Claude Code. The invoking agent passes the arguments to the driver. Invoking a skill by name is a client convention; the Python driver implements argument parsing. TeX preflight requires the top-level document in every mode. A standalone fragment returns REVIEW_REQUIRED before inference. Audit delivers an assessment and a byte-identical copy when approved.
 
 ## Pipeline
 
@@ -72,3 +72,25 @@ The estimate assumes a first approval, the initial chunk count, a typical map an
 Planning assumes uncached inputs, 16,000 tokens of CLI overhead per call and 1,000 output tokens per call. Check `report.json` after completion. Its local `metrics` object records worker calls, build times, elapsed seconds, token counts, costs and edit operations. Several editorial passes share a single model request. The phase totals measure each group once. Provider-reported input includes cached reads and cache writes. These subsets must not be added again. Claude's CLI cost estimate takes precedence over supplied rates. An incomplete price or token record leaves the relevant total null. The CLI may omit the served model name, particularly in Codex JSON events. The requested model and reported model remain separate. Use explicit model flags for reproducible selection.
 
 Edit counts refer to individual operations proposed in response batches. Applied operations can be superseded later. Rejected batches contribute to rejected operations. Restorations count repairs that reintroduce a verbatim source span. Inspect the final diff for the net effect. The semantic report records each veto, automated discrepancy and correction request. Worker prompts and raw CLI events are excluded from metrics. The reports, diffs and source copies themselves contain manuscript material.
+
+## Whole-document editing in v0.4.0
+
+A manuscript can span several files. Keep them in a dedicated project directory, specify the entry first, and add Markdown chapters in reading order. For example, from the parent directory, run the following command.
+
+    python3 ~/.agents/skills/beautiful-prose/scripts/run.py article/start.md \
+      --project-root article --include end.md --mode full \
+      --context-window 128000 --reviewer-context-window 200000 --dry-run
+
+Remove `--dry-run` to edit the same project. The entry and included files must fit the whole-document steps. TeX files come from literal inputs and the baseline build record. An entry fragment requires its top-level document for preflight.
+
+The driver indexes source paragraphs before editing. The ID depends on the source path, paragraph text and occurrence among identical blocks. Inserting unrelated text elsewhere leaves the IDs stable. They identify original paragraphs throughout this movement plan. Rewriting a paragraph or moving it to a new source file can change its ID on a later run.
+
+For academic, essay and full runs with multiple chunks or multiple recognized headings, the editor can request whole-paragraph moves if at least two blocks qualify. It sees every indexed block together and returns ordered requests to place an ID before or after a stationary anchor. The driver accepts only like-format transfers and checks the resulting block sequence, including duplicate text. It rejects missing or repeated IDs, moving anchors, unknown IDs, emptied files and moves involving protected blocks. It leaves headings, recognized markup and TeX environments in place. The parser is conservative. Blank lines delimit blocks. Use a blank line after a heading to make the following paragraph independently movable. Unusual syntax and nested includes can still need manual inspection. Light and audit modes skip movement planning.
+
+The source index and movement journal are in `report.json` under `document`. The journal describes the structural stage. Later sentence edits and reviewer corrections can change the final text. Inspect `changes.diff` for what survived. Local workers receive the global argument map and nearby context. Pass 8 receives its paired source chunk. The final document reader checks assembled multi-part drafts against the original. The independent reviewer still sees the complete original, final manuscript, diff and available evidence after all editing.
+
+### Context limits
+
+The default planning budget is 128,000 tokens for each worker. Set `--context-window` for the editor and `--reviewer-context-window` for a different reviewer limit. Use limits supported by your models. These flags set local checks only. The driver reserves 20,000 tokens per call for client overhead and output. Adjust with `--context-reserve`. Estimates use character and UTF-8 byte lengths. The client can tokenize differently.
+
+Negative estimated headroom stops the job before the first inference. The driver checks the size of each actual request again before dispatch, including schemas. A larger map, diff or review packet can still hold a run after earlier calls. Automatic truncation would weaken the review, so a held run has no approved manuscript.

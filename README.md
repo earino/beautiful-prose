@@ -43,6 +43,12 @@ The suite uses fictional manuscripts. Its two blinded model judges assessed twel
 
 [Inspect the original](evaluation/fixtures/latex/sections/measure.tex) · [Rejected candidate](evaluation/results/tex-v5/manuscript/sections/measure.tex) · [Follow-up veto](evaluation/results/tex-v5-followup-review.json) · [Corrected paper](evaluation/results/tex-final/compiled.pdf)
 
+## Editing a long manuscript
+
+A definition buried in the last chapter can move to the first, even when the chapters live in different files. The editor proposes moves by paragraph ID. The driver checks that each source paragraph occurs exactly once after the move. You can inspect the moves in the report and compare the finished drafts in the diff.
+
+The final reviewer needs room for both versions, the diff and the evidence. Run the planner first to see the estimated headroom. [File selection, paragraph moves and context limits](skills/beautiful-prose/references/integration.md#whole-document-editing-in-v040)
+
 ## Plan a run
 
 Check local dependencies, build the original TeX project and estimate model calls before spending any tokens.

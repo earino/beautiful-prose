@@ -115,7 +115,7 @@ def editable(root, entry, extra):
         if p.suffix.lower() != ".tex":
             return
         for line in result[name].splitlines():
-            line = re.split(r"(?<!\\)%", line, 1)[0]
+            line = re.split(r"(?<!\\)%", line, maxsplit=1)[0]
             for target in re.findall(r"\\(?:input|include|subfile)\s*\{([^{}]+)\}", line):
                 if "\\" in target:
                     continue

@@ -15,6 +15,7 @@ import sys
 import subprocess
 import tempfile
 from time import monotonic
+from document import Document, DocumentError
 from metrics import Metrics, VERSION, load_rates
 from plan import workload
 from uuid import uuid4
@@ -259,7 +260,12 @@ def verify(out):
 
 
 def execute(args):
-    args.metrics = Metrics(load_rates(args.rates))
+    args.metrics = Metrics(
+        load_rates(args.rates),
+        args.context_window,
+        args.reviewer_context_window,
+        args.context_reserve,
+    )
     input_path = args.input.expanduser().resolve(strict=True)
     root = (args.project_root or input_path.parent).expanduser().resolve(strict=True)
     entry = input_path.relative_to(root).as_posix()
@@ -362,7 +368,10 @@ def execute(args):
                 name: hashlib.sha256(text.encode()).hexdigest() for name, text in evidence.items()
             }
             report["style_sample_sha256"] = digest(args.style_sample) if args.style_sample else None
-            plan = workload(args, mode, original, evidence, sample, baseline, review_model(args))
+            document = Document(original)
+            plan = workload(
+                args, mode, original, evidence, sample, baseline, review_model(args), document
+            )
             report["plan"] = plan
             failures = []
             if baseline["status"] not in ("PASS", "NOT_APPLICABLE"):
@@ -373,12 +382,24 @@ def execute(args):
                 failures.append(
                     f"{args.reviewer_engine or args.engine} CLI unavailable for reviewer"
                 )
+            if not plan["context"]["fits_estimate"]:
+                failures.append(
+                    "Estimated context budget exceeded. See editor and reviewer headroom in the plan."
+                )
             if failures:
                 raise WorkerError(" | ".join(failures))
             if args.dry_run:
                 report["status"] = "READY"
                 return print_plan(report)
+            report["document"] = {
+                "paragraphs": document.index(),
+                "headings": document.headings,
+                "moves": [],
+            }
             history = {
+                "plan": plan,
+                "document": document,
+                "moves": report["document"]["moves"],
                 "passes_completed": report["passes_completed"],
                 "passes_skipped": report["passes_skipped"],
                 "changes": [],
@@ -471,7 +492,7 @@ def execute(args):
                 install_in_place(root, out, initial, hashes)
             report["approved_files"] = hashes
             report["status"] = "PASS"
-    except (WorkerError, KeyboardInterrupt, TimeoutError) as exc:
+    except (WorkerError, DocumentError, KeyboardInterrupt, TimeoutError) as exc:
         report["status"] = "REVIEW_REQUIRED"
         report["outstanding_issues"].append(str(exc) or "Interrupted")
     except Exception as exc:
@@ -533,7 +554,21 @@ def main():
     parser.add_argument(
         "--rates", type=Path, help="Local model price file (USD per million tokens)"
     )
-    parser.set_defaults(context_reserve=16000)
+    parser.add_argument(
+        "--context-window",
+        type=int,
+        default=128000,
+        help="Editor context budget in tokens (default 128000)",
+    )
+    parser.add_argument(
+        "--reviewer-context-window", type=int, help="Reviewer budget (defaults to editor budget)"
+    )
+    parser.add_argument(
+        "--context-reserve",
+        type=int,
+        default=20000,
+        help="Reserve tokens for the CLI and reply on every call",
+    )
     parser.add_argument("input", type=Path, nargs="?")
     parser.add_argument("--mode", choices=["academic", "full", "essay", "light", "audit"])
     parser.add_argument("--engine", choices=["codex", "claude"], default="codex")
@@ -562,6 +597,12 @@ def main():
         if value is not None:
             setattr(args, key, value.expanduser())
     args.evidence = [path.expanduser() for path in args.evidence]
+    if (
+        args.context_window <= 0
+        or (args.reviewer_context_window is not None and args.reviewer_context_window <= 0)
+        or args.context_reserve < 0
+    ):
+        parser.error("Context windows must be positive and reserve nonnegative")
     if args.timeout <= 0:
         parser.error("Choose a positive timeout")
     if os.getenv("BEAUTIFUL_PROSE_WORKER"):
@@ -570,6 +611,12 @@ def main():
         parser.error("Specify one action")
     if args.dry_run and (not args.input or args.in_place):
         parser.error("--dry-run requires a manuscript and excludes --in-place")
+    if args.dry_run:
+        try:
+            return execute(args)
+        except (ValueError, OSError) as exc:
+            print(json.dumps({"status": "FAIL", "outstanding_issues": [str(exc)]}))
+            return 1
     if args.verify:
         verify(args.verify)
         print("PASS: approved hashes verified")
