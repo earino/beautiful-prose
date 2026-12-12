@@ -7,6 +7,8 @@ import shutil
 import signal
 import subprocess
 import tempfile
+from time import monotonic
+from metrics import Metrics, claude_result, codex_events, estimate
 
 SKILL = Path(__file__).resolve().parents[1]
 UPSTREAM = Path.home() / ".agents/skills"
@@ -17,7 +19,34 @@ class WorkerError(Exception):
     pass
 
 
-def call(engine, role, instruction, packet, timeout, model=None):
+def call(engine, role, instruction, packet, timeout, model=None, *, metrics=None, phase=None):
+    if metrics is None:
+        metrics = Metrics()
+    start = monotonic()
+    record = dict(
+        engine=engine,
+        role=role,
+        phase=phase or role,
+        requested_model=model,
+        reported_model=None,
+        status="interrupted",
+    )
+    try:
+        result = _invoke(engine, role, instruction, packet, timeout, model, record)
+        record["status"] = "ok"
+        return result
+    except subprocess.TimeoutExpired as exc:
+        record["status"] = "timeout"
+        raise WorkerError(f"{role}: timed out after {timeout} seconds") from exc
+    except (WorkerError, OSError) as exc:
+        record["status"] = "failed"
+        record["error_type"] = type(exc).__name__
+        raise
+    finally:
+        metrics.finish_call(record, start)
+
+
+def _invoke(engine, role, instruction, packet, timeout, model, record):
     cli = shutil.which(engine)
     if not cli:
         raise WorkerError(f"{engine} CLI unavailable for {role}")
@@ -30,6 +59,7 @@ def call(engine, role, instruction, packet, timeout, model=None):
         + "\nINPUT PACKET\n"
         + json.dumps(packet, ensure_ascii=False)
     )
+    record["estimated_prompt_tokens"] = estimate(prompt)
     with tempfile.TemporaryDirectory(prefix="prose-worker-") as tmp:
         output = Path(tmp) / "reply"
         schema = None
@@ -84,6 +114,7 @@ def call(engine, role, instruction, packet, timeout, model=None):
             args = [
                 cli,
                 "exec",
+                "--json",
                 "--ignore-user-config",
                 "--ephemeral",
                 "--skip-git-repo-check",
@@ -117,13 +148,13 @@ def call(engine, role, instruction, packet, timeout, model=None):
                 "--setting-sources",
                 "",
                 "--output-format",
-                "text",
+                "json",
                 "--system-prompt",
                 "Answer the supplied editorial role in JSON. No tools.",
             ]
             if schema:
                 args.extend(["--json-schema", json.dumps(schema)])
-                args[args.index("--output-format") + 1] = "json"
+
             if model:
                 args.extend(["--model", model])
         env = dict(os.environ, BEAUTIFUL_PROSE_WORKER="1")
@@ -146,6 +177,8 @@ def call(engine, role, instruction, packet, timeout, model=None):
                 pass
             proc.wait()
             raise
+        if engine == "codex":
+            codex_events(stdout, record)
         if proc.returncode:
             # CLI diagnostics can echo a whole prompt. Report only known failure categories.
             diagnostic = (stderr + stdout).lower()
@@ -168,25 +201,18 @@ def call(engine, role, instruction, packet, timeout, model=None):
             )
             raise WorkerError(f"{role}: {engine} exited {proc.returncode} ({reason})")
         raw = output.read_text() if engine == "codex" and output.exists() else stdout
-        if engine == "claude" and schema:
+        if engine == "claude":
             try:
-                envelope = json.loads(raw)
-                if isinstance(envelope, list):
-                    events = [
-                        item
-                        for item in envelope
-                        if isinstance(item, dict) and item.get("type") == "result"
-                    ]
-                    if len(events) != 1:
-                        raise ValueError("Missing or ambiguous Claude result")
-                    envelope = events[0]
-                if envelope.get("is_error") or not isinstance(
-                    envelope.get("structured_output"), dict
-                ):
-                    raise ValueError("No structured verdict")
-                return envelope["structured_output"]
-            except (ValueError, TypeError, AttributeError) as exc:
-                raise WorkerError("Claude returned no valid structured verdict") from exc
+                envelope = claude_result(json.loads(raw), record)
+                if schema:
+                    if not isinstance(envelope.get("structured_output"), dict):
+                        raise ValueError("No structured verdict")
+                    return envelope["structured_output"]
+                raw = envelope["result"]
+                if not isinstance(raw, str):
+                    raise ValueError("Expected text")
+            except (ValueError, TypeError, AttributeError, KeyError) as exc:
+                raise WorkerError("Claude returned no valid result") from exc
         raw = raw.strip()
         if raw.startswith("```json") and raw.endswith("```"):
             raw = raw[7:-3].strip()
@@ -209,7 +235,33 @@ def strings(value, label):
     return value
 
 
-def apply_edits(text, result):
+def apply_edits(text, result, metrics=None, original=None):
+    ops = result.get("edits") if isinstance(result, dict) else None
+    if not isinstance(ops, list):
+        raise WorkerError("Missing edits array")
+    if metrics is None:
+        return _apply(text, result)
+    metrics.edits["proposed"] += len(ops)
+    try:
+        revised = _apply(text, result)
+    except WorkerError:
+        metrics.edits["rejected"] += len(ops)
+        raise
+    metrics.edits["applied"] += len(ops)
+    if original is not None:
+        for item in ops:
+            new = item["new"]
+            if (
+                new
+                and new != item["old"]
+                and new in original
+                and revised.count(new) > text.count(new)
+            ):
+                metrics.edits["restored"] += 1
+    return revised
+
+
+def _apply(text, result):
     edits = result.get("edits")
     if not isinstance(edits, list):
         raise WorkerError("Missing edits array")
@@ -254,8 +306,20 @@ def sections(text, limit=18000):
 
 
 def editorial(args, original, mode, evidence, sample, history):
+    metrics = args.metrics
+    phase = "0" if mode != "audit" else "0–9 audit"
+
     def ask(role, instruction, packet):
-        return call(args.engine, role, instruction, packet, args.timeout, args.model)
+        return call(
+            args.engine,
+            role,
+            instruction,
+            packet,
+            args.timeout,
+            args.model,
+            metrics=metrics,
+            phase=phase,
+        )
 
     rules = PROCEDURE.read_text()
     contract = ask(
@@ -290,6 +354,7 @@ For many sections keep a global map covering every section, including the conclu
                 {"pass": i, "reason": "Light mode preserves structure"} for i in passes
             )
             continue
+        phase = f"{passes[0]}–{passes[-1]}"
         references = {s: technique(s) for s in sources}
         if "writing-clearly-and-concisely" in sources:
             references["elements-of-style.md"] = technique(
@@ -333,7 +398,7 @@ For many sections keep a global map covering every section, including the conclu
                 )
                 result = ask("section editor", guide, packet)
                 try:
-                    replacement = apply_edits(chunk, result)
+                    replacement = apply_edits(chunk, result, metrics)
                 except WorkerError as exc:
                     # Re-ground once in the actual bytes. Never fuzzy-apply a stale patch.
                     result = ask(
@@ -344,12 +409,13 @@ For many sections keep a global map covering every section, including the conclu
                         + ". Copy each old span verbatim from chunk. Return an empty list if no edit is needed.",
                         packet,
                     )
-                    replacement = apply_edits(chunk, result)
+                    replacement = apply_edits(chunk, result, metrics)
                 new.append(replacement)
                 history["changes"].extend(strings(result.get("changes"), "changes"))
             current[path] = "".join(new)
         history["passes_completed"].extend(passes)
     if len(original) > 1 or any(len(sections(t)) > 1 for t in original.values()):
+        phase = "9 document"
         final = ask(
             "document reader",
             rules + " Read the assembled final version in order with the original. Complete "
@@ -369,6 +435,6 @@ For many sections keep a global map covering every section, including the conclu
         if not isinstance(files, dict) or not files.keys() <= current.keys():
             raise WorkerError("Invalid whole-document reader response")
         for path, edits in files.items():
-            current[path] = apply_edits(current[path], edits)
+            current[path] = apply_edits(current[path], edits, metrics)
         history["changes"].extend(strings(final.get("changes"), "whole-document changes"))
     return current

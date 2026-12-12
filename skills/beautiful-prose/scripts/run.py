@@ -14,6 +14,9 @@ import signal
 import sys
 import subprocess
 import tempfile
+from time import monotonic
+from metrics import Metrics, VERSION, load_rates
+from plan import workload
 from uuid import uuid4
 
 from integrity import check_invariants, compile_project
@@ -73,6 +76,8 @@ def review(args, original, current, evidence, patch, hunks):
         ),
         args.timeout,
         review_model(args),
+        metrics=getattr(args, "metrics", None),
+        phase="independent review",
     )
     if result.get("verdict") not in ("APPROVE", "REJECT"):
         raise WorkerError("Invalid independent verdict")
@@ -103,15 +108,25 @@ def revise(args, original, current, objections):
         dict(original=original, candidate=current, objections=objections),
         args.timeout,
         args.model,
+        metrics=args.metrics,
+        phase="remediation",
     )
     files = result.get("files")
     if not isinstance(files, dict) or not files.keys() <= current.keys():
         raise WorkerError("Invalid remediation file list")
     revised = current.copy()
+    before = args.metrics.edits.copy()
     for path, operations in files.items():
         try:
-            revised[path] = apply_edits(current[path], operations)
+            revised[path] = apply_edits(current[path], operations, args.metrics, original[path])
         except WorkerError as exc:
+            ops = sum(
+                len(item["edits"])
+                for item in files.values()
+                if isinstance(item, dict) and isinstance(item.get("edits"), list)
+            )
+            args.metrics.edits = before
+            args.metrics.edits.update(proposed=ops, rejected=ops)
             # Discard this batch atomically. The next round starts from the same candidate.
             return current, f"{path}: {exc}. Use a longer, unique excerpt from candidate."
     return revised, None
@@ -157,6 +172,22 @@ def render(out, report, semantic, compilation):
         ("Outstanding issues", "outstanding_issues"),
     ]:
         lines += ["", "## " + title, ""] + ["- " + s for s in report[key] or ["None recorded."]]
+    if "metrics" in report:
+        metrics = report["metrics"]
+        lines.extend(
+            [
+                "",
+                "## Run measurements",
+                "",
+                f"Worker calls: {metrics['call_count']}",
+                f"Wall time: {metrics['wall_seconds']} seconds",
+            ]
+        )
+        for phase, values in metrics["phases"].items():
+            lines.append(f"- {phase}: {values['calls']} calls, {values['seconds']} seconds")
+        for key, value in metrics["totals"].items():
+            lines.append(f"- {key}: {value if value is not None else 'unavailable'}")
+        lines.extend(f"- {key} edits: {value}" for key, value in metrics["edits"].items())
     (out / "editorial-report.md").write_text("\n".join(lines) + "\n")
     report["artifact_sha256"] = {
         name: digest(out / name)
@@ -228,6 +259,7 @@ def verify(out):
 
 
 def execute(args):
+    args.metrics = Metrics(load_rates(args.rates))
     input_path = args.input.expanduser().resolve(strict=True)
     root = (args.project_root or input_path.parent).expanduser().resolve(strict=True)
     entry = input_path.relative_to(root).as_posix()
@@ -249,7 +281,8 @@ def execute(args):
         raise ValueError("Output already exists; choose a fresh directory")
     if args.in_place and args.mode == "audit":
         raise ValueError("Audit and in-place conflict")
-    out.mkdir(parents=True, mode=0o700)
+    if not args.dry_run:
+        out.mkdir(parents=True, mode=0o700)
     mode = args.mode or (
         "academic"
         if input_path.suffix.lower() == ".tex"
@@ -260,6 +293,7 @@ def execute(args):
         else "full"
     )
     report = dict(
+        version=VERSION,
         status="FAIL",
         input=str(input_path),
         output=str(out),
@@ -292,8 +326,9 @@ def execute(args):
     sem = dict(status="REVIEW_REQUIRED", rounds=[])
     comp = dict(status="NOT_RUN")
     patchfile = out / "changes.diff"
-    patchfile.touch()
-    render(out, report, sem, comp)
+    if not args.dry_run:
+        patchfile.touch()
+        render(out, report, sem, comp)
     try:
         lock = json.loads(read(ROOT / "upstream-lock.json"))
         for skill in lock["skills"]:
@@ -306,17 +341,16 @@ def execute(args):
                         "Upstream resource differs from recorded revision: " + str(directory / name)
                     )
             report["upstream_versions"][skill["name"]] = skill["commit"]
-        with tempfile.TemporaryDirectory(prefix=".staging-", dir=out) as stage:
+        with tempfile.TemporaryDirectory(
+            prefix=".staging-", dir=None if args.dry_run else out
+        ) as stage:
             base = Path(stage) / "original"
             copy_project(root, entry, base, whole)
+            start = monotonic()
             baseline = compile_project(base, entry, args.page_limit)
+            args.metrics.timings["baseline_build"] = round(monotonic() - start, 4)
             comp = dict(status=baseline["status"], original=baseline)
             report["compilation_status"] = baseline["status"]
-            if baseline["status"] not in ("PASS", "NOT_APPLICABLE"):
-                raise WorkerError("Baseline compilation: " + " ".join(baseline["diagnostics"]))
-            for backend in {args.engine, args.reviewer_engine or args.engine}:
-                if not shutil.which(backend):
-                    raise WorkerError(f"{backend} CLI unavailable")
             original = editable(base, entry, list(args.include) + baseline.get("source_files", []))
             initial = hash_tree(base)
             report["original_files"] = initial
@@ -328,6 +362,22 @@ def execute(args):
                 name: hashlib.sha256(text.encode()).hexdigest() for name, text in evidence.items()
             }
             report["style_sample_sha256"] = digest(args.style_sample) if args.style_sample else None
+            plan = workload(args, mode, original, evidence, sample, baseline, review_model(args))
+            report["plan"] = plan
+            failures = []
+            if baseline["status"] not in ("PASS", "NOT_APPLICABLE"):
+                failures.append("Baseline compilation: " + " ".join(baseline["diagnostics"]))
+            if not plan["editor_cli"]:
+                failures.append(f"{args.engine} CLI unavailable for editor")
+            if not plan["reviewer_cli"]:
+                failures.append(
+                    f"{args.reviewer_engine or args.engine} CLI unavailable for reviewer"
+                )
+            if failures:
+                raise WorkerError(" | ".join(failures))
+            if args.dry_run:
+                report["status"] = "READY"
+                return print_plan(report)
             history = {
                 "passes_completed": report["passes_completed"],
                 "passes_skipped": report["passes_skipped"],
@@ -375,6 +425,9 @@ def execute(args):
                             + " | ".join(objections + feedback)
                         )
                     repairs += 1
+                    record.setdefault("remediations", []).append(
+                        dict(round=repairs, reasons=objections + feedback)
+                    )
                     current, error = revise(args, original, current, objections + feedback)
                     if not error:
                         break
@@ -387,7 +440,9 @@ def execute(args):
             sem["status"] = "PASS"
             b = baseline
             pdf = Path(stage) / "compiled.pdf"
+            start = monotonic()
             c = compile_project(candidate, entry, args.page_limit, output_pdf=pdf)
+            args.metrics.timings["candidate_build"] = round(monotonic() - start, 4)
             if set(c.get("source_files", [])) - set(current):
                 raise WorkerError(
                     "Build used additional manuscript sources outside the reviewed text"
@@ -424,6 +479,10 @@ def execute(args):
             "REVIEW_REQUIRED" if isinstance(exc, subprocess.TimeoutExpired) else "FAIL"
         )
         report["outstanding_issues"].append(str(exc)[:1500])
+    if args.dry_run:
+        return print_plan(report)
+    report["metrics"] = args.metrics.report()
+    report["metrics"]["review_vetoes"] = sum(r["verdict"] == "REJECT" for r in sem["rounds"])
     if report["status"] != "PASS":
         if (out / "manuscript").exists():
             shutil.rmtree(out / "manuscript")
@@ -446,8 +505,35 @@ def execute(args):
     return {"PASS": 0, "REVIEW_REQUIRED": 2, "FAIL": 1}[report["status"]]
 
 
+def print_plan(report):
+    result = {
+        name: report[name]
+        for name in (
+            "input",
+            "version",
+            "editorial_mode",
+            "backend",
+            "status",
+            "outstanding_issues",
+        )
+    }
+    result.update(report.get("plan", {}))
+    print(json.dumps(result, indent=2))
+    return {"READY": 0, "REVIEW_REQUIRED": 2, "FAIL": 1}[report["status"]]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=VERSION)
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Check local dependencies and print a JSON plan without inference or publishing files",
+    )
+    parser.add_argument(
+        "--rates", type=Path, help="Local model price file (USD per million tokens)"
+    )
+    parser.set_defaults(context_reserve=16000)
     parser.add_argument("input", type=Path, nargs="?")
     parser.add_argument("--mode", choices=["academic", "full", "essay", "light", "audit"])
     parser.add_argument("--engine", choices=["codex", "claude"], default="codex")
@@ -471,7 +557,7 @@ def main():
     parser.add_argument("--verify", type=Path)
     parser.add_argument("--recover", type=Path)
     args = parser.parse_args()
-    for key in ("input", "project_root", "out", "style_sample", "verify", "recover"):
+    for key in ("input", "project_root", "out", "style_sample", "verify", "recover", "rates"):
         value = getattr(args, key)
         if value is not None:
             setattr(args, key, value.expanduser())
@@ -482,6 +568,8 @@ def main():
         parser.error("Recursive invocation refused")
     if sum(bool(x) for x in (args.input, args.verify, args.recover)) != 1:
         parser.error("Specify one action")
+    if args.dry_run and (not args.input or args.in_place):
+        parser.error("--dry-run requires a manuscript and excludes --in-place")
     if args.verify:
         verify(args.verify)
         print("PASS: approved hashes verified")

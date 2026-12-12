@@ -58,3 +58,17 @@ A passed review can leave a strong draft intact. Check `text_outcome` in `report
 Add `--in-place` only when the caller wants the source replaced. In-place mode stages the full candidate, obtains approval, verifies source hashes, and backs up each file to be changed under `OUTPUT/backup/`. Each individual replacement is atomic. The runner locks cooperating in-place runs on the project directory; ordinary author edits are checked by hashes. A group of files does not change atomically for unrelated readers. Keep output and backups until downstream verification completes.
 
 If a hard interruption leaves `in-place-journal.json`, run `python3 "$editor" --recover OUTPUT`. Known old or new versions are restored from verified backup bytes. Unexpected third-party modifications stop recovery for manual reconciliation. For an intentional undo after a completed transaction, use the saved backup files and the paths in `in-place-applied.json`. Restoring or otherwise editing approved files invalidates in-place verification. The default separate-copy mode requires no rollback.
+
+## Planning and measurements
+
+Run the same input and options with `--dry-run` before scheduling a job. It checks the pinned dependencies and CLI executables, stages a temporary copy and performs the baseline build, including bibliography and sandbox checks where applicable. It prints a JSON plan to standard output. It does not authenticate, run a model or create a release directory. READY (0) means local checks succeeded. A normal run and hash verification are still required. Common holds include missing executables, an unsupported TeX fragment or unresolved references. Choose a new output directory even when planning. Use `--version` to identify the runner.
+
+    python3 skills/beautiful-prose/scripts/run.py --dry-run evaluation/fixtures/latex/main.tex
+
+The estimate assumes a first approval, the initial chunk count, a typical map and a diff the size of one input. New chunks, retries and repairs can change call counts. For a planning cost, set explicit model names and supply `--rates rates.json` with your own rates in USD per million tokens. This example uses fictional prices.
+
+    {"example-model":{"input":2,"cached":0.5,"write":2.5,"output":8}}
+
+Planning assumes uncached inputs, 16,000 tokens of CLI overhead per call and 1,000 output tokens per call. Check `report.json` after completion. Its local `metrics` object records worker calls, build times, elapsed seconds, token counts, costs and edit operations. Several editorial passes share a single model request. The phase totals measure each group once. Provider-reported input includes cached reads and cache writes. These subsets must not be added again. Claude's CLI cost estimate takes precedence over supplied rates. An incomplete price or token record leaves the relevant total null. The CLI may omit the served model name, particularly in Codex JSON events. The requested model and reported model remain separate. Use explicit model flags for reproducible selection.
+
+Edit counts refer to individual operations proposed in response batches. Applied operations can be superseded later. Rejected batches contribute to rejected operations. Restorations count repairs that reintroduce a verbatim source span. Inspect the final diff for the net effect. The semantic report records each veto, automated discrepancy and correction request. Worker prompts and raw CLI events are excluded from metrics. The reports, diffs and source copies themselves contain manuscript material.

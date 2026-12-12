@@ -43,6 +43,16 @@ The suite uses fictional manuscripts. Its two blinded model judges assessed twel
 
 [Inspect the original](evaluation/fixtures/latex/sections/measure.tex) · [Rejected candidate](evaluation/results/tex-v5/manuscript/sections/measure.tex) · [Follow-up veto](evaluation/results/tex-v5-followup-review.json) · [Corrected paper](evaluation/results/tex-final/compiled.pdf)
 
+## Plan a run
+
+Check local dependencies, build the original TeX project and estimate model calls before spending any tokens.
+
+```sh
+python3 skills/beautiful-prose/scripts/run.py --dry-run evaluation/fixtures/latex/main.tex
+```
+
+See [planning and measurements](skills/beautiful-prose/references/integration.md#planning-and-measurements) for token counts, per-phase timings and optional cost estimates.
+
 ## Use it in a paper pipeline
 
 The default run preserves the original and writes a separate candidate, diff, and reports. The independent reviewer sees the original, final revision, full diff, and available evidence. Any unresolved veto or unavailable reviewer blocks approval. Check both exit codes before advancing. TeX projects also need a supported TeX engine and build sandbox.

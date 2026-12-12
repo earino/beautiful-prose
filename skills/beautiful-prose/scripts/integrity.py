@@ -400,6 +400,7 @@ def compile_project(
     with tempfile.TemporaryDirectory(prefix="beautiful-prose-tex-") as tmp:
         work = Path(tmp).resolve()
         prefix = _sandbox(work)
+        result["sandbox"] = prefix[0] if prefix else "unavailable"
         if prefix is None:
             return finish(
                 "REVIEW_REQUIRED",
@@ -456,6 +457,7 @@ def compile_project(
                     bib = "biber" if (work / f"{stem}.bcf").is_file() else None
                     if not bib and aux.exists() and "\\bibdata" in aux.read_text(errors="replace"):
                         bib = "bibtex"
+                    result["bibliography"] = bib or "not needed"
                     if bib:
                         tool = shutil.which(bib)
                         if not tool:

@@ -8,6 +8,8 @@ Run the installed Python driver once from the user's working directory. Resolve 
 
     python3 ~/.agents/skills/beautiful-prose/scripts/run.py manuscript.md
 
+For `--dry-run`, pass the option to the same driver and return its JSON plan. READY is a local preflight result only.
+
 The driver owns editing, reporting and approval. Do not edit the manuscript directly, invoke this skill from an editorial worker, publish, or continue polishing the approved copy. Return the status and artifact paths. A review hold is a valid result. Report its specific cause.
 
 Use `--mode academic` for strict scientific editing, `essay` for freer structure and cadence, `light` for local edits, `full` for genre-sensitive full editing, and `audit` for assessment only. Default selection detects scientific writing. Use `--style-sample` for voice, repeat `--evidence` for relevant records, and specify a dedicated `--project-root` for project resources. See [integration](references/integration.md) for all arguments, outputs and recovery. The [editorial procedure](references/editorial.md) defines the pass order and conflict rules. Load the upstream skills only during their respective passes.

@@ -260,6 +260,8 @@ class Gate(unittest.TestCase):
     def test_repair_is_compared_to_original(self):
         run, report = self.run_case("remedy")
         self.assertEqual(report["text_outcome"], "UNCHANGED")
+        self.assertEqual(report["metrics"]["edits"]["restored"], 1)
+        self.assertEqual(report["metrics"]["review_vetoes"], 1)
         self.assertEqual(report["status"], "PASS", report)
         reviews = [r for r in self.calls() if "review" in r["role"]]
         self.assertEqual(len(reviews), 2)
@@ -351,6 +353,41 @@ class Gate(unittest.TestCase):
         for name in ("a.md", "b.md"):
             self.assertEqual((self.project / name).read_text(), "Before " + name)
         self.assertFalse((self.output / "in-place-journal.json").exists())
+
+    def test_plan_never_calls_models_or_writes_outputs(self):
+        rates = self.base / "rates.json"
+        rates.write_text('{"tiny":{"input":1,"output":2}}')
+        trial = subprocess.run(
+            self.command() + ["--dry-run", "--rates", str(rates), "--model", "tiny"],
+            env=self.env("accept"),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        plan = json.loads(trial.stdout)
+        self.assertEqual(plan["status"], "READY")
+        self.assertGreater(plan["estimated_cost_usd"], 0)
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.calls(), [])
+        run, report = self.run_case("accept")
+        metrics = report["metrics"]
+        self.assertEqual(metrics["call_count"], plan["estimated_calls"])
+        self.assertEqual(metrics["call_count"], len(self.calls()))
+        self.assertEqual(metrics["edits"]["applied"], 1)
+        self.assertIsNone(metrics["totals"]["input_tokens"])
+        self.assertNotIn(SECRET, json.dumps(metrics))
+        self.assertEqual(metrics["phases"]["independent review"]["calls"], 1)
+
+    def test_failing_dry_run_is_machine_readable(self):
+        self.input = self.project / "missing.tex"
+        self.input.write_text("A fragment.")
+        trial = subprocess.run(
+            self.command() + ["--dry-run"], env=self.env("accept"), capture_output=True, text=True
+        )
+        self.assertEqual(trial.returncode, 2)
+        self.assertEqual(json.loads(trial.stdout)["build_status"], "REVIEW_REQUIRED")
+        self.assertEqual(self.calls(), [])
+        self.assertFalse(self.output.exists())
 
     def test_missing_tex_before_inference(self):
         self.input = self.project / "paper.TEX"
