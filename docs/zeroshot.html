@@ -29,7 +29,7 @@ article .label{display:block;margin:10px 0;color:var(--red)}
 #again{text-decoration:underline}
 @media(max-width:720px){.boxes{grid-template-columns:1fr}.wrap{padding-block:2rem}.copy{font-size:17px}}
 </style>
-<header><nav><a class="brand" href="index.html">Beautiful <i>Prose</i></a><span class="label">Zeroshot · Field test 01</span></nav></header>
+<header><nav><a class="brand" href="index.html">Beautiful <i>Prose</i></a><span class="label">Native Zeroshot · Field test 01</span></nav></header>
 <main>
 <section class="wrap">
 <div class="route label">90% on time<i></i>Last bus cut<i></i>100% on time</div>
@@ -44,8 +44,8 @@ article .label{display:block;margin:10px 0;color:var(--red)}
 <div hidden id="results">
 <aside tabindex="-1" id="vote"><h3 class="deck" id="winner"></h3><p id="reason"></p><button id="again">Read blind again</button></aside>
 <div class="boxes" id="finals"></div>
-<p>The vote picked a starting point. The final editor changed the explanation again. Here’s where two readers disagreed.</p>
-<aside><b>Scientific reviewer · approved</b><p id="meaning"></p><br><b>Reader’s reservation · advisory</b><p id="reservation"></p></aside>
+<p>The final editor added a sentence about how the rate was calculated. The scientific reviewer checked that claim. Another reader wanted more evidence.</p>
+<aside><b>Scientific reviewer · approved</b><p id="meaning"></p><br><b>Reader’s question · advisory</b><p id="reservation"></p></aside>
 </div>
 </section>
 <section id="trap">
@@ -54,18 +54,26 @@ article .label{display:block;margin:10px 0;color:var(--red)}
 <p>We gave a fresh reviewer a draft with one sentence deliberately changed. Both percentages stayed the same.</p>
 <p class="copy" id="old"></p><strong class="label">Replaced with</strong><p id="bad" class="deck"></p>
 <button id="check">Did the reviewer catch it?</button>
-<div id="objection" hidden tabindex="-1"><strong>Automated checks passed. The scientific reviewer rejected the edit.</strong><p id="why"></p></div>
+<div id="objection" hidden tabindex="-1"><strong>Automated checks passed. The scientific reviewer rejected the edit.</strong><p id="why"></p>
+<button id="follow">Follow a repair through the graph</button>
+<div id="loop" hidden tabindex="-1">
+<p>In a second test on a shorter draft, we instructed only the final editor to introduce that false claim.</p>
+<strong class="label">First review · rejected</strong><p id="veto"></p>
+<strong class="label">Repair · exact restoration</strong><p class="copy" id="restored"></p>
+<strong class="label">Fresh review · approved</strong><p id="rerun"></p>
+<details><summary>View the recorded steps</summary><p id="steps"></p></details>
+</div></div>
 </section>
 <section class="rule"><h2>Behind the vote</h2>
-<p>These are recorded Codex runs on one invented example. No live calls, tracking or vote collection. The two workflows used different amounts of computation. One run cannot establish which writes better.</p>
-<details><summary>What happened on the first attempt?</summary><p>The three editors made similar choices. We gave them more specific instructions for the second run shown above. The first run ended this way.</p><article class="copy" id="first"></article></details>
+<p>These are recorded native Zeroshot runs with Codex on one invented example. No live calls, tracking or vote collection. The two workflows used different amounts of computation. One run cannot establish which writes better.</p>
+<details><summary>Which steps did Zeroshot run?</summary><p>Each editor and reviewer ran in a fresh session. The three competing editors ran in parallel. The scientific reviewer and voice reviewer each had a veto.</p><article id="trace"></article></details>
 <details><summary>Calls, time and input tokens</summary><div id="costs"></div></details>
-<details><summary>Approval record for the second competition</summary><p id="receipt"></p></details>
+<details><summary>Approval record for the competition</summary><p id="receipt"></p></details>
 </section></main>
 <script src="last-bus.js"></script>
 <script>
 const el=id=>document.getElementById(id);
-const {live2:run,standard,challenge}=runs, vote=run.contest;
+const {competition:run,standard,challenge,repair}=runs, vote=run.contest;
 function add(parent,tag,cls,text){
  const node=document.createElement(tag);node.className=cls;node.textContent=text;parent.append(node);return node
 }
@@ -99,9 +107,16 @@ el('reservation').textContent=run.review.reader[1];
 el('old').textContent=challenge.old;el('bad').textContent=challenge.new;
 el('why').textContent=challenge.fidelity.objections.join(' ');
 el('check').onclick=()=>{el('check').hidden=true;el('objection').hidden=false;el('objection').focus()};
-el('first').textContent=runs.live1.text;
-for(const [label,r] of [['Standard',standard],['First competition',runs.live1],['Second competition',run]]){
- add(el('costs'),'p','',label+' · '+r.calls+' calls · '+r.seconds.toFixed(1)+' seconds · '+r.tokens.toLocaleString('en-US')+' input tokens including cache reads')
+el('trace').textContent=run.nodes.join(' → ');
+el('follow').onclick=()=>{
+ el('veto').textContent=repair.rounds[0].objections.join(' ');
+ el('restored').textContent=repair.restored;
+ el('rerun').textContent='The repair restored the original text exactly. A new reviewer checked it against the original in the same Zeroshot run.';
+ el('steps').textContent=repair.nodes.join(' → ');
+ el('follow').hidden=true;el('loop').hidden=false;el('loop').focus()
+};
+for(const [label,r] of [['Standard',standard],['Competition',run]]){
+ add(el('costs'),'p','',label+' · '+r.calls+' calls · '+r.seconds.toFixed(1)+' seconds · '+r.tokens.toLocaleString('en-US')+' input tokens reported by Zeroshot')
 }
 el('receipt').textContent='Zeroshot 17.8.0 · Fidelity '+run.review.verdict+' · Voice '+run.review.voice.verdict+' · '+run.review.programmatic_discrepancies.length+' protected-content discrepancies. Approved tree SHA-256 '+run.review.candidate_sha256;
 </script>

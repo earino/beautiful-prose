@@ -22,7 +22,9 @@ We used GPT-6.3 Astra for both the single-prompt edit and the selected Beautiful
 
 A bus operator cuts the last bus of the night. On-time arrivals rise from 90% to 100%. Some people can no longer get home. Which part would you tell the reader first?
 
-[Try the local Zeroshot demo](evaluation/zeroshot/README.md). Three editors try the same paragraph. A fourth reader picks from four anonymous versions, including the original. You can compare the approved drafts and see what happened when we changed one fact without touching a number. [Zeroshot is optional](skills/beautiful-prose/references/integration.md#zeroshot).
+[Try the local Zeroshot demo](evaluation/zeroshot/README.md). Three editors try the same paragraph. A fourth reader picks from four anonymous versions, including the original. You can compare the approved drafts and see what happened when we changed one fact without touching a number.
+
+[The optional native Zeroshot backend](skills/beautiful-prose/references/integration.md#zeroshot) runs the editors and reviewers in one graph. You can give Claude the expressive edit and Codex the scientific review. A veto routes the draft to a repair agent. A fresh reviewer compares the result with the original. Zeroshot can retain manuscript text in local history. The default Python backend still works independently.
 
 ## Install
 
@@ -58,7 +60,7 @@ The suite uses fictional manuscripts. Its two blinded model judges assessed twel
 
 ## Editing a long manuscript
 
-A definition buried in the last chapter can move to the first, even when the chapters live in different files. The editor proposes moves by paragraph ID. The driver checks that each source paragraph occurs exactly once after the move. You can inspect the moves in the report and compare the finished drafts in the diff.
+With the default Python backend, a definition buried in the last chapter can move to the first, even when the chapters live in different files. The editor proposes moves by paragraph ID. The driver checks that each source paragraph occurs exactly once after the move. You can inspect the moves in the report and compare the finished drafts in the diff.
 
 The final reviewer needs room for both versions, the diff and the evidence. Run the planner first to see the estimated headroom. [File selection, paragraph moves and context limits](skills/beautiful-prose/references/integration.md#whole-document-editing-in-v040)
 

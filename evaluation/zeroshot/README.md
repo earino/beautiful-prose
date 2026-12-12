@@ -6,29 +6,32 @@ We wrote [a fictional example](buses.md) in which a bus operator can achieve per
 
 ## Recorded runs
 
-All three edits used Codex with the CLI default model and The Open Engine Company’s Zeroshot 17.8.0. Codex did not report a model ID. The [recorded outputs](../../docs/last-bus.js) include the blind options, selection, final text and independent reviews. They omit local paths and run identifiers.
+We ran both workflows with The Open Engine Company’s Zeroshot 17.8.0 and native Codex agents using GPT-6.3 Astra. The [recorded outputs](../../docs/last-bus.js) include the observed steps, blind options, selection, final text and independent reviews. They omit local paths and run identifiers.
 
-| Academic edit | Calls | Wall seconds | Input tokens including cache reads |
+| Academic edit | Agent executions | Wall seconds | Native input tokens |
 | --- | ---: | ---: | ---: |
-| Standard | 5 | 57.6 | 102,966 |
-| First competition | 11 | 63.1 | 267,241 |
-| Second competition | 11 | 61.5 | 267,415 |
+| Standard | 5 | 48.9 | 87,772 |
+| Competition | 11 | 58.9 | 232,660 |
 
-In the first competition, three editors produced very similar openings. We revised their instructions before the second run. One editor now leads with the finding. Another explains the mechanism step by step. The third aims for a minimal edit. The first run and the standard run used earlier development builds. Timing includes concurrent work and variable service latency. These runs cannot establish a speed or quality advantage.
+The blind selector chose the version that opens with the surprising result. The final editor added an explanation of how removing a bus changes the calculation. An advisory reader wanted the number of scheduled buses. The source gave no such count, so the draft leaves it out.
 
-The second selector preferred the explanation of the denominator. The final editor changed that explanation. The scientific reviewer found it faithful. The advisory reader found it repetitive. A reader who prefers the shorter standard edit has a good reason to keep it.
+We ran two separate checks of scientific fidelity.
 
-We then changed one factual statement in the original while preserving every number. The deterministic checks found no discrepancy. A fresh Codex reviewer rejected the edit because it reversed the result. This separate challenge tests detection on one example. It does not estimate a detection rate.
+1. We changed one factual statement in the original while preserving every number. The deterministic checks found no discrepancy. The native scientific verifier rejected the edit.
+2. On a shorter draft, we told the final agent to make the same false claim. We gave the reviewer no warning. Zeroshot routed the rejection to a repair agent. It restored the original exactly. A fresh reviewer approved it within the same graph.
+
+These are selected development runs. We also exercised mixed providers and earlier graph designs while debugging. Native input token counts come from Zeroshot’s terminal receipts. The workflows used unequal computation. This one fictional study cannot establish a quality advantage, speed advantage or error detection rate.
 
 ## Repeat locally
 
-With the [optional backend installed](../../skills/beautiful-prose/references/integration.md#zeroshot), run from the project root. Each command uses a new output directory or prints a verdict. The challenge exits unsuccessfully if the expected veto is missing. The two edits and the challenge make live model calls.
+With the [optional backend installed](../../skills/beautiful-prose/references/integration.md#zeroshot), run from the project root. Choose new output directories when repeating the edits. The challenge exits unsuccessfully if the expected veto is missing. The edits and both challenges make live model calls.
 
 ```sh
 python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md --mode academic --backend zeroshot --out /tmp/last-bus-standard
 python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md --mode academic --backend zeroshot --topology competition --out /tmp/last-bus-contest
 python3 skills/beautiful-prose/scripts/run.py --verify /tmp/last-bus-contest
 python3 evaluation/zeroshot/challenge.py
+python3 evaluation/zeroshot/challenge.py --repair
 ```
 
 Verification runs offline. Model output, timing and letter assignments can vary. A new run leaves the recorded example unchanged.
