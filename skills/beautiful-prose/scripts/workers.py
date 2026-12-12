@@ -186,9 +186,7 @@ def call(engine, role, instruction, packet, timeout, model=None):
                     raise ValueError("No structured verdict")
                 return envelope["structured_output"]
             except (ValueError, TypeError, AttributeError) as exc:
-                raise WorkerError(
-                    "Claude returned no valid structured verdict"
-                ) from exc
+                raise WorkerError("Claude returned no valid structured verdict") from exc
         raw = raw.strip()
         if raw.startswith("```json") and raw.endswith("```"):
             raw = raw[7:-3].strip()
@@ -206,9 +204,7 @@ def technique(name, reference="SKILL.md"):
 
 
 def strings(value, label):
-    if not isinstance(value, list) or not all(
-        isinstance(s, str) and s.strip() for s in value
-    ):
+    if not isinstance(value, list) or not all(isinstance(s, str) and s.strip() for s in value):
         raise WorkerError(f"Missing or malformed {label}")
     return value
 
@@ -217,6 +213,7 @@ def apply_edits(text, result):
     edits = result.get("edits")
     if not isinstance(edits, list):
         raise WorkerError("Missing edits array")
+    spans = []
     for item in edits:
         if (
             not isinstance(item, dict)
@@ -225,10 +222,18 @@ def apply_edits(text, result):
         ):
             raise WorkerError("Malformed edit operation")
         old, new = item["old"], item["new"]
-        if not old or not isinstance(new, str) or text.count(old) != 1:
+        start = text.find(old)
+        if not old or start < 0 or text.find(old, start + 1) >= 0:
             raise WorkerError("An edit did not identify one exact original passage")
-        text = text.replace(old, new, 1)
-    return text
+        spans.append((start, start + len(old), new))
+    parts = []
+    cursor = 0
+    for start, end, new in sorted(spans):
+        if start < cursor:
+            raise WorkerError("Overlapping edits in the original passage")
+        parts.extend([text[cursor:start], new])
+        cursor = end
+    return "".join(parts) + text[cursor:]
 
 
 def sections(text, limit=18000):
@@ -243,7 +248,8 @@ def sections(text, limit=18000):
         buf += p
     if buf:
         parts.append(buf)
-    assert "".join(parts) == text
+    if "".join(parts) != text:
+        raise WorkerError("Section split failed to preserve source text")
     return parts or [""]
 
 
@@ -346,8 +352,7 @@ For many sections keep a global map covering every section, including the conclu
     if len(original) > 1 or any(len(sections(t)) > 1 for t in original.values()):
         final = ask(
             "document reader",
-            rules
-            + " Read the assembled final version in order with the original. Complete "
+            rules + " Read the assembled final version in order with the original. Complete "
             "pass 9 across file and chunk boundaries. Inspect section handoffs, duplicated "
             "explanations and displaced qualifications. Make only necessary final changes, "
             "respecting light mode. At the top level return files and changes. Under files put "
@@ -365,7 +370,5 @@ For many sections keep a global map covering every section, including the conclu
             raise WorkerError("Invalid whole-document reader response")
         for path, edits in files.items():
             current[path] = apply_edits(current[path], edits)
-        history["changes"].extend(
-            strings(final.get("changes"), "whole-document changes")
-        )
+        history["changes"].extend(strings(final.get("changes"), "whole-document changes"))
     return current

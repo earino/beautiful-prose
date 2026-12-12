@@ -116,9 +116,7 @@ def editable(root, entry, extra):
             return
         for line in result[name].splitlines():
             line = re.split(r"(?<!\\)%", line, 1)[0]
-            for target in re.findall(
-                r"\\(?:input|include|subfile)\s*\{([^{}]+)\}", line
-            ):
+            for target in re.findall(r"\\(?:input|include|subfile)\s*\{([^{}]+)\}", line):
                 if "\\" in target:
                     continue
                 t = Path(target)
@@ -152,9 +150,7 @@ def difference(original, edited):
         )
         for line in lines:
             pieces.append(
-                line
-                if line.endswith("\n")
-                else line + "\n\\ No newline at end of file\n"
+                line if line.endswith("\n") else line + "\n\\ No newline at end of file\n"
             )
         for idx, line in enumerate(x for x in lines if x.startswith("@@ ")):
             hunks[f"{name}#{idx + 1}"] = line.strip()
@@ -172,9 +168,7 @@ def recover(out):
             or not target.is_relative_to(root)
             or digest(target) not in pair
         ):
-            raise ValueError(
-                f"Concurrent or external edit; recover manually from backup: {target}"
-            )
+            raise ValueError(f"Concurrent or external edit; recover manually from backup: {target}")
         if digest(out / "backup" / name) != pair[0]:
             raise ValueError("Backup hash mismatch")
     for name in data["files"]:
@@ -184,9 +178,7 @@ def recover(out):
 
 
 def install_in_place(root, out, initial, approved):
-    changes = {
-        k: [initial[k], approved[k]] for k in initial if initial[k] != approved[k]
-    }
+    changes = {k: [initial[k], approved[k]] for k in initial if initial[k] != approved[k]}
     if not changes:
         return
     for k in changes:

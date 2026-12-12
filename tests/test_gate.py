@@ -4,6 +4,7 @@
 The CLI stand-in runs in a separate process for each call. These cases test
 veto handling, byte seals, backups and incomplete runs, not editorial quality.
 """
+
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ import sys
 import tempfile
 import time
 import unittest
+from fixture import bundle, install
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "skills/beautiful-prose/scripts/run.py"
@@ -24,12 +26,15 @@ SECRET = "editor-rationale-marker"
 
 def review_reply(case, packet):
     reject = case == "reject" or (case == "remedy" and packet["final"]["paper.md"] != ORIGINAL)
-    if case == "missing-coverage":packet["hunk_ids"]={}
-    return {"verdict":"REJECT" if reject else "APPROVE",
-            "inventory":["The original draft counted samples."],
-            "checks":{key:"Same action, actor and evidential scope." for key in packet["hunk_ids"]},
-            "objections":["paper.md: restore the original wording before approval."] if reject else [],
-            "pre_existing":[]}
+    if case == "missing-coverage":
+        packet["hunk_ids"] = {}
+    return {
+        "verdict": "REJECT" if reject else "APPROVE",
+        "inventory": ["The original draft counted samples."],
+        "checks": {key: "Same action, actor and evidential scope." for key in packet["hunk_ids"]},
+        "objections": ["paper.md: restore the original wording before approval."] if reject else [],
+        "pre_existing": [],
+    }
 
 
 def remediation_reply(packet):
@@ -42,37 +47,60 @@ def remediation_reply(packet):
             edit = {"old": "nonexistent passage", "new": "https://example.org/"}
         return {"files": {"paper.md": {"edits": [edit]}}}
     # Simulate an editor which does not resolve a specific objection.
-    if os.environ["BP_TEST_CASE"]=="remedy":
-        return {"files":{"paper.md":{"edits":[{"old":EDIT.strip(),"new":ORIGINAL.strip()}]}}}
-    return {"files":{}}
+    if os.environ["BP_TEST_CASE"] == "remedy":
+        return {"files": {"paper.md": {"edits": [{"old": EDIT.strip(), "new": ORIGINAL.strip()}]}}}
+    return {"files": {}}
 
 
 def fake_codex():
     args = sys.argv[1:]
     prompt = sys.stdin.read()
-    role = prompt.split(". Return one JSON",1)[0].split("You are the ",1)[1]
-    packet = json.loads(prompt.split("\nINPUT PACKET\n",1)[1])
+    role = prompt.split(". Return one JSON", 1)[0].split("You are the ", 1)[1]
+    packet = json.loads(prompt.split("\nINPUT PACKET\n", 1)[1])
     case = os.environ["BP_TEST_CASE"]
     trace = Path(os.environ["BP_TEST_TRACE"])
     with trace.open("a") as f:
-        print(json.dumps({"role":role, "prompt":prompt, "packet":packet, "pid":os.getpid()}),file=f)
+        print(
+            json.dumps({"role": role, "prompt": prompt, "packet": packet, "pid": os.getpid()}),
+            file=f,
+        )
     if role == "document editor":
-        data={"map":SECRET,"claims":["The draft counted samples."],"issues":[],"observations":[SECRET]}
+        data = {
+            "map": SECRET,
+            "claims": ["The draft counted samples."],
+            "issues": [],
+            "observations": [SECRET],
+        }
     elif role == "section editor":
-        edits = [{"old": ORIGINAL.strip(), "new": EDIT.strip()}] if ORIGINAL.strip() in packet["chunk"] else []
-        if edits and case == "invariant":edits[0]["new"] = "The draft counted 7 samples."
+        edits = (
+            [{"old": ORIGINAL.strip(), "new": EDIT.strip()}]
+            if ORIGINAL.strip() in packet["chunk"]
+            else []
+        )
+        if edits and case == "invariant":
+            edits[0]["new"] = "The draft counted 7 samples."
         if edits and case in ("repair-link", "always-ambiguous", "changed-url"):
-            replacement = "https://example.net/" if case == "changed-url" else "[project](https://example.org/)"
+            replacement = (
+                "https://example.net/"
+                if case == "changed-url"
+                else "[project](https://example.org/)"
+            )
             edits.append({"old": "https://example.org/", "new": replacement})
-        data={"edits": edits, "changes":[SECRET] if edits else []}
+        data = {"edits": edits, "changes": [SECRET] if edits else []}
     elif "review" in role:
-        if case=="offline": sys.exit(12)
-        if case=="interrupt": time.sleep(120)
-        if case=="source-change": Path(os.environ["BP_TEST_INPUT"]).write_text("Concurrent author revision.\n")
-        data = review_reply(case,packet)
+        if case == "truncated":
+            Path(args[args.index("-o") + 1]).write_text('{"verdict":')
+            return
+        if case == "offline":
+            sys.exit(12)
+        if case == "interrupt":
+            time.sleep(120)
+        if case == "source-change":
+            Path(os.environ["BP_TEST_INPUT"]).write_text("Concurrent author revision.\n")
+        data = review_reply(case, packet)
     else:
-        data=remediation_reply(packet)
-    Path(args[args.index("-o")+1]).write_text(json.dumps(data))
+        data = remediation_reply(packet)
+    Path(args[args.index("-o") + 1]).write_text(json.dumps(data))
 
 
 class Gate(unittest.TestCase):
@@ -80,36 +108,69 @@ class Gate(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name).resolve()
-        self.project=self.base/"source"
+        self.home = self.base / "home"
+        checkout = self.base / "checkout"
+        bundle(checkout)
+        install(checkout, self.home)
+        self.script = checkout / "skills/beautiful-prose/scripts/run.py"
+        self.project = self.base / "source"
         self.project.mkdir()
-        self.input=self.project/"paper.md"
+        self.input = self.project / "paper.md"
         self.input.write_text(ORIGINAL)
-        self.output=self.base/"run"
-        self.fake_dir = self.base/"bin"
+        self.output = self.base / "run"
+        self.fake_dir = self.base / "bin"
         self.fake_dir.mkdir()
-        fake = self.fake_dir/"codex"
+        fake = self.fake_dir / "codex"
         fake.write_text(Path(__file__).read_text())
+        shutil.copyfile(ROOT / "tests/fixture.py", self.fake_dir / "fixture.py")
         fake.chmod(0o700)
-        self.trace=self.base/"calls.jsonl"
+        self.trace = self.base / "calls.jsonl"
 
-    def env(self,case):
-        return dict(os.environ,PATH=str(self.fake_dir)+os.pathsep+os.environ.get("PATH",""),
-                    BP_TEST_CASE=case,BP_TEST_TRACE=str(self.trace),BP_TEST_INPUT=str(self.input))
+    def env(self, case):
+        return dict(
+            os.environ,
+            HOME=str(self.home),
+            PATH=str(self.fake_dir) + os.pathsep + os.environ.get("PATH", ""),
+            BP_TEST_CASE=case,
+            BP_TEST_TRACE=str(self.trace),
+            BP_TEST_INPUT=str(self.input),
+        )
 
     def command(self):
-        return [sys.executable,str(SCRIPT),str(self.input),"--mode","light","--out",str(self.output)]
+        return [
+            sys.executable,
+            str(self.script),
+            str(self.input),
+            "--mode",
+            "light",
+            "--out",
+            str(self.output),
+        ]
 
-    def run_case(self,case,*extra_args):
-        run=subprocess.run(self.command()+list(extra_args),env=self.env(case),capture_output=True,text=True,timeout=35)
-        self.assertTrue((self.output/"report.json").is_file(),run.stdout+run.stderr)
-        return run,json.loads((self.output/"report.json").read_text())
+    def run_case(self, case, *extra_args):
+        run = subprocess.run(
+            self.command() + list(extra_args),
+            env=self.env(case),
+            capture_output=True,
+            text=True,
+            timeout=35,
+        )
+        self.assertTrue((self.output / "report.json").is_file(), run.stdout + run.stderr)
+        return run, json.loads((self.output / "report.json").read_text())
 
     def calls(self):
-        if not self.trace.exists(): return []
+        if not self.trace.exists():
+            return []
         return [json.loads(line) for line in self.trace.read_text().splitlines()]
 
     def verify(self):
-        return subprocess.run([sys.executable,str(SCRIPT),"--verify",str(self.output)],env=self.env("verify"),capture_output=True,text=True,timeout=10)
+        return subprocess.run(
+            [sys.executable, str(self.script), "--verify", str(self.output)],
+            env=self.env("verify"),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
 
     def test_link_repair_keeps_other_edits_and_rechecks_final_text(self):
         self.input.write_text(ORIGINAL + "https://example.org/\n")
@@ -139,102 +200,121 @@ class Gate(unittest.TestCase):
         self.assertIn("bare URL", str(report["outstanding_issues"]))
 
     def test_reviewer_unavailable_blocks_publication(self):
-        run,report=self.run_case("offline","--in-place")
-        self.assertEqual(report["status"],"REVIEW_REQUIRED",report)
-        self.assertNotEqual(run.returncode,0)
-        self.assertEqual(self.input.read_text(),ORIGINAL)
-        self.assertNotEqual(self.verify().returncode,0)
+        run, report = self.run_case("offline", "--in-place")
+        self.assertEqual(report["status"], "REVIEW_REQUIRED", report)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(self.input.read_text(), ORIGINAL)
+        self.assertNotEqual(self.verify().returncode, 0)
 
     def test_reviewer_sees_original_diff_evidence_only(self):
-        ev=self.base/"observations.txt"; ev.write_text("Primary evidence is the original sample register.")
-        run,report=self.run_case("accept","--evidence",str(ev))
-        self.assertEqual(report["status"],"PASS",report)
-        self.assertEqual(run.returncode,0)
-        reviewers=[r for r in self.calls() if "review" in r["role"]]
-        self.assertEqual(len(reviewers),1)
-        p=reviewers[0]['prompt']
-        for expected in [ORIGINAL.strip(),EDIT.strip(),"-"+ORIGINAL.strip(),"+"+EDIT.strip(),"original sample register"]:
-            self.assertIn(expected,p)
-        self.assertNotIn(SECRET,p)
-        self.assertEqual(len({r['pid'] for r in self.calls()}),len(self.calls()))
-        self.assertEqual(self.input.read_text(),ORIGINAL)
-        self.assertEqual((self.output/"manuscript/paper.md").read_text(),EDIT)
+        ev = self.base / "observations.txt"
+        ev.write_text("Primary evidence is the original sample register.")
+        run, report = self.run_case("accept", "--evidence", str(ev))
+        self.assertEqual(report["status"], "PASS", report)
+        self.assertEqual(run.returncode, 0)
+        reviewers = [r for r in self.calls() if "review" in r["role"]]
+        self.assertEqual(len(reviewers), 1)
+        p = reviewers[0]["prompt"]
+        for expected in [
+            ORIGINAL.strip(),
+            EDIT.strip(),
+            "-" + ORIGINAL.strip(),
+            "+" + EDIT.strip(),
+            "original sample register",
+        ]:
+            self.assertIn(expected, p)
+        self.assertNotIn(SECRET, p)
+        self.assertEqual(len({r["pid"] for r in self.calls()}), len(self.calls()))
+        self.assertEqual(self.input.read_text(), ORIGINAL)
+        self.assertEqual((self.output / "manuscript/paper.md").read_text(), EDIT)
 
     def test_nonapproval_cannot_modify_in_place(self):
-        run,report=self.run_case("reject","--in-place")
-        self.assertEqual(report["status"],"REVIEW_REQUIRED",report)
-        self.assertEqual(self.input.read_text(),ORIGINAL)
-        rejects=[r for r in self.calls() if "review" in r["role"]]
-        self.assertEqual(len(rejects),4)
+        run, report = self.run_case("reject", "--in-place")
+        self.assertEqual(report["status"], "REVIEW_REQUIRED", report)
+        self.assertEqual(self.input.read_text(), ORIGINAL)
+        rejects = [r for r in self.calls() if "review" in r["role"]]
+        self.assertEqual(len(rejects), 4)
         for r in rejects:
-            self.assertIn(ORIGINAL.strip(),r["prompt"])
-            self.assertNotIn(SECRET,r["prompt"])
-        self.assertNotEqual(self.verify().returncode,0)
+            self.assertIn(ORIGINAL.strip(), r["prompt"])
+            self.assertNotIn(SECRET, r["prompt"])
+        self.assertNotEqual(self.verify().returncode, 0)
 
     def test_incomplete_reviewer_coverage_holds(self):
-        run,report=self.run_case("missing-coverage")
-        self.assertEqual(report["status"],"REVIEW_REQUIRED",report)
-        self.assertFalse((self.output/"manuscript").exists())
+        run, report = self.run_case("missing-coverage")
+        self.assertEqual(report["status"], "REVIEW_REQUIRED", report)
+        self.assertFalse((self.output / "manuscript").exists())
 
     def test_programmatic_discrepancy_blocks_even_approved_edits(self):
-        run,report=self.run_case("invariant","--in-place")
-        self.assertEqual(report["status"],"REVIEW_REQUIRED",report)
-        self.assertEqual(self.input.read_text(),ORIGINAL)
-        record=json.loads((self.output/"semantic-verification.json").read_text())
-        self.assertEqual(len(record["rounds"]),4)
-        self.assertTrue(all(r["verdict"]=="APPROVE" and r["programmatic_discrepancies"] for r in record["rounds"]))
+        run, report = self.run_case("invariant", "--in-place")
+        self.assertEqual(report["status"], "REVIEW_REQUIRED", report)
+        self.assertEqual(self.input.read_text(), ORIGINAL)
+        record = json.loads((self.output / "semantic-verification.json").read_text())
+        self.assertEqual(len(record["rounds"]), 4)
+        self.assertTrue(
+            all(
+                r["verdict"] == "APPROVE" and r["programmatic_discrepancies"]
+                for r in record["rounds"]
+            )
+        )
 
     def test_repair_is_compared_to_original(self):
-        run,report=self.run_case("remedy")
+        run, report = self.run_case("remedy")
         self.assertEqual(report["text_outcome"], "UNCHANGED")
-        self.assertEqual(report["status"],"PASS",report)
-        reviews=[r for r in self.calls() if "review" in r["role"]]
-        self.assertEqual(len(reviews),2)
-        self.assertEqual(reviews[0]["packet"]["original"],reviews[1]["packet"]["original"])
-        self.assertEqual(reviews[1]["packet"]["final"],reviews[0]["packet"]["original"])
-        self.assertEqual((self.output/"manuscript/paper.md").read_text(),ORIGINAL)
+        self.assertEqual(report["status"], "PASS", report)
+        reviews = [r for r in self.calls() if "review" in r["role"]]
+        self.assertEqual(len(reviews), 2)
+        self.assertEqual(reviews[0]["packet"]["original"], reviews[1]["packet"]["original"])
+        self.assertEqual(reviews[1]["packet"]["final"], reviews[0]["packet"]["original"])
+        self.assertEqual((self.output / "manuscript/paper.md").read_text(), ORIGINAL)
 
     def test_concurrent_author_change_is_preserved(self):
-        run,report=self.run_case("source-change","--in-place")
-        self.assertEqual(report["status"],"REVIEW_REQUIRED",report)
-        self.assertEqual(self.input.read_text(),"Concurrent author revision.\n")
-        self.assertFalse((self.output/"manuscript").exists())
+        run, report = self.run_case("source-change", "--in-place")
+        self.assertEqual(report["status"], "REVIEW_REQUIRED", report)
+        self.assertEqual(self.input.read_text(), "Concurrent author revision.\n")
+        self.assertFalse((self.output / "manuscript").exists())
 
     def test_in_place_backup_and_hash(self):
-        run,report=self.run_case("accept","--in-place")
-        self.assertEqual(report["status"],"PASS",report)
-        self.assertEqual(self.input.read_text(),EDIT)
-        self.assertEqual((self.output/"backup/paper.md").read_text(),ORIGINAL)
-        self.assertEqual(self.verify().returncode,0)
+        run, report = self.run_case("accept", "--in-place")
+        self.assertEqual(report["status"], "PASS", report)
+        self.assertEqual(self.input.read_text(), EDIT)
+        self.assertEqual((self.output / "backup/paper.md").read_text(), ORIGINAL)
+        self.assertEqual(self.verify().returncode, 0)
         self.input.write_text(ORIGINAL)
-        self.assertNotEqual(self.verify().returncode,0)
+        self.assertNotEqual(self.verify().returncode, 0)
 
     def test_published_bytes_cannot_change(self):
-        run,report=self.run_case("accept")
-        self.assertEqual(report["status"],"PASS",report)
-        self.assertEqual(self.verify().returncode,0)
-        edited=self.output/"manuscript/paper.md"
+        run, report = self.run_case("accept")
+        self.assertEqual(report["status"], "PASS", report)
+        self.assertEqual(self.verify().returncode, 0)
+        edited = self.output / "manuscript/paper.md"
         edited.write_text("New text after approval.\n")
-        self.assertNotEqual(self.verify().returncode,0)
+        self.assertNotEqual(self.verify().returncode, 0)
         edited.unlink()
-        self.assertNotEqual(self.verify().returncode,0)
+        self.assertNotEqual(self.verify().returncode, 0)
 
     def test_missing_verification_artifact(self):
-        run,report=self.run_case("accept")
-        self.assertEqual(report["status"],"PASS",report)
-        for name in ("changes.diff","semantic-verification.json","report.json","compilation.json","editorial-report.md"):
-            artifact=self.output/name
-            saved=artifact.read_bytes()
+        run, report = self.run_case("accept")
+        self.assertEqual(report["status"], "PASS", report)
+        for name in (
+            "changes.diff",
+            "semantic-verification.json",
+            "report.json",
+            "compilation.json",
+            "editorial-report.md",
+        ):
+            artifact = self.output / name
+            saved = artifact.read_bytes()
             artifact.unlink()
             with self.subTest(name=name):
-                self.assertNotEqual(self.verify().returncode,0)
+                self.assertNotEqual(self.verify().returncode, 0)
             artifact.write_bytes(saved)
 
     def test_killed_mid_in_place_commit_recovers_both_files(self):
         # Abrupt termination after one durable replacement exercises the journal
         # rather than normal exception cleanup. The input is a disposable fixture.
         import textwrap
-        helper=textwrap.dedent("""
+
+        helper = textwrap.dedent("""
             import os, sys
             from pathlib import Path
             sys.path.insert(0,sys.argv[1])
@@ -255,36 +335,89 @@ class Gate(unittest.TestCase):
             project.atomic=stop_after_first
             project.install_in_place(root,out,initial,approved)
         """)
-        trial=subprocess.run([sys.executable,'-c',helper,str(SCRIPT.parent),str(self.project),str(self.output)])
-        self.assertEqual(trial.returncode,73)
-        self.assertEqual((self.project/'a.md').read_text(),'After a.md')
-        self.assertEqual((self.project/'b.md').read_text(),'Before b.md')
-        self.assertTrue((self.output/'in-place-journal.json').is_file())
-        repair=subprocess.run([sys.executable,str(SCRIPT),'--recover',str(self.output)],capture_output=True,text=True)
-        self.assertEqual(repair.returncode,0,repair.stderr)
-        for name in ('a.md','b.md'):
-            self.assertEqual((self.project/name).read_text(),'Before '+name)
-        self.assertFalse((self.output/'in-place-journal.json').exists())
+        trial = subprocess.run(
+            [sys.executable, "-c", helper, str(SCRIPT.parent), str(self.project), str(self.output)]
+        )
+        self.assertEqual(trial.returncode, 73)
+        self.assertEqual((self.project / "a.md").read_text(), "After a.md")
+        self.assertEqual((self.project / "b.md").read_text(), "Before b.md")
+        self.assertTrue((self.output / "in-place-journal.json").is_file())
+        repair = subprocess.run(
+            [sys.executable, str(self.script), "--recover", str(self.output)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(repair.returncode, 0, repair.stderr)
+        for name in ("a.md", "b.md"):
+            self.assertEqual((self.project / name).read_text(), "Before " + name)
+        self.assertFalse((self.output / "in-place-journal.json").exists())
+
+    def test_missing_tex_before_inference(self):
+        self.input = self.project / "paper.TEX"
+        self.input.write_text("% !TEX program = imaginarytex\n" + r"\documentclass{article}")
+        run, report = self.run_case("accept")
+        self.assertEqual(run.returncode, 2, report)
+        self.assertEqual(self.calls(), [])
+        self.assertIn("imaginarytex", str(report["outstanding_issues"]))
+
+    def test_truncated_review_and_timeout(self):
+        for case in ["truncated", "interrupt"]:
+            with self.subTest(case=case):
+                self.output = self.base / case
+                run, report = self.run_case(case, "--timeout", "1", "--in-place")
+                self.assertEqual(run.returncode, 2, report)
+                self.assertEqual(self.input.read_text(), ORIGINAL)
+                self.assertFalse((self.output / "manuscript").exists())
+
+    def test_competing_in_place_writer(self):
+        import fcntl
+
+        fd = os.open(self.project, os.O_RDONLY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            run = subprocess.run(
+                self.command() + ["--in-place"],
+                env=self.env("accept"),
+                capture_output=True,
+                timeout=10,
+            )
+            self.assertNotEqual(run.returncode, 0)
+            self.assertFalse(self.output.exists())
+            self.assertEqual(self.input.read_text(), ORIGINAL)
+        finally:
+            os.close(fd)
 
     def test_interruption_preserves_original(self):
-        with subprocess.Popen(self.command()+["--in-place"], env=self.env("interrupt"),stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True) as p:
+        with subprocess.Popen(
+            self.command() + ["--in-place"],
+            env=self.env("interrupt"),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        ) as p:
             try:
-                end=time.monotonic()+15
-                while time.monotonic()<end:
-                    if any("review" in r["role"] for r in self.calls()):break
-                    if p.poll() is not None:self.fail("Runner exited before reviewer: "+str(p.communicate()))
+                end = time.monotonic() + 15
+                while time.monotonic() < end:
+                    if any("review" in r["role"] for r in self.calls()):
+                        break
+                    if p.poll() is not None:
+                        self.fail("Runner exited before reviewer: " + str(p.communicate()))
                     time.sleep(0.05)
-                else:self.fail("Reviewer was not reached")
+                else:
+                    self.fail("Reviewer was not reached")
                 p.send_signal(signal.SIGINT)
                 p.communicate(timeout=10)
-                self.assertNotEqual(p.returncode,0)
+                self.assertNotEqual(p.returncode, 0)
             finally:
-                if p.poll() is None:p.kill();p.wait()
-        self.assertEqual(self.input.read_text(),ORIGINAL)
-        self.assertNotEqual(self.verify().returncode,0)
+                if p.poll() is None:
+                    p.kill()
+                    p.wait()
+        self.assertEqual(self.input.read_text(), ORIGINAL)
+        self.assertNotEqual(self.verify().returncode, 0)
 
-if __name__=="__main__":
-    if Path(sys.argv[0]).name=="codex":
+
+if __name__ == "__main__":
+    if Path(sys.argv[0]).name == "codex":
         fake_codex()
     else:
         unittest.main()

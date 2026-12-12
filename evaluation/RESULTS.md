@@ -30,7 +30,7 @@ Removing the model CLI and interrupting an active editor both returned REVIEW_RE
 
 Several development runs held their output for an ill-typed model reply, ambiguous edit coordinates, or a Claude CLI response envelope mismatch. These failures led to schema-constrained verdicts, a grounded edit retry, conservative remediation, and support for Claude's event list. The successful cases are checks of specific behavior. They do not measure an overall pass rate or guarantee that future edits will be approved.
 
-The shipped deterministic suite ran 27 tests successfully, including missing reviewers, reviewer veto, bounded remediation, in-place recovery and changes to approved artifacts. Run `python3 -m unittest discover -s tests -v` from the toolkit root to repeat it.
+The deterministic suite covers missing reviewers, reviewer veto, bounded remediation, in-place recovery and changes to approved artifacts. Run `python3 -m unittest discover -s tests -v` from the toolkit root to repeat it.
 
 ## Method and materials
 

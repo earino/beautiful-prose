@@ -1,4 +1,5 @@
 """Compare a fresh light edit with the passages the author wants to keep."""
+
 import argparse
 from difflib import unified_diff
 from pathlib import Path
@@ -21,12 +22,28 @@ def main():
     subprocess.run([sys.executable, RUNNER, "--verify", args.output], check=True)
     reference = source.read_text()
     candidate = (args.output / "manuscript" / source.name).read_text()
-    print("".join(unified_diff(reference.splitlines(True), candidate.splitlines(True),
-                               fromfile="approved", tofile="repeat")))
+    print(
+        "".join(
+            unified_diff(
+                reference.splitlines(True),
+                candidate.splitlines(True),
+                fromfile="approved",
+                tofile="repeat",
+            )
+        )
+    )
     cursor = 0
     for paragraph in reference.strip().split("\n\n"):
-        if paragraph.startswith(("I use LLMs", "If I put my name", "It reads the whole",
-                                 "“We concluded", "“On this task", "Whichever version")):
+        if paragraph.startswith(
+            (
+                "I use LLMs",
+                "If I put my name",
+                "It reads the whole",
+                "“We concluded",
+                "“On this task",
+                "Whichever version",
+            )
+        ):
             position = candidate.find(paragraph, cursor)
             if position < 0:
                 sys.exit("Review voice or quotation change in: " + paragraph)

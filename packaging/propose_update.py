@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Stage a candidate upstream update from a previously reviewed local commit."""
+
 import argparse
 import datetime
 import json
@@ -10,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from install import BASE, LOCK, digest, materialize, transform
+from install import LOCK, digest, materialize, transform
 
 
 def main():
@@ -49,25 +50,41 @@ def main():
         selected["quote_description"] = True
     else:
         selected.pop("quote_description", None)
-        selected["local_modifications"] = [s for s in selected["local_modifications"] if not s.startswith("JSON-quote")]
+        selected["local_modifications"] = [
+            s for s in selected["local_modifications"] if not s.startswith("JSON-quote")
+        ]
     selected["commit"] = sha
     selected["installation_date"] = datetime.date.today().isoformat()
     # Do not silently drop newly added companion material in subdirectory skills.
     if selected["path"] != ".":
-        files = subprocess.check_output(git + ["ls-tree", "-r", "--name-only", sha, "--", selected["path"]], text=True).splitlines()
+        files = subprocess.check_output(
+            git + ["ls-tree", "-r", "--name-only", sha, "--", selected["path"]], text=True
+        ).splitlines()
         unseen = set(files) - {s["path"] for s in selected["sources"].values()}
         if unseen:
-            parser.error(f"Review new upstream files before updating the allowlist: {sorted(unseen)}")
+            parser.error(
+                f"Review new upstream files before updating the allowlist: {sorted(unseen)}"
+            )
     output = transform(selected, inputs)
     with tempfile.TemporaryDirectory(dir=args.destination.absolute().parent) as tmp:
         stage = Path(tmp) / "candidate"
         for harness, rendered in output.items():
             fm = yaml.safe_load(rendered["SKILL.md"].decode().split("---\n", 2)[1])
-            if fm.get("name") != args.name or not isinstance(fm.get("description"), str) or not fm["description"]:
+            if (
+                fm.get("name") != args.name
+                or not isinstance(fm.get("description"), str)
+                or not fm["description"]
+            ):
                 raise ValueError(f"{harness}: invalid skill identity or description")
             if harness == "claude-skills" and fm.get("disable-model-invocation") is not True:
                 raise ValueError("Missing Claude invocation policy")
-            if harness == "skills" and yaml.safe_load(rendered["agents/openai.yaml"])["policy"]["allow_implicit_invocation"] is not False:
+            if (
+                harness == "skills"
+                and yaml.safe_load(rendered["agents/openai.yaml"])["policy"][
+                    "allow_implicit_invocation"
+                ]
+                is not False
+            ):
                 raise ValueError("Missing Codex invocation policy")
             selected["installed_files"][harness] = {k: digest(v) for k, v in rendered.items()}
             materialize(stage / harness / args.name, rendered)

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Install an audited bundle offline, or reproduce its two variants from pinned sources."""
+
 import argparse
 import hashlib
 import json
@@ -21,7 +22,7 @@ def digest(data):
 def source_bytes(item, path, source_dir):
     if source_dir:
         return (source_dir / item["repo"].split("/")[-1] / path).read_bytes()
-    url = f'https://raw.githubusercontent.com/{item["repo"]}/{item["commit"]}/{path}'
+    url = f"https://raw.githubusercontent.com/{item['repo']}/{item['commit']}/{path}"
     with urllib.request.urlopen(url, timeout=60) as response:
         return response.read()
 
@@ -32,7 +33,12 @@ def transform(item, inputs):
     front, body = skill.removeprefix("---\n").split("\n---\n", 1)
     if item.get("quote_description", False):
         # The colon-space inside the pinned, unquoted description is illegal YAML.
-        front = re.sub(r"^description: (.+)$", lambda m: "description: " + json.dumps(m[1], ensure_ascii=False), front, flags=re.M)
+        front = re.sub(
+            r"^description: (.+)$",
+            lambda m: "description: " + json.dumps(m[1], ensure_ascii=False),
+            front,
+            flags=re.M,
+        )
     front = re.sub(r"^disable-model-invocation: true\n?", "", front, flags=re.M).rstrip("\n")
     common = {k: v for k, v in inputs.items() if k not in {"SKILL.md", "agents/openai.yaml"}}
     if item.get("attribution"):
@@ -41,7 +47,11 @@ def transform(item, inputs):
     codex["SKILL.md"] = f"---\n{front}\n---\n{body}".encode()
     policy = inputs.get("agents/openai.yaml", b"")
     if b"policy:" not in policy:
-        policy = policy.rstrip() + (b"\n" if policy else b"") + b"policy:\n  allow_implicit_invocation: false\n"
+        policy = (
+            policy.rstrip()
+            + (b"\n" if policy else b"")
+            + b"policy:\n  allow_implicit_invocation: false\n"
+        )
     codex["agents/openai.yaml"] = policy
     claude = dict(common)
     claude["SKILL.md"] = f"---\n{front}\ndisable-model-invocation: true\n---\n{body}".encode()
@@ -50,8 +60,12 @@ def transform(item, inputs):
 
 def check_dict(actual, expected, label):
     if actual != expected:
-        differing = sorted(k for k in actual.keys() | expected.keys() if actual.get(k) != expected.get(k))
-        raise ValueError(f"{label} changed: {', '.join(differing)}. Refusing to replace custom files.")
+        differing = sorted(
+            k for k in actual.keys() | expected.keys() if actual.get(k) != expected.get(k)
+        )
+        raise ValueError(
+            f"{label} changed: {', '.join(differing)}. Refusing to replace custom files."
+        )
 
 
 def tree_hashes(root):
@@ -83,10 +97,20 @@ def materialize(root, data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rebuild", type=Path, help="reproduce audited upstream skill folders under this directory")
-    parser.add_argument("--from-checkouts", type=Path, help="read inspected local source files from repo-named subdirectories")
+    parser.add_argument(
+        "--rebuild", type=Path, help="reproduce audited upstream skill folders under this directory"
+    )
+    parser.add_argument(
+        "--from-checkouts",
+        type=Path,
+        help="read inspected local source files from repo-named subdirectories",
+    )
     parser.add_argument("--home", type=Path, default=Path.home(), help="home for discovery links")
-    parser.add_argument("--upstream-only", action="store_true", help="skip the original meta-skill during registration")
+    parser.add_argument(
+        "--upstream-only",
+        action="store_true",
+        help="skip the original meta-skill during registration",
+    )
     args = parser.parse_args()
     lock = json.loads(LOCK.read_text())
     if args.from_checkouts and not args.rebuild:
@@ -100,7 +124,11 @@ def main():
                     raise ValueError(f"Source digest mismatch: {item['name']}/{dest}")
                 inputs[dest] = data
             for harness, files in transform(item, inputs).items():
-                check_dict({k: digest(v) for k, v in files.items()}, item["installed_files"][harness], item["name"])
+                check_dict(
+                    {k: digest(v) for k, v in files.items()},
+                    item["installed_files"][harness],
+                    item["name"],
+                )
                 materialize(args.rebuild / harness / item["name"], files)
         print("Verified and reproduced five pinned skills for both clients.")
         return

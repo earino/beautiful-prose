@@ -156,9 +156,7 @@ def render(out, report, semantic, compilation):
         ("Scientific concerns already in the source", "potential_scientific_issues"),
         ("Outstanding issues", "outstanding_issues"),
     ]:
-        lines += ["", "## " + title, ""] + [
-            "- " + s for s in report[key] or ["None recorded."]
-        ]
+        lines += ["", "## " + title, ""] + ["- " + s for s in report[key] or ["None recorded."]]
     (out / "editorial-report.md").write_text("\n".join(lines) + "\n")
     report["artifact_sha256"] = {
         name: digest(out / name)
@@ -206,10 +204,7 @@ def verify(out):
     ):
         raise ValueError("Compiled PDF differs from verified build")
     approved = hash_tree(out / "manuscript")
-    if (
-        seal(approved) != last["candidate_sha256"]
-        or approved != report["approved_files"]
-    ):
+    if seal(approved) != last["candidate_sha256"] or approved != report["approved_files"]:
         raise ValueError("Edited project differs from approved content")
     if (
         last["original_sha256"] != seal(report["original_files"])
@@ -217,9 +212,9 @@ def verify(out):
         or digest(out / "changes.diff") != last["diff_sha256"]
     ):
         raise ValueError("Original or diff record mismatch")
-    if report.get("whole_project") and project_files(
-        Path(report["project_root"])
-    ) != set(report["original_files"]):
+    if report.get("whole_project") and project_files(Path(report["project_root"])) != set(
+        report["original_files"]
+    ):
         raise ValueError("Source project membership has changed since review")
     if not report.get("in_place"):
         for k, want in report["original_files"].items():
@@ -245,8 +240,7 @@ def execute(args):
         raise ValueError("Expected Markdown, text or LaTeX entry")
     out = (
         args.out
-        or (root.parent if whole else root)
-        / (input_path.stem + "-editorial-" + uuid4().hex[:8])
+        or (root.parent if whole else root) / (input_path.stem + "-editorial-" + uuid4().hex[:8])
     ).absolute()
     out = out.resolve()
     if whole and out.is_relative_to(root):
@@ -258,7 +252,7 @@ def execute(args):
     out.mkdir(parents=True, mode=0o700)
     mode = args.mode or (
         "academic"
-        if input_path.suffix == ".tex"
+        if input_path.suffix.lower() == ".tex"
         or re.search(
             r"(?i)\b(abstract|methods|results|research|study|hypothesis|experiment)\b",
             read(input_path),
@@ -309,17 +303,21 @@ def execute(args):
             for name, expected in skill["installed_files"]["skills"].items():
                 if digest(directory / name) != expected:
                     raise ValueError(
-                        "Upstream resource differs from recorded revision: "
-                        + str(directory / name)
+                        "Upstream resource differs from recorded revision: " + str(directory / name)
                     )
             report["upstream_versions"][skill["name"]] = skill["commit"]
         with tempfile.TemporaryDirectory(prefix=".staging-", dir=out) as stage:
             base = Path(stage) / "original"
             copy_project(root, entry, base, whole)
             baseline = compile_project(base, entry, args.page_limit)
-            original = editable(
-                base, entry, list(args.include) + baseline.get("source_files", [])
-            )
+            comp = dict(status=baseline["status"], original=baseline)
+            report["compilation_status"] = baseline["status"]
+            if baseline["status"] not in ("PASS", "NOT_APPLICABLE"):
+                raise WorkerError("Baseline compilation: " + " ".join(baseline["diagnostics"]))
+            for backend in {args.engine, args.reviewer_engine or args.engine}:
+                if not shutil.which(backend):
+                    raise WorkerError(f"{backend} CLI unavailable")
+            original = editable(base, entry, list(args.include) + baseline.get("source_files", []))
             initial = hash_tree(base)
             report["original_files"] = initial
             sem["original_sha256"] = seal(initial)
@@ -327,12 +325,9 @@ def execute(args):
             evidence = load_evidence(args.evidence, base)
             sample = read(args.style_sample) if args.style_sample else ""
             report["evidence_sha256"] = {
-                name: hashlib.sha256(text.encode()).hexdigest()
-                for name, text in evidence.items()
+                name: hashlib.sha256(text.encode()).hexdigest() for name, text in evidence.items()
             }
-            report["style_sample_sha256"] = (
-                digest(args.style_sample) if args.style_sample else None
-            )
+            report["style_sample_sha256"] = digest(args.style_sample) if args.style_sample else None
             history = {
                 "passes_completed": report["passes_completed"],
                 "passes_skipped": report["passes_skipped"],
@@ -366,13 +361,9 @@ def execute(args):
                 )
                 sem["rounds"].append(record)
                 report["potential_scientific_issues"] = list(
-                    dict.fromkeys(
-                        report["potential_scientific_issues"] + decision["pre_existing"]
-                    )
+                    dict.fromkeys(report["potential_scientific_issues"] + decision["pre_existing"])
                 )
-                report["semantic_preservation_checks"] = list(
-                    decision["checks"].values()
-                )
+                report["semantic_preservation_checks"] = list(decision["checks"].values())
                 objections = decision["objections"] + problems
                 if not objections:
                     break
@@ -402,9 +393,7 @@ def execute(args):
                     "Build used additional manuscript sources outside the reviewed text"
                 )
             comp = dict(status=c["status"], original=b, candidate=c)
-            new_warnings = list(
-                (Counter(c["warnings"]) - Counter(b["warnings"])).elements()
-            )
+            new_warnings = list((Counter(c["warnings"]) - Counter(b["warnings"])).elements())
             if new_warnings:
                 comp.update(status="REVIEW_REQUIRED", new_warnings=new_warnings)
             if b["status"] not in ("PASS", "NOT_APPLICABLE") and c["status"] == "PASS":
@@ -417,10 +406,7 @@ def execute(args):
             # Verify the original files again immediately before any publication.
             if whole and project_files(root) != set(initial):
                 raise WorkerError("Project file membership changed during editing")
-            if any(
-                not (root / k).is_file() or digest(root / k) != v
-                for k, v in initial.items()
-            ):
+            if any(not (root / k).is_file() or digest(root / k) != v for k, v in initial.items()):
                 raise WorkerError("Original project changed during editing")
             candidate.rename(out / "manuscript")
             if pdf.is_file():
@@ -442,9 +428,7 @@ def execute(args):
         if (out / "manuscript").exists():
             shutil.rmtree(out / "manuscript")
         (out / "compiled.pdf").unlink(missing_ok=True)
-        completed = set(report["passes_completed"]) | {
-            i["pass"] for i in report["passes_skipped"]
-        }
+        completed = set(report["passes_completed"]) | {i["pass"] for i in report["passes_skipped"]}
         report["passes_skipped"].extend(
             {"pass": i, "reason": "Run stopped before pass completed"}
             for i in range(10)
@@ -456,9 +440,7 @@ def execute(args):
             verify(out)
         except (ValueError, OSError, KeyError) as exc:
             report["status"] = "FAIL"
-            report["outstanding_issues"].append(
-                "Final artifact verification failed: " + str(exc)
-            )
+            report["outstanding_issues"].append("Final artifact verification failed: " + str(exc))
             render(out, report, sem, comp)
     print(report["status"], out, flush=True)
     return {"PASS": 0, "REVIEW_REQUIRED": 2, "FAIL": 1}[report["status"]]
@@ -467,16 +449,12 @@ def execute(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, nargs="?")
-    parser.add_argument(
-        "--mode", choices=["academic", "full", "essay", "light", "audit"]
-    )
+    parser.add_argument("--mode", choices=["academic", "full", "essay", "light", "audit"])
     parser.add_argument("--engine", choices=["codex", "claude"], default="codex")
     parser.add_argument("--reviewer-engine", choices=["codex", "claude"])
     parser.add_argument("--model")
     parser.add_argument("--reviewer-model")
-    parser.add_argument(
-        "--timeout", type=int, default=600, help="Seconds per fresh worker"
-    )
+    parser.add_argument("--timeout", type=int, default=600, help="Seconds per fresh worker")
     parser.add_argument("--project-root", type=Path)
     parser.add_argument("--style-sample", type=Path)
     parser.add_argument("--evidence", type=Path, action="append", default=[])
@@ -489,12 +467,17 @@ def main():
     parser.add_argument("--page-limit", type=int)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--in-place", action="store_true")
-    parser.add_argument(
-        "--non-interactive", action="store_true", help="Default behavior"
-    )
+    parser.add_argument("--non-interactive", action="store_true", help="Default behavior")
     parser.add_argument("--verify", type=Path)
     parser.add_argument("--recover", type=Path)
     args = parser.parse_args()
+    for key in ("input", "project_root", "out", "style_sample", "verify", "recover"):
+        value = getattr(args, key)
+        if value is not None:
+            setattr(args, key, value.expanduser())
+    args.evidence = [path.expanduser() for path in args.evidence]
+    if args.timeout <= 0:
+        parser.error("Choose a positive timeout")
     if os.getenv("BEAUTIFUL_PROSE_WORKER"):
         parser.error("Recursive invocation refused")
     if sum(bool(x) for x in (args.input, args.verify, args.recover)) != 1:
@@ -509,7 +492,7 @@ def main():
         return 0
     # Serialize in-place editors for this root without creating files inside the project.
     if args.in_place:
-        root = (args.project_root or args.input.parent).resolve()
+        root = (args.project_root or args.input.parent).expanduser().resolve()
         fd = os.open(root, os.O_RDONLY)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)

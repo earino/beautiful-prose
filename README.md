@@ -67,3 +67,9 @@ The chosen model service receives the manuscript and supporting material. Author
 | Voice and stock phrasing | Siqi Chen’s [Humanizer](https://github.com/blader/humanizer) |
 
 The original implementation, documentation, and synthetic evaluation materials use the [MIT license](LICENSE). The published abstracts and their adaptations use [CC BY 4.0](evaluation/published/README.md). Upstream resources retain their own licenses and attribution. [Pinned sources and modifications](upstream-lock.json). The landing page uses [Instrument Serif under the SIL Open Font License](docs/assets/Instrument-Serif-LICENSE.txt).
+
+## Development
+
+Run `python3 -m unittest discover -s tests -v` from a clean checkout. The tests use temporary homes, offline fixtures and scripted model replies. The real TeX tests require pdfLaTeX, BibTeX and the OS sandbox. Use `BP_REQUIRE_TEX=1` to require them. CI also rebuilds and installs the pinned upstream materials on macOS and Linux. The live trials in [evaluation](evaluation/README.md) require authenticated CLIs and can incur usage charges.
+
+Use `uvx ruff@0.14.10 check .` and `uvx ruff@0.14.10 format --check .` before contributing.

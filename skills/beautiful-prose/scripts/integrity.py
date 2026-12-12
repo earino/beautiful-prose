@@ -3,6 +3,7 @@
 A clean lexical comparison cannot establish fidelity. The independent reviewer
 must still check every material edit, including numbers reassigned within prose.
 """
+
 from __future__ import annotations
 
 import collections
@@ -18,10 +19,16 @@ import sys
 import tempfile
 
 Counter = collections.Counter
-NUMBER = re.compile(r"(?<![\w.])[+−-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?!\d)")
-UNIT = re.compile(r"\s*(?:\\%|%|‰|°[CF]|(?:ms|µs|μs|ns|s|min|h|KiB|MiB|GiB|TiB|KB|MB|GB|TB|mm|cm|km|m|mg|kg|g|mL|L|Hz|kHz|MHz|GHz|K|Pa|kPa|mV|V|W)\b)")
+NUMBER = re.compile(
+    r"(?<![\w.])[+−-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?!\d)"
+)
+UNIT = re.compile(
+    r"\s*(?:\\%|%|‰|°[CF]|(?:ms|µs|μs|ns|s|min|h|KiB|MiB|GiB|TiB|KB|MB|GB|TB|mm|cm|km|m|mg|kg|g|mL|L|Hz|kHz|MHz|GHz|K|Pa|kPa|mV|V|W)\b)"
+)
 COMPARISON = re.compile(r"((?:<=|>=|≤|≥|≈|≠|[<>=])\s*)$")
-MATH = re.compile(r"\\\[(?:.|\n)*?\\\]|\\\((?:.|\n)*?\\\)|(?<!\\)\$\$(?:.|\n)*?(?<!\\)\$\$|(?<![\\$])\$(?![\s$])[^$\n]*?(?<![\\\s])\$(?!\d)")
+MATH = re.compile(
+    r"\\\[(?:.|\n)*?\\\]|\\\((?:.|\n)*?\\\)|(?<!\\)\$\$(?:.|\n)*?(?<!\\)\$\$|(?<![\\$])\$(?![\s$])[^$\n]*?(?<![\\\s])\$(?!\d)"
+)
 LATEX_COMMAND = re.compile(r"\\([A-Za-z@]+\*?)")
 FENCE_START = re.compile(r"(?m)^[ \t]{0,3}(`{3,}|~{3,})[^\n]*$")
 INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.DOTALL)
@@ -37,11 +44,31 @@ STRUCTURAL = re.compile(
     r"newcommand\*?|renewcommand\*?|providecommand\*?|DeclareMathOperator\*?)\Z"
 )
 PROSE_WRAPPERS = {
-    "section", "subsection", "subsubsection", "paragraph", "subparagraph", "chapter",
-    "part", "title", "subtitle", "caption", "captionof", "emph", "textit", "textbf",
-    "textrm", "textnormal", "textsc", "underline", "footnote", "footnotetext", "thanks",
+    "section",
+    "subsection",
+    "subsubsection",
+    "paragraph",
+    "subparagraph",
+    "chapter",
+    "part",
+    "title",
+    "subtitle",
+    "caption",
+    "captionof",
+    "emph",
+    "textit",
+    "textbf",
+    "textrm",
+    "textnormal",
+    "textsc",
+    "underline",
+    "footnote",
+    "footnotetext",
+    "thanks",
 }
-COMMON = set("a an and are as at be been by for from in into is it its of on or that the their there these this those to was were with".split())
+COMMON = set(
+    "a an and are as at be been by for from in into is it its of on or that the their there these this those to was were with".split()
+)
 ANCHOR_TOKEN = re.compile(r"[A-Za-z]{3,}")
 
 
@@ -89,9 +116,11 @@ def _fences(text, tokens):
     pos = 0
     while match := FENCE_START.search(text, pos):
         fence = match[1]
-        close = re.compile(r"(?m)^[ \t]{0,3}" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}[ \t]*$").search(text, match.end())
+        close = re.compile(
+            r"(?m)^[ \t]{0,3}" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}[ \t]*$"
+        ).search(text, match.end())
         end = close.end() if close else len(text)
-        tokens["code block"][text[match.start():end]] += 1
+        tokens["code block"][text[match.start() : end]] += 1
         text = _mask(text, match.start(), end)
         pos = end
     return text
@@ -100,9 +129,13 @@ def _fences(text, tokens):
 def _lexical_context(text, start, end):
     # Compare local words independently of position in the file. A mismatch is
     # diagnostic when the old words now surround a different protected item.
-    before = re.split(r"(?<=[.!?])\s+|\n\s*\n", text[max(0, start - 180):start])[-1]
-    after = re.split(r"(?<=[.!?])\s+|\n\s*\n", text[end:end + 180])[0]
-    return frozenset(w.lower() for w in ANCHOR_TOKEN.findall(before[-180:] + " " + after[:180]) if w.lower() not in COMMON)
+    before = re.split(r"(?<=[.!?])\s+|\n\s*\n", text[max(0, start - 180) : start])[-1]
+    after = re.split(r"(?<=[.!?])\s+|\n\s*\n", text[end : end + 180])[0]
+    return frozenset(
+        w.lower()
+        for w in ANCHOR_TOKEN.findall(before[-180:] + " " + after[:180])
+        if w.lower() not in COMMON
+    )
 
 
 def _scan(files):
@@ -112,12 +145,14 @@ def _scan(files):
         text = original
         if name.lower().endswith((".tex", ".ltx")):
             text = _consume(text, FROZEN_ENV, "protected TeX environment", tokens)
-            text = _consume(text, re.compile(r"\\verb\*?([^\sA-Za-z]).*?\1"), "verbatim code", tokens)
+            text = _consume(
+                text, re.compile(r"\\verb\*?([^\sA-Za-z]).*?\1"), "verbatim code", tokens
+            )
             text = _consume(text, re.compile(r"(?<!\\)(?:\\\\)*%[^\n]*"), "TeX comment", tokens)
             body = re.search(r"\\begin\{document\}", text)
             if body:
                 # The title may be prose; preamble changes otherwise require review.
-                tokens["TeX preamble"][text[:body.start()].strip()] += 1
+                tokens["TeX preamble"][text[: body.start()].strip()] += 1
                 text = _mask(text, 0, body.start())
             text = _consume(text, MATH, "math expression", tokens)
             original_commands = text
@@ -128,39 +163,62 @@ def _scan(files):
                 if cmd.rstrip("*") in PROSE_WRAPPERS:
                     continue
                 end = _command_end(text, pos)
-                item = text[match.start():end]
+                item = text[match.start() : end]
                 if STRUCTURAL.fullmatch(cmd):
-                    label = "citation" if "cite" in cmd.lower() else "reference, label or protected command"
+                    label = (
+                        "citation"
+                        if "cite" in cmd.lower()
+                        else "reference, label or protected command"
+                    )
                 else:
                     label = "TeX command or macro"
                 tokens[label][item] += 1
                 if label == "citation":
-                    contexts["citation"].append((item, _lexical_context(original_commands, match.start(), end)))
+                    contexts["citation"].append(
+                        (item, _lexical_context(original_commands, match.start(), end))
+                    )
                 text = _mask(text, match.start(), end)
                 pos = end
         else:
             if name.lower().endswith((".md", ".markdown")):
-                text = _consume(text, re.compile(r"\A---[ \t]*\r?\n.*?^(?:---|\.\.\.)[ \t]*\r?$", re.S | re.M), "Markdown frontmatter", tokens)
-                text = _consume(text, re.compile(r"(?m)^[ ]{0,3}\[[^]\n]+\]:[ \t]+\S+[^\n]*$"), "reference definition", tokens)
+                text = _consume(
+                    text,
+                    re.compile(r"\A---[ \t]*\r?\n.*?^(?:---|\.\.\.)[ \t]*\r?$", re.S | re.M),
+                    "Markdown frontmatter",
+                    tokens,
+                )
+                text = _consume(
+                    text,
+                    re.compile(r"(?m)^[ ]{0,3}\[[^]\n]+\]:[ \t]+\S+[^\n]*$"),
+                    "reference definition",
+                    tokens,
+                )
             text = _fences(text, tokens)
             text = _consume(text, INLINE_CODE, "inline code", tokens)
             text = _consume(text, re.compile(r"<!--.*?-->", re.S), "comment", tokens)
             if name.lower().endswith((".md", ".markdown")):
-                text = _consume(text, re.compile(r"\]\((?:\\.|[^()\n]|\([^()]*\))*\)"), "link target", tokens)
+                text = _consume(
+                    text, re.compile(r"\]\((?:\\.|[^()\n]|\([^()]*\))*\)"), "link target", tokens
+                )
                 for m in re.finditer(r"(?<![\w.+-])@[\w][\w:.\-/]*", text):
                     item = m.group()
                     tokens["citation"][item] += 1
                     contexts["citation"].append((item, _lexical_context(text, *m.span())))
                 # Preserve pipe tables as data. Separate captions can be edited.
-                for table in re.finditer(r"(?m)^.*\|.*\n[ \t]*\|?[ \t]*:?-+:?[ \t]*\|[^\n]*\n(?:[^\n]*\|[^\n]*(?:\n|$))+", text):
+                for table in re.finditer(
+                    r"(?m)^.*\|.*\n[ \t]*\|?[ \t]*:?-+:?[ \t]*\|[^\n]*\n(?:[^\n]*\|[^\n]*(?:\n|$))+",
+                    text,
+                ):
                     tokens["Markdown table"][table.group().rstrip()] += 1
             for url in re.finditer(r"https?://[^\s<>`]+", text, re.I):
                 tokens["bare URL"][url.group().rstrip(".,;:!?")] += 1
         text = _consume(text, MATH, "math expression", tokens)
         for m in NUMBER.finditer(text):
-            op = COMPARISON.search(text[max(0, m.start()-4):m.start()])
+            op = COMPARISON.search(text[max(0, m.start() - 4) : m.start()])
             unit = UNIT.match(text, m.end())
-            item = (op[1].strip() if op else "") + m.group() + (unit.group().strip() if unit else "")
+            item = (
+                (op[1].strip() if op else "") + m.group() + (unit.group().strip() if unit else "")
+            )
             tokens["numeric value, unit or comparison"][item] += 1
             contexts["number"].append((item, _lexical_context(text, *m.span())))
     return tokens, contexts
@@ -178,7 +236,10 @@ def check_invariants(original: dict[str, str], edited: dict[str, str]) -> list[s
     a, left = _scan(original)
     b, right = _scan(edited)
     for category in sorted(set(a) | set(b)):
-        for action, changed in (("lost", a[category] - b[category]), ("gained", b[category] - a[category])):
+        for action, changed in (
+            ("lost", a[category] - b[category]),
+            ("gained", b[category] - a[category]),
+        ):
             for value, count in sorted(changed.items()):
                 sample = str(value).replace("\n", " ")[:160]
                 issues.append(f"{category}: {action} {count} occurrence(s) of {sample!r}")
@@ -189,38 +250,96 @@ def check_invariants(original: dict[str, str], edited: dict[str, str]) -> list[s
         for item, context in candidates:
             if len(context) < 2:
                 continue
-            same = max((_similarity(context, words) for v, words in sources if v == item), default=0.0)
+            same = max(
+                (_similarity(context, words) for v, words in sources if v == item), default=0.0
+            )
             if same >= 0.5:
                 continue
-            different = max((_similarity(context, words) for v, words in sources if v != item), default=0.0)
+            different = max(
+                (_similarity(context, words) for v, words in sources if v != item), default=0.0
+            )
             if different >= 0.65 and different > same + 0.25:
-                issues.append(f"{category} {item!r} appears attached to a different claim. Compare with the original.")
+                issues.append(
+                    f"{category} {item!r} appears attached to a different claim. Compare with the original."
+                )
     return sorted(set(issues))
 
 
-_BUILD_SUFFIXES = {".aux", ".out", ".toc", ".log", ".blg", ".bcf", ".fls", ".synctex", ".fdb_latexmk", ".nav", ".snm", ".vrb"}
-_DIAGNOSTIC = re.compile(r"undefined (?:references|citations)|(?:Citation|Reference) .+ undefined|Rerun to get cross-references right|Label\(s\) may have changed|multiply[- ]defined|Please \(re\)run Biber", re.I)
+_BUILD_SUFFIXES = {
+    ".aux",
+    ".out",
+    ".toc",
+    ".log",
+    ".blg",
+    ".bcf",
+    ".fls",
+    ".synctex",
+    ".fdb_latexmk",
+    ".nav",
+    ".snm",
+    ".vrb",
+}
+_DIAGNOSTIC = re.compile(
+    r"undefined (?:references|citations)|(?:Citation|Reference) .+ undefined|Rerun to get cross-references right|Label\(s\) may have changed|multiply[- ]defined|Please \(re\)run Biber",
+    re.I,
+)
 
 
 def _sandbox(work):
     if sys.platform == "darwin" and shutil.which("sandbox-exec"):
-        profile = "\n".join(["(version 1)", "(allow default)", "(deny network*)", "(deny file-write*)",
-            f"(allow file-write* (subpath {json.dumps(str(work))}) (literal \"/dev/null\"))",
-            f"(deny file-read* (subpath {json.dumps(str(Path.home().resolve()))}))",
-            f"(allow file-read* (subpath {json.dumps(str(work))}))"])
+        profile = "\n".join(
+            [
+                "(version 1)",
+                "(allow default)",
+                "(deny network*)",
+                "(deny file-write*)",
+                f'(allow file-write* (subpath {json.dumps(str(work))}) (literal "/dev/null"))',
+                f"(deny file-read* (subpath {json.dumps(str(Path.home().resolve()))}))",
+                f"(allow file-read* (subpath {json.dumps(str(work))}))",
+            ]
+        )
         return ["sandbox-exec", "-p", profile]
     if sys.platform.startswith("linux") and shutil.which("bwrap"):
         args = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session"]
-        for path in ("/usr", "/bin", "/sbin", "/lib", "/lib64", "/etc", "/var/lib/texmf", "/var/cache/fonts", "/opt"):
+        for path in (
+            "/usr",
+            "/bin",
+            "/sbin",
+            "/lib",
+            "/lib64",
+            "/etc",
+            "/var/lib/texmf",
+            "/var/cache/fonts",
+            "/opt",
+        ):
             args.extend(["--ro-bind-try", path, path])
-        return args + ["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--bind", str(work), str(work), "--chdir", str(work)]
+        return args + [
+            "--proc",
+            "/proc",
+            "--dev",
+            "/dev",
+            "--tmpfs",
+            "/tmp",
+            "--bind",
+            str(work),
+            str(work),
+            "--chdir",
+            str(work),
+        ]
     return None
 
 
 def _build_command(args, cwd, env, prefix):
     with tempfile.TemporaryFile(dir=cwd, mode="w+") as output:
-        p = subprocess.Popen(prefix + args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-            stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
+        p = subprocess.Popen(
+            prefix + args,
+            cwd=cwd,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
         try:
             rc = p.wait(timeout=90)
         except BaseException as e:
@@ -233,13 +352,22 @@ def _build_command(args, cwd, env, prefix):
                 return 124, "Build step exceeded 90 seconds."
             raise
         output.seek(0, os.SEEK_END)
-        output.seek(max(0, output.tell()-5000))
+        output.seek(max(0, output.tell() - 5000))
         return rc, output.buffer.read().decode(errors="replace")
 
 
-def compile_project(project: Path, entry: str, page_limit: int | None = None, *, output_pdf: Path | None = None) -> dict:
+def compile_project(
+    project: Path, entry: str, page_limit: int | None = None, *, output_pdf: Path | None = None
+) -> dict:
     """Build a copied project; report unresolved references and overfull boxes."""
-    result = {"status": "NOT_APPLICABLE", "engine": None, "pages": None, "warnings": [], "diagnostics": [], "source_files": []}
+    result = {
+        "status": "NOT_APPLICABLE",
+        "engine": None,
+        "pages": None,
+        "warnings": [],
+        "diagnostics": [],
+        "source_files": [],
+    }
     entry_path = Path(entry)
     if entry_path.suffix.lower() not in {".tex", ".ltx"}:
         return result
@@ -257,10 +385,14 @@ def compile_project(project: Path, entry: str, page_limit: int | None = None, *,
         return finish("FAIL", "LaTeX entry is missing.")
     source = src.read_text(encoding="utf-8")
     if not re.search(r"(?m)^\s*\\document(?:class|style)\b", source):
-        return finish("REVIEW_REQUIRED", "Entry is a fragment. Supply its top-level document to compile.")
+        return finish(
+            "REVIEW_REQUIRED", "Entry is a fragment. Supply its top-level document to compile."
+        )
     directive = re.search(r"(?im)^\s*%\s*!\s*TEX\s+(?:TS-)?program\s*=\s*(\S+)", source)
     engine = directive[1].lower() if directive else "pdflatex"
-    if not directive and re.search(r"\\usepackage(?:\[[^]]*\])?\{(?:fontspec|polyglossia)\}", source):
+    if not directive and re.search(
+        r"\\usepackage(?:\[[^]]*\])?\{(?:fontspec|polyglossia)\}", source
+    ):
         engine = "xelatex"
     result["engine"] = engine
     if engine not in {"pdflatex", "xelatex", "lualatex"} or not shutil.which(engine):
@@ -269,27 +401,50 @@ def compile_project(project: Path, entry: str, page_limit: int | None = None, *,
         work = Path(tmp).resolve()
         prefix = _sandbox(work)
         if prefix is None:
-            return finish("REVIEW_REQUIRED", "A disposable OS sandbox requires sandbox-exec on macOS or bwrap on Linux.")
+            return finish(
+                "REVIEW_REQUIRED",
+                "A disposable OS sandbox requires sandbox-exec on macOS or bwrap on Linux.",
+            )
         try:
             for directory, dirs, names in os.walk(project):
                 dirs[:] = [d for d in dirs if d != ".git"]
                 base = Path(directory)
                 for name in dirs + names:
                     if (base / name).is_symlink():
-                        return finish("REVIEW_REQUIRED", f"Build resource is a symlink: {(base/name).relative_to(project)}.")
+                        return finish(
+                            "REVIEW_REQUIRED",
+                            f"Build resource is a symlink: {(base / name).relative_to(project)}.",
+                        )
                 dest = work / base.relative_to(project)
                 dest.mkdir(parents=True, exist_ok=True)
                 for name in names:
                     f = base / name
-                    if f.suffix not in _BUILD_SUFFIXES and f != project / (entry_path.stem + ".pdf"):
+                    if f.suffix not in _BUILD_SUFFIXES and f != project / (
+                        entry_path.stem + ".pdf"
+                    ):
                         shutil.copyfile(f, dest / name)
             home = work / ".build-home"
             home.mkdir(exist_ok=True)
-            env = {"PATH": os.defpath + os.pathsep + str(Path(shutil.which(engine)).parent),
-                   "HOME": str(home), "TMPDIR": str(work), "openin_any": "p", "openout_any": "p",
-                   "TEXMFOUTPUT": str(work), "TZ": "UTC", "LC_ALL": "C", "SOURCE_DATE_EPOCH": "946684800"}
-            args = [shutil.which(engine), "-no-shell-escape", "-interaction=nonstopmode", "-halt-on-error",
-                    "-file-line-error", "-recorder", entry_path.as_posix()]
+            env = {
+                "PATH": os.defpath + os.pathsep + str(Path(shutil.which(engine)).parent),
+                "HOME": str(home),
+                "TMPDIR": str(work),
+                "openin_any": "p",
+                "openout_any": "p",
+                "TEXMFOUTPUT": str(work),
+                "TZ": "UTC",
+                "LC_ALL": "C",
+                "SOURCE_DATE_EPOCH": "946684800",
+            }
+            args = [
+                shutil.which(engine),
+                "-no-shell-escape",
+                "-interaction=nonstopmode",
+                "-halt-on-error",
+                "-file-line-error",
+                "-recorder",
+                entry_path.as_posix(),
+            ]
             stem = entry_path.stem
             previous = None
             for turn in range(5):
@@ -304,20 +459,27 @@ def compile_project(project: Path, entry: str, page_limit: int | None = None, *,
                     if bib:
                         tool = shutil.which(bib)
                         if not tool:
-                            return finish("REVIEW_REQUIRED", f"Required bibliography processor {bib} is unavailable.")
+                            return finish(
+                                "REVIEW_REQUIRED",
+                                f"Required bibliography processor {bib} is unavailable.",
+                            )
                         rc, tail = _build_command([tool, stem], work, env, prefix)
                         if rc:
                             return finish("FAIL", f"{bib} exited {rc}. {tail[-2200:]}")
                 digest = hashlib.sha256()
                 for path in sorted(work.rglob("*")):
                     if path.is_file() and path.suffix in {".aux", ".toc", ".out", ".bbl"}:
-                        digest.update(path.relative_to(work).as_posix().encode() + b"\0" + path.read_bytes())
+                        digest.update(
+                            path.relative_to(work).as_posix().encode() + b"\0" + path.read_bytes()
+                        )
                 state = digest.digest()
                 if previous == state:
                     break
                 previous = state
             else:
-                return finish("REVIEW_REQUIRED", "Cross-references failed to stabilize in five TeX passes.")
+                return finish(
+                    "REVIEW_REQUIRED", "Cross-references failed to stabilize in five TeX passes."
+                )
             recorder = work / f"{stem}.fls"
             if not recorder.is_file():
                 return finish("REVIEW_REQUIRED", "Build produced no TeX file-use record.")
@@ -330,13 +492,21 @@ def compile_project(project: Path, entry: str, page_limit: int | None = None, *,
                     sources.add(path.relative_to(work).as_posix())
             result["source_files"] = sorted(sources)
             log = (work / f"{stem}.log").read_text(errors="replace")
-            result["warnings"] = sorted(set(line.strip() for line in log.splitlines() if "Overfull" in line or _DIAGNOSTIC.search(line)))
+            result["warnings"] = sorted(
+                set(
+                    line.strip()
+                    for line in log.splitlines()
+                    if "Overfull" in line or _DIAGNOSTIC.search(line)
+                )
+            )
             pages = re.search(r"Output written on [\s\S]+?\((\d+) pages?[,)]", log)
             if not pages or not (work / f"{stem}.pdf").is_file():
                 return finish("FAIL", "No verifiable PDF/page count after compilation.")
             result["pages"] = int(pages[1])
             if any(_DIAGNOSTIC.search(w) for w in result["warnings"]):
-                return finish("REVIEW_REQUIRED", "Compilation left unresolved or duplicate references.")
+                return finish(
+                    "REVIEW_REQUIRED", "Compilation left unresolved or duplicate references."
+                )
             if page_limit is not None and result["pages"] > page_limit:
                 return finish("REVIEW_REQUIRED", f"Document exceeds page limit of {page_limit}.")
             if output_pdf is not None:
