@@ -29,6 +29,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends texlive-latex-base bubblewrap
           bwrap --unshare-all --ro-bind / / /bin/true
           echo BP_REQUIRE_TEX=1 >> "$GITHUB_ENV"
+      - name: Exercise local Zeroshot graphs with scripted models
+        if: matrix.python == '3.14'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/prose" @the-open-engine-company/zeroshot@17.8.0
+          echo "$RUNNER_TEMP/prose/node_modules/.bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/prose/node_modules/.bin/zeroshot" --version
       - name: Test without a user installation
         run: |
           isolated="$(mktemp -d)"

@@ -5,7 +5,7 @@ import json
 import math
 from time import monotonic
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 TOKEN_FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_tokens", "output_tokens")
 
 

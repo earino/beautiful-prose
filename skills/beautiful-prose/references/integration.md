@@ -94,3 +94,25 @@ The source index and movement journal are in `report.json` under `document`. The
 The default planning budget is 128,000 tokens for each worker. Set `--context-window` for the editor and `--reviewer-context-window` for a different reviewer limit. Use limits supported by your models. These flags set local checks only. The driver reserves 20,000 tokens per call for client overhead and output. Adjust with `--context-reserve`. Estimates use character and UTF-8 byte lengths. The client can tokenize differently.
 
 Negative estimated headroom stops the job before the first inference. The driver checks the size of each actual request again before dispatch, including schemas. A larger map, diff or review packet can still hold a run after earlier calls. Automatic truncation would weaken the review, so a held run has no approved manuscript.
+
+## Zeroshot
+
+The optional scheduler uses [The Open Engine Company’s local graph engine](https://github.com/the-open-engine/zeroshot). Install the tested release on your PATH. Skip this step for the default Python scheduler.
+
+```sh
+npm install --global @the-open-engine-company/zeroshot@17.8.0
+zeroshot --version
+python3 skills/beautiful-prose/scripts/run.py paper.md --backend zeroshot --dry-run
+python3 skills/beautiful-prose/scripts/run.py paper.md --backend zeroshot --topology competition --out /tmp/edited
+python3 skills/beautiful-prose/scripts/run.py --verify /tmp/edited
+```
+
+Select the scheduler and the model client independently. For Claude Code alone add `--engine claude`. The graph runtime uses script bindings only. Its default harness metadata does not start Codex. The dry run checks the scheduler version and estimates calls assuming a contest runs, without executing the graph. Use Zeroshot 17.x. An incompatible or missing scheduler stops the run before inference. No automatic fallback or installation occurs.
+
+* `--backend zeroshot` uses the standard pass order. The graph schedules the director, structure, craft and final reading stages as applicable. A second graph runs protected-content checks and independent fidelity review in parallel.
+* Add `--topology competition` to reserve one unique plain paragraph of at most 2,000 characters for three parallel edits. The director chooses the passage. The selector receives a randomized list including the original, nearby context, mode and optional style sample. It cannot see labels, edit rationales or the claim inventory. It must choose one entry unchanged. If the selection cannot be located safely, the report records a skipped contest and ordinary editing continues. Light mode preserves structure. Audit mode supports standard only.
+* The final pass can still revise the chosen text. Only the assembled draft goes to the approval graph. A voice reviewer can veto invented experience or distorted voice. A separate reader offers advice. Neither receives the selector’s reasoning. The scientific reviewer retains its own veto. The Python driver coordinates up to three repairs and launches a new review graph against the original after each valid repair. Review failure or missing graph completion prevents publication.
+
+Zeroshot runs locally in an empty temporary workspace with no delivery nodes. Script steps signal the parent process through private files. The parent starts isolated model clients, checks expected node order and requires a successful terminal receipt. Run history in Zeroshot can contain node names, local helper paths and timing. Manuscripts and worker replies travel through the driver and model providers. Treat the output folder as private. In competition mode `report.json` contains all candidate paragraphs plus their origins, selection and graph IDs. The semantic report records voice decisions and advisory observations by round. The recorded choice can differ from the final approved wording.
+
+A contest adds six model calls before retries. Three may run at once. Allow for provider limits and the cost of sending reference material to all three editors. A whole draft must still fit the independent reviewer’s context. See [the recorded example](../../../evaluation/zeroshot/README.md).

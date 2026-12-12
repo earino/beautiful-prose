@@ -20,7 +20,9 @@ from metrics import Metrics, VERSION, load_rates
 from plan import workload
 from uuid import uuid4
 
-from integrity import check_invariants, compile_project
+from integrity import compile_project
+from orchestration import Graph, version
+from competition import STYLES, assess
 from project import (
     copy_project,
     difference,
@@ -173,6 +175,20 @@ def render(out, report, semantic, compilation):
         ("Outstanding issues", "outstanding_issues"),
     ]:
         lines += ["", "## " + title, ""] + ["- " + s for s in report[key] or ["None recorded."]]
+    if "contest" in report:
+        contest = report["contest"]
+        lines += ["", "## Blind reading", ""]
+        if "skipped" in contest:
+            lines.append(contest["skipped"])
+        else:
+            key = contest["choice"]
+            lines.append(
+                f"Selected {key} ({contest['origins'][key]}) before the final pass. {contest['reason']}"
+            )
+        if semantic["rounds"]:
+            last = semantic["rounds"][-1]
+            lines += ["", "Voice review — " + last["voice"]["verdict"], "", "## Reader advice", ""]
+            lines.extend("- " + item for item in last["reader"] or ["None recorded."])
     if "metrics" in report:
         metrics = report["metrics"]
         lines.extend(
@@ -223,6 +239,11 @@ def verify(out):
     ):
         raise ValueError("Incomplete verification or compilation")
     last = sem["rounds"][-1]
+    if report["backend"].get("topology") == "competition" and last.get("voice") != {
+        "verdict": "APPROVE",
+        "objections": [],
+    }:
+        raise ValueError("Missing voice approval")
     if (
         last.get("verdict") != "APPROVE"
         or last["objections"]
@@ -316,6 +337,8 @@ def execute(args):
         compilation_status="NOT_RUN",
         outstanding_issues=[],
         backend={
+            "scheduler": args.backend,
+            "topology": args.topology,
             "editor": args.engine,
             "editor_model": args.model or "CLI default",
             "reviewer": args.reviewer_engine or args.engine,
@@ -336,6 +359,10 @@ def execute(args):
         patchfile.touch()
         render(out, report, sem, comp)
     try:
+        report["graphs"] = []
+        contest = args.topology == "competition"
+        if args.backend == "zeroshot":
+            report["backend"]["version"] = version()
         lock = json.loads(read(ROOT / "upstream-lock.json"))
         for skill in lock["skills"]:
             directory = Path.home() / ".agents/skills" / skill["name"]
@@ -404,7 +431,17 @@ def execute(args):
                 "passes_skipped": report["passes_skipped"],
                 "changes": [],
             }
-            current = editorial(args, original, mode, evidence, sample, history)
+            stages = ["director"]
+            if mode != "audit":
+                if mode != "light":
+                    stages.append("structure")
+                if contest:
+                    stages.extend([tuple(STYLES), "selection"])
+                stages.extend(["craft", "final"])
+            with Graph(args, report["graphs"], stages) as graph:
+                current = editorial(args, original, mode, evidence, sample, history, graph)
+            if contest:
+                report["contest"] = history["contest"]
             report["observations"] = history["contract"]["observations"]
             report["potential_scientific_issues"] = history["contract"]["issues"]
             report["material_structural_changes"] = history["changes"]
@@ -418,10 +455,22 @@ def execute(args):
                 hashes = hash_tree(candidate)
                 patch, hunks = difference(original, current)
                 patchfile.write_bytes(patch.encode())
-                problems = check_invariants(original, current)
+                gates = ("fidelity", "integrity") + (("voice", "reader") if contest else ())
+                with Graph(args, report["graphs"], [gates]) as graph:
+                    checks = assess(
+                        args,
+                        graph,
+                        lambda: review(args, original, current, evidence, patch, hunks),
+                        original,
+                        current,
+                        sample,
+                        review_model(args),
+                        contest,
+                    )
+                problems = checks["integrity"]
                 if mode == "audit" and current != original:
                     problems.append("Audit changed the input")
-                decision = review(args, original, current, evidence, patch, hunks)
+                decision = checks["fidelity"]
                 record = dict(
                     decision,
                     attempt=attempt,
@@ -430,12 +479,18 @@ def execute(args):
                     candidate_sha256=seal(hashes),
                     diff_sha256=digest(patchfile),
                 )
+                if contest:
+                    record.update(voice=checks["voice"], reader=checks["reader"])
                 sem["rounds"].append(record)
                 report["potential_scientific_issues"] = list(
                     dict.fromkeys(report["potential_scientific_issues"] + decision["pre_existing"])
                 )
                 report["semantic_preservation_checks"] = list(decision["checks"].values())
-                objections = decision["objections"] + problems
+                objections = (
+                    decision["objections"]
+                    + problems
+                    + checks.get("voice", {}).get("objections", [])
+                )
                 if not objections:
                     break
                 feedback = []
@@ -449,7 +504,9 @@ def execute(args):
                     record.setdefault("remediations", []).append(
                         dict(round=repairs, reasons=objections + feedback)
                     )
-                    current, error = revise(args, original, current, objections + feedback)
+                    with Graph(args, report["graphs"], ["repair"]) as graph:
+                        graph.start("repair")
+                        current, error = revise(args, original, current, objections + feedback)
                     if not error:
                         break
                     record.setdefault("repair_errors", []).append(error)
@@ -503,7 +560,10 @@ def execute(args):
     if args.dry_run:
         return print_plan(report)
     report["metrics"] = args.metrics.report()
-    report["metrics"]["review_vetoes"] = sum(r["verdict"] == "REJECT" for r in sem["rounds"])
+    report["metrics"]["review_vetoes"] = sum(
+        r["verdict"] == "REJECT" or r.get("voice", {}).get("verdict") == "REJECT"
+        for r in sem["rounds"]
+    )
     if report["status"] != "PASS":
         if (out / "manuscript").exists():
             shutil.rmtree(out / "manuscript")
@@ -571,6 +631,8 @@ def main():
     )
     parser.add_argument("input", type=Path, nargs="?")
     parser.add_argument("--mode", choices=["academic", "full", "essay", "light", "audit"])
+    parser.add_argument("--backend", choices=["python", "zeroshot"], default="python")
+    parser.add_argument("--topology", choices=["standard", "competition"], default="standard")
     parser.add_argument("--engine", choices=["codex", "claude"], default="codex")
     parser.add_argument("--reviewer-engine", choices=["codex", "claude"])
     parser.add_argument("--model")
@@ -592,6 +654,8 @@ def main():
     parser.add_argument("--verify", type=Path)
     parser.add_argument("--recover", type=Path)
     args = parser.parse_args()
+    if args.topology == "competition" and (args.backend != "zeroshot" or args.mode == "audit"):
+        parser.error("Competition requires --backend zeroshot and an editing mode")
     for key in ("input", "project_root", "out", "style_sample", "verify", "recover", "rates"):
         value = getattr(args, key)
         if value is not None:
