@@ -257,7 +257,7 @@ def editorial(args, original, mode, evidence, sample, history):
         rules
         + """
 Perform pass 0 first. In audit mode then assess passes 1–9 without rewriting.
-Return keys map (string, document-wide argument and reader prerequisites), claims (array of
+Return keys map (string, document-wide argument, reader prerequisites and the four pass 0 answers, with unknowns marked), claims (array of
 strings including evidence, qualifications and terminology), issues (array of pre-existing
 scientific concerns), observations (array of specific passage-level editorial findings).
 For many sections keep a global map covering every section, including the conclusion.""",

@@ -1,20 +1,23 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Beautiful Prose — An editorial skill for Codex and Claude Code</title><meta name="description" content="Read a published abstract and two edits by the same model. The model made one edit with a single prompt and the other with Beautiful Prose. Beautiful Prose then asked a separate reviewer to check every change against the original. Pick a version before you reveal the labels."><meta property="og:title" content="Beautiful Prose"><meta property="og:description" content="Read a published abstract and two edits by the same model. The model made one edit with a single prompt and the other with Beautiful Prose. Beautiful Prose then asked a separate reviewer to check every change against the original. Pick a version before you reveal the labels."><meta property="og:image" content="https://earino.github.io/beautiful-prose/assets/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="site.css">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Beautiful Prose — An editorial skill for Codex and Claude Code</title><meta name="description" content="Beautiful Prose is an open-source editing skill for people who write with AI and take responsibility for every word they publish. It works with Codex and Claude Code."><meta property="og:title" content="Beautiful Prose — Make it a joy to read."><meta property="og:description" content="Beautiful Prose is an open-source editing skill for people who write with AI and take responsibility for every word they publish. It works with Codex and Claude Code."><meta property="og:image" content="https://earino.github.io/beautiful-prose/assets/social.png"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="site.css">
 <header><nav aria-label="Main"><a class="brand" href="./">Beautiful <i>Prose</i></a><span><a href="#reader">Compare</a><a href="#install">Install</a><a href="https://github.com/earino/beautiful-prose">GitHub ↗</a></span></nav></header>
 
 <main>
 <section class="lead">
-<p class="label">Beautiful Prose · An editing skill for Codex and Claude Code</p>
-<h1>Which version would you <em>publish?</em></h1>
-<p>Read a published abstract and two edits by the same model. The model made one edit with a single prompt and the other with Beautiful Prose. Beautiful Prose then asked a separate reviewer to check every change against the original. Pick a version before you reveal the labels.</p>
+<h1>Make it a <em>joy</em> to read.</h1>
+<p class="promise">If you’re going to ask someone for ten minutes of their life, take the trouble to make those ten minutes worthwhile.</p>
+<p>Beautiful Prose is an open-source editing skill for people who write with AI and take responsibility for every word they publish. It works with Codex and Claude Code.</p>
 </section>
 <section id="reader" aria-label="Blind comparison">
+<h2>Which version would you publish?</h2>
+<p class="instructions">Compare a published abstract with two edits by the same model. Pick your favorite before you reveal the labels.</p>
 <div id="studies" role="group" aria-label="Study"><button>Cats and voices</button><button>Pigeons and images</button></div>
 <p class="question"></p>
 <div id="versions" role="group" aria-label="Version"><button>Version A</button><button>Version B</button><button>Version C</button></div>
 <div id="abstract" aria-live="polite"></div>
 <div class="decision"><button id="expand" aria-pressed="false">Read full abstract</button><output></output><button class="button" id="reveal">Choose this version and reveal</button></div>
 <div class="credit"></div>
+<details class="method"><summary>How we chose the edits</summary><p>The model made one edit in response to a single prompt. For the other, we ran Beautiful Prose more than once and selected the version you see here. You’ll see excerpts first. You can expand all three versions to read them in full.</p></details>
 <noscript><a href="https://github.com/earino/beautiful-prose/blob/main/evaluation/published/README.md">Read the abstracts on GitHub</a></noscript>
 </section>
 <template data-question="Can a cat tell where you are from your voice?">

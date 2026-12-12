@@ -2,6 +2,8 @@
 
 The live trials used fictional manuscripts with predeclared editorial tasks and evidence. The Markdown manuscript covers eleven tasks. The multi-file LaTeX project supplies the twelfth. The published examples were edited with actual CLI model calls, followed by separate fresh fidelity calls. A model judge's preference measures that judge's reading of these fixtures. It does not establish a general effect on human readers.
 
+See also the [author-approved announcement and repeat edits](voice/README.md) and the [published abstract comparison](published/README.md).
+
 ## Blinded comparison
 
 Two fresh Codex judging sessions received both complete anonymous texts and the same twelve case criteria. We randomized the A/B labels within each manuscript and the order of the cases. Since both edited manuscripts initially received label A, the second session reversed every label. No judgment or provenance from the first session went to the second. The first judge preferred the edit on ten criteria and tied two. The second preferred it on nine and tied three. Neither preferred the original. Both tied the already strong narrative paragraph and the appropriate passive construction, which the editor had preserved exactly. The judges differed on the value of moving an otherwise identical term definition. Eleven criteria come from one Markdown manuscript, so these counts do not represent twelve independent manuscripts. [First preferences](results/blind-final/judgments.json) · [reversed-order preferences](results/blind-mirror/judgments.json).

@@ -36,3 +36,9 @@ output { color: var(--red); font-weight: 600; }
 
 .question { font: clamp(26px,3vw,40px)/1.12 var(--serif); margin-top: 20px; }
 @media(max-width:480px) { nav span a:first-child { display:none; } }
+.lead .promise { font: clamp(26px, 2.7vw, 36px)/1.16 var(--serif); max-width: 53ch; text-wrap: balance; }
+#reader h2 { font-size: clamp(34px, 4vw, 54px); }
+.instructions { margin: 14px 0 16px; max-width: 76ch; }
+.method { margin-top: 16px; font-size: 15px; }
+.method summary { cursor: pointer; }
+.method p { max-width: 70ch; margin-top: 8px; }

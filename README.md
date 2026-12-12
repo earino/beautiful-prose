@@ -1,6 +1,14 @@
 # Beautiful Prose
 
-Beautiful Prose is an editorial skill for Codex and Claude Code. It edits academic papers, essays, and technical reports. After the last edit, a separate reviewer compares the revision with the original and can veto a change that alters a claim.
+I use LLMs to write a lot these days.
+
+If I put my name on something and get a fact wrong, that’s on me. I think the same goes for boring you to death halfway through the second paragraph.
+
+I built Beautiful Prose because I want the things I write to be a joy to read. I wanted an editor that would notice the good bit I buried on page four and ask what you’d need to know for it to make sense on page one.
+
+Beautiful Prose is an open-source editing skill for Codex and Claude Code. It reads the whole draft to work out who you’re writing for and what you hope will stay with them. Then it works through the order of the ideas, the connections between paragraphs and the sound of the sentences.
+
+A second AI reader compares the revision with the original. It can veto an edit that changes what you meant. You get both drafts and a record of what changed. You decide which one deserves your name.
 
 [**Which version would you publish?** Try the blind comparison](https://earino.github.io/beautiful-prose/) · [Methods and licensed sources](evaluation/published/README.md)
 
@@ -22,6 +30,10 @@ python3 packaging/install.py
 ```
 
 The first command after cloning fetches five pinned skills and verifies their hashes. The second registers all six skills for your account. Open a new client session. In Codex, enter `$beautiful-prose --mode academic main.tex`. In Claude Code, enter `/beautiful-prose --mode essay article.md`.
+
+## When should an editor leave a sentence alone?
+
+I liked the line about boring you halfway through the second paragraph. It survived the edit of the [announcement](evaluation/voice/approved.txt). The paragraph that explained a scientific result needed more work. [Compare the drafts and run the voice test](evaluation/voice/README.md).
 
 ## What the synthetic tests found
 

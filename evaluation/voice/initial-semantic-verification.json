@@ -1,0 +1,64 @@
+{
+  "status": "PASS",
+  "rounds": [
+    {
+      "verdict": "REJECT",
+      "inventory": [
+        "The author frequently uses LLMs to write and accepts responsibility for factual accuracy and readability.",
+        "The author builds tools to give writing as much care as ideas.",
+        "Beautiful Prose is an open-source editing tool for Codex and Claude Code.",
+        "The tool reads the complete draft before examining its organization, paragraph transitions, sentences and sound.",
+        "A second AI reader compares drafts and can reject changes in meaning.",
+        "In an example involving pigeons learning to classify medical images, the editor produced the quoted statement about memorization.",
+        "The second reader flagged that statement.",
+        "The pigeons performed quite well on previously unseen images in a different task.",
+        "The revised sentence begins with the qualification “On this task…”",
+        "The author invites readers to compare versions and maintains that writers remain responsible for their work."
+      ],
+      "objections": [
+        "short.txt#1, sentence beginning “But the birds had learned”. The original explicitly describes performance on unseen images as quite good. The revision reports successful generalization without retaining that qualitative assessment. Successful discrimination alone does not establish how well the birds performed."
+      ],
+      "pre_existing": [
+        "The quoted memorization conclusion presents memorization as the only possible explanation. Failure to generalize alone cannot establish that exclusive mechanism. The supplied paper makes this inference, and the original post accurately quotes the editor’s statement.",
+        "The original describes performance specifically on unseen images as quite good. The supplied abstract describes overall discrimination as remarkable and confirms generalization, but provides no separate accuracy results for unseen images."
+      ],
+      "checks": {
+        "short.txt#1": "The added explanation correctly presents the broad interpretation of the quoted sentence as possible. The supplied paper confirms that pigeons generalized benign versus malignant breast tissue discrimination to unseen images and limits its memorization conclusion to suspicious mammographic masses. The revision correctly distinguishes these tasks and attributes the conclusion to the authors. However, it removes the original qualitative assessment of performance on unseen images. The first attempt and completed edit confirm that the three opening words were added. The completed edit also changes the rest of the sentence, but the post does not claim that adding those words was the only change."
+      },
+      "attempt": 0,
+      "programmatic_discrepancies": [],
+      "original_sha256": "9f59960dc9fae8cfffcacaeeeb5c10ec3c619674fc42bcb690f4bb527bf31bbb",
+      "candidate_sha256": "a5314c2b2db6b120a06ea9a7e2b110372f8f2527ad9de79143af42b0d992ce1e",
+      "diff_sha256": "6a4851f51f66ba5121bb46d458863a685a6b5fdc180e7a97df506b9bcc71c3c8"
+    },
+    {
+      "verdict": "APPROVE",
+      "inventory": [
+        "The author frequently uses LLMs to write and accepts responsibility for factual accuracy and readability.",
+        "The author builds tools to improve writing quality.",
+        "Beautiful Prose is an open-source editing tool for Codex and Claude Code.",
+        "The tool reads the complete draft before examining its structure, paragraph transitions, sentence connections and sound.",
+        "A second AI reader compares drafts and can reject changes in meaning.",
+        "An editing example involved a paper about pigeons learning to classify medical images.",
+        "The editor produced a sentence that could imply that pigeons were capable only of memorizing previously seen images.",
+        "The second reader flagged that sentence.",
+        "The pigeons performed well on unfamiliar images in a different task.",
+        "The revised sentence begins with “On this task,” which limits the memorization conclusion to the relevant task.",
+        "The author invites readers to compare drafts and maintains that writers remain responsible for their work."
+      ],
+      "objections": [],
+      "pre_existing": [
+        "The underlying paper attributes performance on suspicious mammographic masses exclusively to memorization. Failure to generalize alone does not establish that memorization was the only learning mechanism. The supplied excerpt does not contain sufficient experimental detail to assess that inference. The manuscript presents this as the researchers’ conclusion."
+      ],
+      "checks": {
+        "short.txt#1": "The added explanation correctly identifies a possible overgeneralization in the editor’s sentence. The supplied paper confirms that pigeons distinguished benign from malignant human breast tissue in histopathological images and generalized to unfamiliar image sets. It explicitly restricts the memorization finding to classification of suspicious mammographic masses. The revision accurately identifies both tasks and preserves the original qualitative assessment of performance. The change from “kept” to “added” is supported by the first attempt and the final edited paper. The first attempt lacks the introductory qualifier, and the final sentence begins with “On this task.” The revision preserves the reported review event and attributes the memorization conclusion to the paper’s authors. No statistical, numerical or procedural claims change."
+      },
+      "attempt": 1,
+      "programmatic_discrepancies": [],
+      "original_sha256": "9f59960dc9fae8cfffcacaeeeb5c10ec3c619674fc42bcb690f4bb527bf31bbb",
+      "candidate_sha256": "b1d71b6300a6a7aab467852589412181a69ed0ef7efd118a71afaddc36d3cceb",
+      "diff_sha256": "82ac3729e399f5da491def131a3b13b7ebefec8ee4d8e92456aaca772e8308ba"
+    }
+  ],
+  "original_sha256": "9f59960dc9fae8cfffcacaeeeb5c10ec3c619674fc42bcb690f4bb527bf31bbb"
+}

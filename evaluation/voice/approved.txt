@@ -1,0 +1,25 @@
+I use LLMs to write a lot these days.
+
+If I put my name on something and get a fact wrong, that’s on me. I think the same goes for boring you to death halfway through the second paragraph.
+
+I want what I write to be a joy to read. So I’ve been building tools to make it easier to give the writing as much care as I give the ideas.
+
+One of them is Beautiful Prose, an open-source editing tool for Codex and Claude Code.
+
+It reads the whole draft first. It looks for the good bit I buried on page four and asks what you’d need to know for it to make sense on page one. Then it works through the paragraphs and sentences, paying attention to how one thought leads to the next and how the words sound together.
+
+A second AI reader compares the two drafts and can reject an edit that changes the meaning.
+
+One of my favorite catches came from a paper about pigeons learning to classify medical images. Here’s a sentence the editor wrote.
+
+“We concluded that the pigeons could only memorize the images they had seen.”
+
+The second reader flagged it. You could read that sentence and think the pigeons could do nothing but memorize images. But the birds had done quite well at telling benign from malignant breast tissue even in images they’d never seen before. The authors’ conclusion about memorization applied only to classifying suspicious masses on mammograms. I’m glad we added three words to the start of the sentence.
+
+“On this task…”
+
+If you write with LLMs, give Beautiful Prose a try on something you’ve written. I’d love to know which version you enjoyed reading more, and why.
+
+https://earino.github.io/beautiful-prose/
+
+Whichever version you put your name on, you’re still on the hook for the writing.

@@ -1,0 +1,20 @@
+--- a/approved.txt
++++ b/approved.txt
+@@ -2,7 +2,7 @@
+ 
+ If I put my name on something and get a fact wrong, that’s on me. I think the same goes for boring you to death halfway through the second paragraph.
+ 
+-I want what I write to be a joy to read. So I’ve been building tools to make it easier to give the writing as much care as I give the ideas.
++I want what I write to be a joy to read. So I’ve been building tools to help me give the writing as much care as I give the ideas.
+ 
+ One of them is Beautiful Prose, an open-source editing tool for Codex and Claude Code.
+ 
+@@ -14,7 +14,7 @@
+ 
+ “We concluded that the pigeons could only memorize the images they had seen.”
+ 
+-The second reader flagged it. You could read that sentence and think the pigeons could do nothing but memorize images. But the birds had done quite well at telling benign from malignant breast tissue even in images they’d never seen before. The authors’ conclusion about memorization applied only to classifying suspicious masses on mammograms. I’m glad we added three words to the start of the sentence.
++The second reader flagged the sentence. Reading it, you might think the pigeons could do nothing but memorize images. But the birds had done quite well at telling benign from malignant breast tissue, even in images they’d never seen before. The authors’ conclusion about memorization applied only to classifying suspicious masses on mammograms. I’m glad we added three words to the start of the sentence.
+ 
+ “On this task…”
+ 
