@@ -43,12 +43,6 @@ def workload(args, mode, original, evidence, sample, baseline, reviewer_model, d
             plan.append(2 * body + rules + 1800)
     # Allow for changed lines in the review packet. Actual diff size is checked later.
     review = 2 * body + support + 1000 + (0 if mode == "audit" else body)
-    reviews = [review]
-    if getattr(args, "topology", "standard") == "competition":
-        # One reserved passage, up to 2,000 characters, also appears in local prompts.
-        plan = [size + 2000 for size in plan]
-        plan.extend([max(plan) + 2000] * 3 + [voice + 11000])
-        reviews.extend([2 * body + voice + 1000] * 2)
     rates = args.metrics.rates
 
     def cost(model, payloads):
@@ -61,9 +55,9 @@ def workload(args, mode, original, evidence, sample, baseline, reviewer_model, d
         )
         return priced(model, usage, rates)
 
-    costs = [cost(args.model, plan), cost(reviewer_model, reviews)]
+    costs = [cost(args.model, plan), cost(reviewer_model, [review])]
     editor_remaining = args.metrics.editor_limit - args.metrics.reserve - max(plan)
-    review_remaining = args.metrics.review_limit - args.metrics.reserve - max(reviews)
+    review_remaining = args.metrics.review_limit - args.metrics.reserve - review
     return dict(
         paragraphs=len(document.blocks),
         section_headings=len(document.headings),
@@ -80,10 +74,10 @@ def workload(args, mode, original, evidence, sample, baseline, reviewer_model, d
         words=sum(len(text.split()) for text in original.values()),
         chunks=len(chunks),
         estimated_manuscript_tokens=body,
-        estimated_calls=len(plan) + len(reviews),
-        estimated_prompt_tokens=sum(plan) + sum(reviews),
+        estimated_calls=len(plan) + 1,
+        estimated_prompt_tokens=sum(plan) + review,
         estimated_peak_editor_tokens=max(plan),
-        estimated_review_tokens=max(reviews),
+        estimated_review_tokens=review,
         estimated_cost_usd=sum(costs) if None not in costs else None,
         editor_cli=shutil.which(args.engine) is not None,
         reviewer_cli=shutil.which(args.reviewer_engine or args.engine) is not None,

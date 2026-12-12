@@ -114,8 +114,7 @@ def _invoke(engine, role, instruction, packet, timeout, model, record, metrics):
             )
         limit = (
             metrics.review_limit
-            if role
-            in ("independent scientific fidelity reviewer", "reader advisor", "voice reviewer")
+            if role == "independent scientific fidelity reviewer"
             else metrics.editor_limit
         )
         record["context_limit"] = limit
@@ -193,23 +192,7 @@ def _invoke(engine, role, instruction, packet, timeout, model, record, metrics):
             start_new_session=True,
         )
         try:
-            cancel = getattr(metrics, "cancel", None)
-            if cancel is None:
-                stdout, stderr = proc.communicate(prompt, timeout=timeout)
-            else:
-                deadline = monotonic() + timeout
-                while True:
-                    if cancel.is_set():
-                        raise WorkerError("Graph cancelled")
-                    try:
-                        stdout, stderr = proc.communicate(
-                            prompt, timeout=min(0.5, deadline - monotonic())
-                        )
-                        break
-                    except subprocess.TimeoutExpired:
-                        if monotonic() >= deadline:
-                            raise
-                        prompt = None
+            stdout, stderr = proc.communicate(prompt, timeout=timeout)
         except BaseException:
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
@@ -346,12 +329,7 @@ def sections(text, limit=18000):
     return parts or [""]
 
 
-def editorial(args, original, mode, evidence, sample, history, graph):
-    from competition import choose
-
-    graph.start("director")
-    contest = args.topology == "competition"
-    reserved = ""
+def editorial(args, original, mode, evidence, sample, history):
     metrics = args.metrics
     phase = "0" if mode != "audit" else "0–9 audit"
 
@@ -376,33 +354,18 @@ Perform pass 0 first. In audit mode then assess passes 1–9 without rewriting.
 Return keys map (string, document-wide argument, reader prerequisites and the four pass 0 answers, with unknowns marked), claims (array of
 strings including evidence, qualifications and terminology), issues (array of pre-existing
 scientific concerns), observations (array of specific passage-level editorial findings).
-For many sections keep a global map covering every section, including the conclusion."""
-        + (
-            " Also return focus, one exact unique verbatim plain prose paragraph (no surrounding whitespace, maximum 2000 characters) from the manuscript where alternative phrasing would most help the reader. Use an empty string if none qualifies."
-            if contest
-            else ""
-        ),
+For many sections keep a global map covering every section, including the conclusion.""",
         dict(manuscript=original, mode=mode, evidence=evidence, style_sample=sample),
     )
     for k in ("claims", "issues", "observations"):
         strings(contract.get(k), k)
     if not isinstance(contract.get("map"), str) or not contract["map"].strip():
         raise WorkerError("Missing global argument map")
-    if contest:
-        focus = contract.get("focus")
-        if not isinstance(focus, str):
-            raise WorkerError("Missing director selection")
-        if len(focus) > 2000 or not any(
-            b.movable and b.text.strip() == focus for b in history["document"].blocks.values()
-        ):
-            contract["focus"] = ""
     history["contract"] = contract
     history["passes_completed"].append(0)
     if mode == "audit":
         history["passes_completed"].extend(range(1, 10))
         return original.copy()
-    if mode != "light":
-        graph.start("structure")
     current = original.copy()
     if history["plan"]["movement_pass"]:
         phase = "1–3 document"
@@ -458,14 +421,6 @@ Avoid gratuitous moves. If there is no clear improvement, return an empty moves 
             references["elements-of-style.md"] = technique(
                 "writing-clearly-and-concisely", "elements-of-style.md"
             )
-        if passes[0] == 4:
-            if contest:
-                reserved = choose(
-                    args, graph, history, active, ask, rules, references, sample, mode
-                )
-            graph.start("craft")
-        if passes[0] == 8:
-            graph.start("final")
         # Give each section the same global map. The final pass sees the entire revised manuscript.
         for path, chunks in active.items():
             new = []
@@ -500,11 +455,6 @@ Avoid gratuitous moves. If there is no clear improvement, return an empty moves 
                     "brief concrete material interventions or an empty list. Preserve strong "
                     "writing exactly. Never insert an issue flag into the manuscript."
                 )
-                if contest and passes[0] in (1, 4):
-                    target = contract["focus"] if passes[0] == 1 else reserved
-                    if target and target in chunk:
-                        packet["reserved"] = target
-                        guide += " Leave the reserved passage verbatim. It receives a separate line edit. Edit only surrounding prose."
                 result = ask("section editor", guide, packet)
                 try:
                     replacement = apply_edits(chunk, result, metrics)
@@ -519,8 +469,6 @@ Avoid gratuitous moves. If there is no clear improvement, return an empty moves 
                         packet,
                     )
                     replacement = apply_edits(chunk, result, metrics)
-                if packet.get("reserved") and packet["reserved"] not in replacement:
-                    raise WorkerError("Section edit changed the reserved passage")
                 new.append(replacement)
                 history["changes"].extend(strings(result.get("changes"), "changes"))
             active[path] = new

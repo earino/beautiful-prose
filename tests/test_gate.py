@@ -47,7 +47,7 @@ def remediation_reply(packet):
             edit = {"old": "nonexistent passage", "new": "https://example.org/"}
         return {"files": {"paper.md": {"edits": [edit]}}}
     # Simulate an editor which does not resolve a specific objection.
-    if os.environ["BP_TEST_CASE"] in ("remedy", "voice"):
+    if os.environ["BP_TEST_CASE"] == "remedy":
         return {"files": {"paper.md": {"edits": [{"old": EDIT.strip(), "new": ORIGINAL.strip()}]}}}
     return {"files": {}}
 
@@ -71,23 +71,6 @@ def fake_codex():
             "issues": [],
             "observations": [SECRET],
         }
-        data["focus"] = "" if case == "no-focus" else ORIGINAL.strip()
-    elif role in ("conservative editor", "expressive editor", "explanatory editor"):
-        data = {"text": EDIT.strip()}
-    elif role == "blind reader":
-        desired = ORIGINAL if case == "keep" else EDIT
-        data = {
-            "choice": next(k for k, v in packet["options"].items() if v == desired.strip()),
-            "reason": "More direct.",
-        }
-    elif role == "voice reviewer":
-        reject = case in ("voice", "voice-hold") and packet["final"]["paper.md"] != ORIGINAL
-        data = {
-            "verdict": "REJECT" if reject else "APPROVE",
-            "objections": ["Restore the original."] if reject else [],
-        }
-    elif role == "reader advisor":
-        data = {"observations": ["Advisory only."]}
     elif role == "document architect":
         blocks = [
             block for group in packet["document"].values() for block in group if block["movable"]
@@ -109,7 +92,7 @@ def fake_codex():
     elif role == "section editor":
         edits = (
             [{"old": ORIGINAL.strip(), "new": EDIT.strip()}]
-            if ORIGINAL.strip() in packet["chunk"] and not packet.get("reserved") and case != "keep"
+            if ORIGINAL.strip() in packet["chunk"]
             else []
         )
         if edits and case == "invariant":
@@ -216,6 +199,33 @@ class Gate(unittest.TestCase):
         self.assertFalse(self.calls())
         self.assertIn("Zeroshot", str(report["outstanding_issues"]))
 
+    @unittest.skipUnless(shutil.which("zeroshot"), "optional Zeroshot CLI")
+    def test_native_export(self):
+        dest = self.base / "native"
+        cmd = self.command() + [
+            "--dry-run",
+            "--backend",
+            "zeroshot",
+            "--topology",
+            "competition",
+            "--node-model",
+            "expressive=codex:test",
+            "--export-graph",
+            str(dest),
+        ]
+        run = subprocess.run(cmd, env=self.env("keep"), capture_output=True, text=True, timeout=30)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertFalse(self.calls())
+        self.assertFalse(self.output.exists())
+        runtime = json.loads((dest / "runtime.json").read_text())
+        self.assertEqual(runtime["nodes"]["expressive"]["model"], "test")
+        self.assertEqual(runtime["nodes"]["fidelity"]["kind"], "agent")
+        self.assertEqual((dest.stat().st_mode & 0o077), 0)
+        self.assertEqual(
+            json.loads((dest / "input.json").read_text())["original"][0]["text"], ORIGINAL
+        )
+        self.assertFalse(any("prose-native-" in str(node) for node in runtime["nodes"].values()))
+
     def test_incomplete_graph(self):
         fake = self.fake_dir / "zeroshot"
         fake.write_text("#!/bin/sh\necho zeroshot 17.8.0\n")
@@ -223,78 +233,7 @@ class Gate(unittest.TestCase):
         run, report = self.run_case("keep", "--backend", "zeroshot")
         self.assertEqual(run.returncode, 2)
         self.assertFalse(self.calls())
-        self.assertIn("director", str(report["outstanding_issues"]))
-
-    @unittest.skipUnless(shutil.which("zeroshot"), "optional Zeroshot CLI")
-    def test_standard_graph(self):
-        run, report = self.run_case("remedy", "--backend", "zeroshot")
-        self.assertEqual(run.returncode, 0, report["outstanding_issues"])
-        self.assertEqual(len(report["graphs"]), 4)
-        self.assertEqual(report["graphs"][0]["steps"], ["director", "craft", "final"])
-
-    @unittest.skipUnless(shutil.which("zeroshot"), "optional Zeroshot CLI")
-    def test_voice_graph(self):
-        run, report = self.run_case("voice", "--backend", "zeroshot", "--topology", "competition")
-        self.assertEqual(run.returncode, 0, report["outstanding_issues"])
-        rounds = json.loads((self.output / "semantic-verification.json").read_text())["rounds"]
-        self.assertEqual([x["voice"]["verdict"] for x in rounds], ["REJECT", "APPROVE"])
-        self.assertEqual(report["text_outcome"], "UNCHANGED")
-        self.assertEqual(len(set(x["pid"] for x in self.calls())), len(self.calls()))
-        for req in self.calls():
-            if req["role"] == "blind reader":
-                self.assertEqual(set(req["packet"]["options"]), set("ABCD"))
-                for marker in (
-                    SECRET,
-                    "conservative",
-                    "expressive",
-                    "explanatory",
-                    "original",
-                    "origins",
-                ):
-                    self.assertNotIn(
-                        marker,
-                        json.dumps(req["packet"])
-                        if marker != "original"
-                        else json.dumps(list(req["packet"])),
-                    )
-                self.assertNotIn(SECRET, req["prompt"])
-            if "reviewer" in req["role"]:
-                self.assertNotIn(SECRET, req["prompt"])
-                self.assertNotIn("More direct.", req["prompt"])
-
-    @unittest.skipUnless(shutil.which("zeroshot"), "optional Zeroshot CLI")
-    def test_original_can_win(self):
-        run, report = self.run_case(
-            "keep", "--backend", "zeroshot", "--topology", "competition", "--mode", "academic"
-        )
-        self.assertEqual(run.returncode, 0, report["outstanding_issues"])
-        contest = report["contest"]
-        self.assertEqual(contest["origins"][contest["choice"]], "original")
-        self.assertEqual(report["text_outcome"], "UNCHANGED")
-        self.assertEqual(report["plan"]["estimated_calls"], report["metrics"]["call_count"])
-
-    @unittest.skipUnless(shutil.which("zeroshot"), "optional Zeroshot CLI")
-    def test_voice_hold(self):
-        run, report = self.run_case(
-            "voice-hold", "--backend", "zeroshot", "--topology", "competition", "--in-place"
-        )
-        self.assertEqual(run.returncode, 2, report["outstanding_issues"])
-        self.assertEqual(self.input.read_text(), ORIGINAL)
-        self.assertFalse((self.output / "manuscript").exists())
-        rounds = json.loads((self.output / "semantic-verification.json").read_text())["rounds"]
-        self.assertEqual(len(rounds), 4)
-        self.assertTrue(
-            all(r["verdict"] == "APPROVE" and r["voice"]["verdict"] == "REJECT" for r in rounds)
-        )
-
-    @unittest.skipUnless(shutil.which("zeroshot"), "optional Zeroshot CLI")
-    def test_no_focus(self):
-        run, report = self.run_case(
-            "no-focus", "--backend", "zeroshot", "--topology", "competition"
-        )
-        self.assertEqual(run.returncode, 0, report["outstanding_issues"])
-        self.assertIn("skipped", report["contest"])
-        self.assertNotIn("blind reader", [r["role"] for r in self.calls()])
+        self.assertIn("Native graph", str(report["outstanding_issues"]))
 
     def test_competition_needs_explicit_backend(self):
         run = subprocess.run(
@@ -653,16 +592,9 @@ class Gate(unittest.TestCase):
         finally:
             os.close(fd)
 
-    @unittest.skipUnless(shutil.which("zeroshot"), "optional Zeroshot CLI")
-    def test_interrupt_parallel_review(self):
-        self.interrupt_review(["--backend", "zeroshot", "--topology", "competition"])
-
     def test_interruption_preserves_original(self):
-        self.interrupt_review([])
-
-    def interrupt_review(self, options):
         with subprocess.Popen(
-            self.command() + ["--in-place"] + options,
+            self.command() + ["--in-place"],
             env=self.env("interrupt"),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

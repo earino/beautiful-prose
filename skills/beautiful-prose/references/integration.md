@@ -33,11 +33,11 @@ For a standalone Markdown example from this installation:
       --out "$HOME/beautiful-prose-example"
     python3 skills/beautiful-prose/scripts/run.py --verify "$HOME/beautiful-prose-example"
 
-Select a fresh output name for a repeat. The default is a unique directory beside a standalone manuscript or beside a multi-file project root. `--style-sample sample.txt` supplies author preferences. Repeat `--evidence file` for additional UTF-8 evidence. The driver also reads project bibliographies and UTF-8 CSV, TSV, JSON, Markdown and text files under data, evidence and results. For evidence in binary form, provide an authoritative text export that retains relevant values, labels and uncertainty. The runner does not infer a dataset from a figure. Its working set must fit the selected provider's context. Long files are edited in paragraph-aligned chunks with a global claim and argument map. The final independent reader needs the complete original, final text and diff together. Model errors or an incomplete verdict hold the run.
+Select a fresh output name for a repeat. The default is a unique directory beside a standalone manuscript or beside a multi-file project root. `--style-sample sample.txt` supplies author preferences. Repeat `--evidence file` for additional UTF-8 evidence. The driver also reads project bibliographies and UTF-8 CSV, TSV, JSON, Markdown and text files under data, evidence and results. For evidence in binary form, provide an authoritative text export that retains relevant values, labels and uncertainty. The runner does not infer a dataset from a figure. Its working set must fit the selected provider's context. With the Python backend, long files are edited in paragraph-aligned chunks with a global claim and argument map. The final independent reader needs the complete original, final text and diff together. Model errors or an incomplete verdict hold the run.
 
 For a single Markdown or text file, only the entry is copied by default. Set `--project-root` to a dedicated manuscript directory to include images and other build resources. For LaTeX the default project root is the entry's parent. Literal includes and project-local TeX sources recorded during the baseline build enter the editable set. For Markdown chapters or unconventional inputs, repeat `--include relative/path` for each additional editable file. The document source files should be UTF-8. Keep outputs outside a multi-file project. The copier excludes VCS metadata, dependency environments and caches. It rejects symlinked resources and special files; stage a self-contained project first. Style samples and evidence are never editable targets unless separately designated as manuscript text.
 
-Codex workers use a new ephemeral read-only session for each request. Claude workers use headless mode, an empty built-in tool set, restricted MCP configuration and no session persistence. Neither resumes an editor conversation for review. The reviewer sees the original, final text, diff, hunk identifiers and available evidence. It does not receive the style sample, editorial argument map, previous verdict, remediation history or editor assessment. A technical discrepancy can veto even a favorable independent verdict. Up to three targeted remediation rounds follow the initial veto. Every round compares with the same original. Missing reviewer access, malformed or incomplete coverage, timeout or unresolved veto prevents release.
+With the Python backend, Codex workers use a new ephemeral read-only session for each request. Claude workers use headless mode, an empty built-in tool set, restricted MCP configuration and no session persistence. Neither resumes an editor conversation for review. The reviewer sees the original, final text, diff, hunk identifiers and available evidence. It does not receive the style sample, editorial argument map, previous verdict, remediation history or editor assessment. A technical discrepancy can veto even a favorable independent verdict. Up to three targeted remediation rounds follow the initial veto. Every round compares with the same original. Missing reviewer access, malformed or incomplete coverage, timeout or unresolved veto prevents release.
 
 ## Artifacts and exit status
 
@@ -83,7 +83,7 @@ A manuscript can span several files. Keep them in a dedicated project directory,
 
 Remove `--dry-run` to edit the same project. The entry and included files must fit the whole-document steps. TeX files come from literal inputs and the baseline build record. An entry fragment requires its top-level document for preflight.
 
-The driver indexes source paragraphs before editing. The ID depends on the source path, paragraph text and occurrence among identical blocks. Inserting unrelated text elsewhere leaves the IDs stable. They identify original paragraphs throughout this movement plan. Rewriting a paragraph or moving it to a new source file can change its ID on a later run.
+The default Python backend indexes source paragraphs before editing. The ID depends on the source path, paragraph text and occurrence among identical blocks. Inserting unrelated text elsewhere leaves the IDs stable. They identify original paragraphs throughout this movement plan. Rewriting a paragraph or moving it to a new source file can change its ID on a later run.
 
 For academic, essay and full runs with multiple chunks or multiple recognized headings, the editor can request whole-paragraph moves if at least two blocks qualify. It sees every indexed block together and returns ordered requests to place an ID before or after a stationary anchor. The driver accepts only like-format transfers and checks the resulting block sequence, including duplicate text. It rejects missing or repeated IDs, moving anchors, unknown IDs, emptied files and moves involving protected blocks. It leaves headings, recognized markup and TeX environments in place. The parser is conservative. Blank lines delimit blocks. Use a blank line after a heading to make the following paragraph independently movable. Unusual syntax and nested includes can still need manual inspection. Light and audit modes skip movement planning.
 
@@ -97,22 +97,45 @@ Negative estimated headroom stops the job before the first inference. The driver
 
 ## Zeroshot
 
-The optional scheduler uses [The Open Engine Company’s local graph engine](https://github.com/the-open-engine/zeroshot). Install the tested release on your PATH. Skip this step for the default Python scheduler.
+Choose `--backend zeroshot` to run a single local [Zeroshot](https://github.com/the-open-engine/zeroshot) graph. Python remains the default. **Zeroshot can store manuscript text, evidence, prompts and replies in its local run history.** Model providers process the inputs for their nodes. Use this backend only when those storage and processing conditions suit the document.
+
+Install the tested CLI and run these examples from the checkout after the usual skill installation.
 
 ```sh
 npm install --global @the-open-engine-company/zeroshot@17.8.0
 zeroshot --version
 python3 skills/beautiful-prose/scripts/run.py paper.md --backend zeroshot --dry-run
-python3 skills/beautiful-prose/scripts/run.py paper.md --backend zeroshot --topology competition --out /tmp/edited
+python3 skills/beautiful-prose/scripts/run.py paper.md --backend zeroshot \
+  --topology competition --engine codex --node-model expressive=claude:claude-opus-5-5 \
+  --out /tmp/edited
 python3 skills/beautiful-prose/scripts/run.py --verify /tmp/edited
 ```
 
-Select the scheduler and the model client independently. For Claude Code alone add `--engine claude`. The graph runtime uses script bindings only. Its default harness metadata does not start Codex. The dry run checks the scheduler version and estimates calls assuming a contest runs, without executing the graph. Use Zeroshot 17.x. An incompatible or missing scheduler stops the run before inference. No automatic fallback or installation occurs.
+### Agents and authentication
 
-* `--backend zeroshot` uses the standard pass order. The graph schedules the director, structure, craft and final reading stages as applicable. A second graph runs protected-content checks and independent fidelity review in parallel.
-* Add `--topology competition` to reserve one unique plain paragraph of at most 2,000 characters for three parallel edits. The director chooses the passage. The selector receives a randomized list including the original, nearby context, mode and optional style sample. It cannot see labels, edit rationales or the claim inventory. It must choose one entry unchanged. If the selection cannot be located safely, the report records a skipped contest and ordinary editing continues. Light mode preserves structure. Audit mode supports standard only.
-* The final pass can still revise the chosen text. Only the assembled draft goes to the approval graph. A voice reviewer can veto invented experience or distorted voice. A separate reader offers advice. Neither receives the selector’s reasoning. The scientific reviewer retains its own veto. The Python driver coordinates up to three repairs and launches a new review graph against the original after each valid repair. Review failure or missing graph completion prevents publication.
+Zeroshot starts each agent and verifier in a fresh execution session. The default Codex model is `gpt-6.3-astra`. With `--engine claude` all roles use Claude Code and `claude-opus-5-5` by default. Change these with `--model`, `--reviewer-engine` and `--reviewer-model`. A repeatable `--node-model NODE=ENGINE:MODEL` takes precedence for a single role. The dry run lists available roles under `native_agents` and validates the graph with Zeroshot. Provider availability and account access still require a real run.
 
-Zeroshot runs locally in an empty temporary workspace with no delivery nodes. Script steps signal the parent process through private files. The parent starts isolated model clients, checks expected node order and requires a successful terminal receipt. Run history in Zeroshot can contain node names, local helper paths and timing. Manuscripts and worker replies travel through the driver and model providers. Treat the output folder as private. In competition mode `report.json` contains all candidate paragraphs plus their origins, selection and graph IDs. The semantic report records voice decisions and advisory observations by round. The recorded choice can differ from the final approved wording.
+The launcher removes OPENAI_API_KEY, ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN from the child environment to prefer native logins. Use `--native-env-auth` to pass those variables through. The parent shell stays unchanged. Never put tokens in model names or graph files.
 
-A contest adds six model calls before retries. Three may run at once. Allow for provider limits and the cost of sending reference material to all three editors. A whole draft must still fit the independent reviewer’s context. See [the recorded example](../../../evaluation/zeroshot/README.md).
+### Control flow
+
+- The director reads the manuscript. Structure and craft agents propose exact patches. Light mode omits structure. Audit mode sends the unchanged manuscript to independent review.
+- Competition reserves one unique plain paragraph of at most 2,000 characters. Three parallel agents produce alternatives. A script shuffles them with the original. The selector receives four options, local context, mode and an optional sample. Its inputs omit identities and editor reasoning. An ineligible focus skips the contest. The final editor may change the selection before verification.
+- A native parallel group runs the fidelity verifier and integrity checks. Competition adds an independent voice verifier with veto power and an advisory reader. The fidelity verifier receives only the original, candidate, evidence, diff and hunk IDs. Active Memory and postmortem are off. Codex uses read-only settings with shell, plugins, web search and multi-agent features disabled. Claude uses an empty tool list, strict MCP configuration and disabled slash commands. The native harness controls session persistence and configuration. Use a trusted local installation.
+- Native verifier signals govern a bounded loop. A rejection routes specific objections to the repair agent. Each revision goes back to fresh reviewers with the same original. Three failed repairs exhaust the loop. Invalid patches, incomplete coverage and missing terminal approval also prevent release.
+- Python scripts inside the graph handle exact replacements, randomization, diff generation, protected-content checks and review records. A one-way journal copy preserves objections if the graph fails. The outer driver validates the approved byte hashes, compiles where applicable and publishes a local copy. No graph node delivers to Git or a submission service.
+
+The native backend sends whole documents to its editors. It uses exact patches in place of the Python backend’s chunking and paragraph-ID move planner. Preflight estimates context and caps the serialized submission at 1,950,000 bytes. Large intermediate results can still exceed engine or model limits. Use Python for longer drafts. Native usage comes from the Zeroshot terminal receipt. Counts reflect observed agent executions. Per-call costs and Python patch counters are unavailable.
+
+### Inspect or reuse the graph
+
+Add `--dry-run --export-graph /tmp/private-prose` to a native edit command. Choose a new directory outside the project. This writes the validated graph, host-specific runtime and input, including private source material and pinned editorial references. Keep these files private. The scripts use absolute paths on the exporting machine. To validate independently in an empty workspace, run the following there with the exported files.
+
+```sh
+cd /tmp/private-prose
+mkdir work
+zeroshot run --title "Prose check" --workspace --cwd work --no-environment \
+  --graph graph.json --runtime-config runtime.json --input input.json --validate-only
+```
+
+A direct graph run returns a candidate and review journal. Only the Beautiful Prose driver performs final source checks, compilation, backup and publication. Inspect `report.json` for the native run ID, nodes, usage, model assignments and blind selection. See [the recorded example](../../../evaluation/zeroshot/README.md).

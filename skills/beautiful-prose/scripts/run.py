@@ -2,6 +2,8 @@
 """Edit manuscript copies and publish only independently approved bytes."""
 
 import argparse
+import orchestration as native
+from native_checks import unpack, sha
 from collections import Counter
 import fcntl
 import hashlib
@@ -20,9 +22,7 @@ from metrics import Metrics, VERSION, load_rates
 from plan import workload
 from uuid import uuid4
 
-from integrity import compile_project
-from orchestration import Graph, version
-from competition import STYLES, assess
+from integrity import check_invariants, compile_project
 from project import (
     copy_project,
     difference,
@@ -280,6 +280,72 @@ def verify(out):
     return True
 
 
+def accept_native(args, report, sem, result, current, hunks, initial, hashes, patchfile, original):
+    mode = report["editorial_mode"]
+    contest = args.topology == "competition"
+    rounds = sem["rounds"]
+    if not 1 <= len(rounds) <= 4:
+        raise WorkerError("Invalid native review count")
+    for record in rounds:
+        record["original_sha256"] = seal(initial)
+    last = rounds[-1]
+    if (
+        last["verdict"] != "APPROVE"
+        or last["objections"]
+        or not last["inventory"]
+        or set(last["checks"]) != set(hunks)
+        or last["programmatic_discrepancies"]
+        or last["candidate_sha256"] != seal({k: sha(v) for k, v in current.items()})
+        or last["diff_sha256"] != digest(patchfile)
+        or check_invariants(original, current)
+        or (contest and last.get("voice") != {"verdict": "APPROVE", "objections": []})
+    ):
+        raise WorkerError("Native decision did not cover these exact bytes")
+    last["reviewed_text_sha256"] = last["candidate_sha256"]
+    last["candidate_sha256"] = seal(hashes)
+    report["observations"] = result["observations"]
+    report["potential_scientific_issues"] = list(
+        dict.fromkeys(result["issues"] + last["pre_existing"])
+    )
+    report["semantic_preservation_checks"] = list(last["checks"].values())
+    report["material_structural_changes"] = [
+        f"Revised {k}. See changes.diff." for k in current if current[k] != original[k]
+    ]
+    report["passes_completed"] = [i for i in range(10) if mode != "light" or i not in (1, 2, 3)]
+    report["passes_skipped"] = (
+        [dict(reason="Light mode preserves structure", **{"pass": i}) for i in range(1, 4)]
+        if mode == "light"
+        else []
+    )
+    if contest:
+        report["contest"] = (
+            dict(
+                options=dict(zip("ABCD", result["options"])),
+                origins=dict(zip("ABCD", result["origins"])),
+                choice=result["choice"],
+                reason=result["reason"],
+            )
+            if result["choice"]
+            else dict(skipped="No unique eligible paragraph")
+        )
+
+
+def native_metrics(report):
+    trace = report["graphs"][0]
+    metrics = report["metrics"]
+    usage = trace["usage"]
+    metrics["call_count"] = sum(k in report["backend"]["agents"] for k in trace["nodes"])
+    metrics["edits"] = {}
+    metrics["totals"] = dict(
+        input_tokens=usage.get("inputTokens"),
+        output_tokens=usage.get("outputTokens"),
+        cached_input_tokens=usage.get("cacheReadInputTokens"),
+        cache_write_tokens=usage.get("cacheCreationInputTokens"),
+        cost_usd=None,
+    )
+    metrics["source"] = "Zeroshot observed agent executions and native usage"
+
+
 def execute(args):
     args.metrics = Metrics(
         load_rates(args.rates),
@@ -359,10 +425,8 @@ def execute(args):
         patchfile.touch()
         render(out, report, sem, comp)
     try:
-        report["graphs"] = []
-        contest = args.topology == "competition"
         if args.backend == "zeroshot":
-            report["backend"]["version"] = version()
+            report["backend"]["version"] = native.version()
         lock = json.loads(read(ROOT / "upstream-lock.json"))
         for skill in lock["skills"]:
             directory = Path.home() / ".agents/skills" / skill["name"]
@@ -399,13 +463,35 @@ def execute(args):
             plan = workload(
                 args, mode, original, evidence, sample, baseline, review_model(args), document
             )
+            if args.backend == "zeroshot":
+                spec = native.prepare(
+                    args,
+                    mode,
+                    VERDICT,
+                    review_model(args),
+                    original,
+                    original,
+                    evidence,
+                    sample,
+                    plan,
+                )
+                report["backend"].update(
+                    editor_model=args.model or native.MODELS[args.engine],
+                    reviewer_model=review_model(args)
+                    or native.MODELS[args.reviewer_engine or args.engine],
+                    agents=plan["native_agents"],
+                )
             report["plan"] = plan
             failures = []
             if baseline["status"] not in ("PASS", "NOT_APPLICABLE"):
                 failures.append("Baseline compilation: " + " ".join(baseline["diagnostics"]))
-            if not plan["editor_cli"]:
+            if plan.get("missing_native_clients"):
+                failures.append(
+                    "Native agent CLI unavailable for " + ", ".join(plan["missing_native_clients"])
+                )
+            elif not plan["editor_cli"]:
                 failures.append(f"{args.engine} CLI unavailable for editor")
-            if not plan["reviewer_cli"]:
+            if args.backend == "python" and not plan["reviewer_cli"]:
                 failures.append(
                     f"{args.reviewer_engine or args.engine} CLI unavailable for reviewer"
                 )
@@ -416,6 +502,18 @@ def execute(args):
             if failures:
                 raise WorkerError(" | ".join(failures))
             if args.dry_run:
+                if args.backend == "zeroshot":
+                    native.execute(spec, report, sem, validate=True, env_auth=args.native_env_auth)
+                    if args.export_graph:
+                        dest = args.export_graph.expanduser().resolve()
+                        if whole and dest.is_relative_to(root):
+                            raise WorkerError(
+                                "Choose a private export folder outside the manuscript project"
+                            )
+                        dest.mkdir(mode=0o700)
+                        for name, value in zip(("graph.json", "runtime.json", "input.json"), spec):
+                            dump(dest / name, value)
+                        plan["export"] = str(dest)
                 report["status"] = "READY"
                 return print_plan(report)
             report["document"] = {
@@ -423,95 +521,81 @@ def execute(args):
                 "headings": document.headings,
                 "moves": [],
             }
-            history = {
-                "plan": plan,
-                "document": document,
-                "moves": report["document"]["moves"],
-                "passes_completed": report["passes_completed"],
-                "passes_skipped": report["passes_skipped"],
-                "changes": [],
-            }
-            stages = ["director"]
-            if mode != "audit":
-                if mode != "light":
-                    stages.append("structure")
-                if contest:
-                    stages.extend([tuple(STYLES), "selection"])
-                stages.extend(["craft", "final"])
-            with Graph(args, report["graphs"], stages) as graph:
-                current = editorial(args, original, mode, evidence, sample, history, graph)
-            if contest:
-                report["contest"] = history["contest"]
-            report["observations"] = history["contract"]["observations"]
-            report["potential_scientific_issues"] = history["contract"]["issues"]
-            report["material_structural_changes"] = history["changes"]
             candidate = Path(stage) / "candidate"
             shutil.copytree(base, candidate)
-            repairs = 0
-            for attempt in range(4):
-                for name, body in current.items():
-                    if body != read(candidate / name):
-                        (candidate / name).write_bytes(body.encode())
-                hashes = hash_tree(candidate)
+            if args.backend == "zeroshot":
+                result = native.execute(spec, report, sem, env_auth=args.native_env_auth)
+                current = unpack(result["current"])
+                if current.keys() != original.keys() or (mode == "audit" and original != current):
+                    raise WorkerError("Native output changed manuscript membership or audit text")
                 patch, hunks = difference(original, current)
                 patchfile.write_bytes(patch.encode())
-                gates = ("fidelity", "integrity") + (("voice", "reader") if contest else ())
-                with Graph(args, report["graphs"], [gates]) as graph:
-                    checks = assess(
-                        args,
-                        graph,
-                        lambda: review(args, original, current, evidence, patch, hunks),
-                        original,
-                        current,
-                        sample,
-                        review_model(args),
-                        contest,
+                for name, body in current.items():
+                    (candidate / name).write_bytes(body.encode())
+                hashes = hash_tree(candidate)
+                accept_native(
+                    args, report, sem, result, current, hunks, initial, hashes, patchfile, original
+                )
+            else:
+                history = {
+                    "plan": plan,
+                    "document": document,
+                    "moves": report["document"]["moves"],
+                    "passes_completed": report["passes_completed"],
+                    "passes_skipped": report["passes_skipped"],
+                    "changes": [],
+                }
+                current = editorial(args, original, mode, evidence, sample, history)
+                report["observations"] = history["contract"]["observations"]
+                report["potential_scientific_issues"] = history["contract"]["issues"]
+                report["material_structural_changes"] = history["changes"]
+                repairs = 0
+                for attempt in range(4):
+                    for name, body in current.items():
+                        if body != read(candidate / name):
+                            (candidate / name).write_bytes(body.encode())
+                    hashes = hash_tree(candidate)
+                    patch, hunks = difference(original, current)
+                    patchfile.write_bytes(patch.encode())
+                    problems = check_invariants(original, current)
+                    if mode == "audit" and current != original:
+                        problems.append("Audit changed the input")
+                    decision = review(args, original, current, evidence, patch, hunks)
+                    record = dict(
+                        decision,
+                        attempt=attempt,
+                        programmatic_discrepancies=problems,
+                        original_sha256=seal(initial),
+                        candidate_sha256=seal(hashes),
+                        diff_sha256=digest(patchfile),
                     )
-                problems = checks["integrity"]
-                if mode == "audit" and current != original:
-                    problems.append("Audit changed the input")
-                decision = checks["fidelity"]
-                record = dict(
-                    decision,
-                    attempt=attempt,
-                    programmatic_discrepancies=problems,
-                    original_sha256=seal(initial),
-                    candidate_sha256=seal(hashes),
-                    diff_sha256=digest(patchfile),
-                )
-                if contest:
-                    record.update(voice=checks["voice"], reader=checks["reader"])
-                sem["rounds"].append(record)
-                report["potential_scientific_issues"] = list(
-                    dict.fromkeys(report["potential_scientific_issues"] + decision["pre_existing"])
-                )
-                report["semantic_preservation_checks"] = list(decision["checks"].values())
-                objections = (
-                    decision["objections"]
-                    + problems
-                    + checks.get("voice", {}).get("objections", [])
-                )
-                if not objections:
-                    break
-                feedback = []
-                while True:
-                    if repairs >= 3:
-                        raise WorkerError(
-                            "Fidelity hold after three remediation rounds: "
-                            + " | ".join(objections + feedback)
+                    sem["rounds"].append(record)
+                    report["potential_scientific_issues"] = list(
+                        dict.fromkeys(
+                            report["potential_scientific_issues"] + decision["pre_existing"]
                         )
-                    repairs += 1
-                    record.setdefault("remediations", []).append(
-                        dict(round=repairs, reasons=objections + feedback)
                     )
-                    with Graph(args, report["graphs"], ["repair"]) as graph:
-                        graph.start("repair")
-                        current, error = revise(args, original, current, objections + feedback)
-                    if not error:
+                    report["semantic_preservation_checks"] = list(decision["checks"].values())
+                    objections = decision["objections"] + problems
+                    if not objections:
                         break
-                    record.setdefault("repair_errors", []).append(error)
-                    report["observations"].append("Discarded ambiguous correction. " + error)
-                    feedback = [error]
+                    feedback = []
+                    while True:
+                        if repairs >= 3:
+                            raise WorkerError(
+                                "Fidelity hold after three remediation rounds: "
+                                + " | ".join(objections + feedback)
+                            )
+                        repairs += 1
+                        record.setdefault("remediations", []).append(
+                            dict(round=repairs, reasons=objections + feedback)
+                        )
+                        current, error = revise(args, original, current, objections + feedback)
+                        if not error:
+                            break
+                        record.setdefault("repair_errors", []).append(error)
+                        report["observations"].append("Discarded ambiguous correction. " + error)
+                        feedback = [error]
             report["text_outcome"] = "UNCHANGED" if current == original else "EDITED"
             if current == original:
                 report["material_structural_changes"] = []
@@ -560,6 +644,8 @@ def execute(args):
     if args.dry_run:
         return print_plan(report)
     report["metrics"] = args.metrics.report()
+    if report.get("graphs") and "usage" in report["graphs"][0]:
+        native_metrics(report)
     report["metrics"]["review_vetoes"] = sum(
         r["verdict"] == "REJECT" or r.get("voice", {}).get("verdict") == "REJECT"
         for r in sem["rounds"]
@@ -633,6 +719,17 @@ def main():
     parser.add_argument("--mode", choices=["academic", "full", "essay", "light", "audit"])
     parser.add_argument("--backend", choices=["python", "zeroshot"], default="python")
     parser.add_argument("--topology", choices=["standard", "competition"], default="standard")
+    parser.add_argument(
+        "--native-env-auth",
+        action="store_true",
+        help="Pass ambient provider keys to Zeroshot instead of preferring CLI logins",
+    )
+    parser.add_argument(
+        "--export-graph",
+        type=Path,
+        help="With --dry-run, write private native graph, runtime and manuscript input to a new directory",
+    )
+    parser.add_argument("--node-model", action="append", default=[], metavar="NODE=ENGINE:MODEL")
     parser.add_argument("--engine", choices=["codex", "claude"], default="codex")
     parser.add_argument("--reviewer-engine", choices=["codex", "claude"])
     parser.add_argument("--model")
@@ -654,8 +751,21 @@ def main():
     parser.add_argument("--verify", type=Path)
     parser.add_argument("--recover", type=Path)
     args = parser.parse_args()
-    if args.topology == "competition" and (args.backend != "zeroshot" or args.mode == "audit"):
-        parser.error("Competition requires --backend zeroshot and an editing mode")
+    if args.export_graph and (args.backend != "zeroshot" or not args.dry_run):
+        parser.error("--export-graph requires --backend zeroshot --dry-run")
+    args.node_models = {}
+    for item in args.node_model:
+        node, _, pair = item.partition("=")
+        engine, _, model = pair.partition(":")
+        if not node or node in args.node_models or engine not in native.MODELS or not model:
+            parser.error("Use each --node-model NODE=ENGINE:MODEL once")
+        args.node_models[node] = (engine, model)
+    if args.backend != "zeroshot" and (
+        args.node_models or args.native_env_auth or args.topology == "competition"
+    ):
+        parser.error("Native options require --backend zeroshot")
+    if args.topology == "competition" and args.mode == "audit":
+        parser.error("Competition requires an editing mode")
     for key in ("input", "project_root", "out", "style_sample", "verify", "recover", "rates"):
         value = getattr(args, key)
         if value is not None:
