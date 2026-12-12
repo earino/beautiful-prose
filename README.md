@@ -26,6 +26,12 @@ A bus operator cuts the last bus of the night. On-time arrivals rise from 90% to
 
 [The optional native Zeroshot backend](skills/beautiful-prose/references/integration.md#zeroshot) runs the editors and reviewers in one graph. You can give Claude the expressive edit and Codex the scientific review. A veto routes the draft to a repair agent. A fresh reviewer compares the result with the original. Zeroshot can retain manuscript text in local history. The default Python backend still works independently.
 
+## Can you show me what changed?
+
+After an edit, ask **“Can you show me the changes you made?”** Beautiful Prose opens a private comparison in your browser. A small correction appears right in the sentence. A rewritten passage gets room for both versions. Press **J** and **K** to step through changes, or turn on context to read the paragraphs around them.
+
+[Open a saved run](skills/beautiful-prose/references/integration.md#show-previous-changes) to see the editor’s notes and the independent reviewer’s comments. The viewer works offline and makes no model calls.
+
 ## How much should the editor try?
 
 Set [editorial ambition](skills/beautiful-prose/references/integration.md#editorial-ambition) separately from genre. A methods section might need only a light touch. The opening of the same paper might be worth writing from scratch. Both deserve the same scrutiny.

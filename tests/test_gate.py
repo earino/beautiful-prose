@@ -341,6 +341,8 @@ class Gate(unittest.TestCase):
     def test_repair_is_compared_to_original(self):
         run, report = self.run_case("remedy")
         self.assertEqual(report["text_outcome"], "UNCHANGED")
+        self.assertEqual(self.viewer().returncode, 0)
+        self.assertIn("identical to the original", (self.output / "changes.html").read_text())
         self.assertEqual(report["metrics"]["edits"]["restored"], 1)
         self.assertEqual(report["metrics"]["review_vetoes"], 1)
         self.assertEqual(report["status"], "PASS", report)
@@ -356,12 +358,53 @@ class Gate(unittest.TestCase):
         self.assertEqual(self.input.read_text(), "Concurrent author revision.\n")
         self.assertFalse((self.output / "manuscript").exists())
 
+    def viewer(self):
+        return subprocess.run(
+            [
+                sys.executable,
+                str(self.script.with_name("changes.py")),
+                str(self.output),
+                "--no-open",
+            ],
+            env=self.env("verify"),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
+    def test_viewer_offline(self):
+        self.run_case("accept")
+        calls = self.calls()
+        page = self.output / "changes.html"
+        page.write_text("Personal notes")
+        self.assertNotEqual(self.viewer().returncode, 0)
+        self.assertEqual(page.read_text(), "Personal notes")
+        page.unlink()
+        for _ in range(2):
+            result = self.viewer()
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls(), calls)
+        self.assertIn("<del>", page.read_text())
+        self.assertIn("Same action, actor", page.read_text())
+        self.assertEqual(self.verify().returncode, 0)
+        self.assertEqual(self.input.read_text(), ORIGINAL)
+        self.input.write_text("Different.")
+        self.assertNotEqual(self.viewer().returncode, 0)
+
+    def test_viewer_requires_approval(self):
+        self.run_case("reject")
+        self.assertNotEqual(self.viewer().returncode, 0)
+        self.assertFalse((self.output / "changes.html").exists())
+
     def test_in_place_backup_and_hash(self):
         run, report = self.run_case("accept", "--in-place")
         self.assertEqual(report["status"], "PASS", report)
         self.assertEqual(self.input.read_text(), EDIT)
         self.assertEqual((self.output / "backup/paper.md").read_text(), ORIGINAL)
         self.assertEqual(self.verify().returncode, 0)
+        self.assertEqual(self.viewer().returncode, 0)
+        (self.output / "backup/paper.md").write_text("Altered")
+        self.assertNotEqual(self.viewer().returncode, 0)
         self.input.write_text(ORIGINAL)
         self.assertNotEqual(self.verify().returncode, 0)
 

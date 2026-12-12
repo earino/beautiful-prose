@@ -1,8 +1,18 @@
 ---
 name: beautiful-prose
-description: Edit or audit an academic manuscript, essay, report or long-form nonfiction draft with a separate scientific fidelity reviewer. Use for a complete editorial workflow, including multi-file LaTeX.
+description: Edit or audit an academic manuscript, essay, report or long-form nonfiction draft with a separate scientific fidelity reviewer. Use for a complete editorial workflow, including multi-file LaTeX. Show changes from a previous Beautiful Prose run in a local browser when asked for a comparison, redline or before and after.
 ---
 # Beautiful prose
+
+## Show previous changes
+
+When asked “show me the changes”, “what did you edit?” or similar after a Beautiful Prose run, open the comparison immediately. Use the approved output directory from the conversation or an explicit path. If needed, look for a matching `*-editorial-*/report.json` beside the manuscript or project, and match the report’s input path. Ask which run only if the intended result is unclear. Never start another edit to show a comparison.
+
+    python3 ~/.agents/skills/beautiful-prose/scripts/changes.py "OUTPUT_DIRECTORY"
+
+In Claude Code use the same path under `~/.claude/skills/`. The viewer verifies the run and opens a self-contained local HTML file. Return the file link. Use `--no-open` on a headless host or when only a file was requested. If verification fails, report the reason and do not open a stale copy. Keep the comparison local. Distinguish recorded reasons from fidelity checks.
+
+## Edit a manuscript
 
 Run the installed Python driver once from the user's working directory. Resolve the file argument relative to that directory. Treat the words following the skill name as invocation conventions. Parse paths and quote each argument separately. In Codex use `$beautiful-prose manuscript.md`. In Claude Code use `/beautiful-prose manuscript.md` and select `--engine claude`.
 

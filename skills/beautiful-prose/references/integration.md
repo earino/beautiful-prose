@@ -53,6 +53,21 @@ Builds run in separate disposable directories. TeX supports pdflatex, xelatex an
 
 A passed review can leave a strong draft intact. Check `text_outcome` in `report.json` for `EDITED` or `UNCHANGED` after verification. An ambiguous correction consumes one of the three allowed attempts. The runner discards that correction batch and asks the editor for an exact match against the same candidate. Each successful repair goes back to a fresh reviewer. If the attempts run out, the runner returns `REVIEW_REQUIRED`.
 
+## Show previous changes
+
+Ask “Show me the changes you made” in the same conversation. In a new session give the output directory, for example `$beautiful-prose show changes /tmp/edited` or `/beautiful-prose show changes /tmp/edited` in Claude Code. From a checkout run either command.
+
+```sh
+python3 skills/beautiful-prose/scripts/changes.py /tmp/edited
+python3 skills/beautiful-prose/scripts/changes.py /tmp/edited --no-open
+```
+
+The first command opens the default browser. Both create `changes.html` beside the reports and print its file URL. The page is a private snapshot with manuscript text and notes. No server, provider, or internet connection is needed. It is separate from the sealed manuscript. Regenerate it to recheck the run. Use a trusted local output directory. If the source, approval or required backup has changed, verification stops the viewer.
+
+- Each step covers a contiguous block of changed lines. **J** moves forward and **K** moves back. Click a passage to start there. Red strikethrough marks deletions. Green underlining marks additions. Switch between adaptive, inline and parallel views. Narrow screens stack the two versions.
+- **Show context** includes unchanged lines of each changed file. **Exact unified diff** preserves the source-level detail, including line endings and Markdown or LaTeX syntax. The viewer compares source text and does not render embedded markup.
+- **Editor’s notes** contains the recorded change log and observations. A logged move can have a specific reason tied to the original paragraph. **Review notes** shows the independent fidelity check for the entire indicated group of edits. One check can cover several changes. The viewer never guesses why the editor changed an individual word.
+
 ## In-place mode and recovery
 
 Add `--in-place` only when the caller wants the source replaced. In-place mode stages the full candidate, obtains approval, verifies source hashes, and backs up each file to be changed under `OUTPUT/backup/`. Each individual replacement is atomic. The runner locks cooperating in-place runs on the project directory; ordinary author edits are checked by hashes. A group of files does not change atomically for unrelated readers. Keep output and backups until downstream verification completes.
