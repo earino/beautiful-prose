@@ -12,7 +12,7 @@ For `--dry-run`, pass the option to the same driver and return its JSON plan. RE
 
 Forward `--ambition restrained|balanced|bold|radical` independently of genre. Default to `balanced`. Preserve the same scientific standards at every level.
 
-Forward `--backend zeroshot` and `--topology competition` only when requested. The default is Python with the standard workflow. Pass through repeatable `--node-model NODE=ENGINE:MODEL` overrides. Use `--native-env-auth` or `--dry-run --export-graph DIR` only when explicitly requested. Native local history and exported inputs may contain manuscript text and evidence. See [Zeroshot](references/integration.md#zeroshot) for setup and limits.
+For native workflow details and recovery, see [the Zeroshot guide](references/zeroshot.md). Forward `--backend zeroshot` and `--topology competition` only when requested. The default is Python with the standard workflow. Pass through repeatable `--node-model NODE=ENGINE:MODEL` overrides. Use `--native-env-auth` or `--dry-run --export-graph DIR` only when explicitly requested. Native local history and exported inputs may contain manuscript text and evidence. See [Zeroshot](references/integration.md#zeroshot) for setup and limits.
 
 In native competition, the blind reader can veto a regression in the complete draft. Never release an alternative from the selector record. The driver owns editing, reporting and approval. Do not edit the manuscript directly, invoke this skill from an editorial worker, publish, or continue polishing the approved copy. Return the status and artifact paths. A review hold is a valid result. Report its specific cause.
 

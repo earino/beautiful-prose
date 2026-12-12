@@ -34,6 +34,12 @@ Try `--ambition radical` with native Zeroshot competition. One editor receives a
 
 In native competition, a separate reader compares the complete drafts in random order. If the reader clearly prefers the original, the edit goes back for repair. A tie leaves the other reviewers to decide. [See the blind tests and the limits of the evidence](evaluation/ambition/README.md).
 
+## How does a reader stop an edit?
+
+[Explore the native Zeroshot graph](https://earino.github.io/beautiful-prose/graph.html) or open [the local page](docs/graph.html) in a browser. Switch between workflows, inspect what each reviewer sees and follow a real veto on a deliberately awkward paragraph.
+
+Python runs the default workflow. [The Zeroshot guide](skills/beautiful-prose/references/zeroshot.md) explains when to use the second backend, how to inspect a graph without model calls and what to do when a review fails.
+
 ## Install
 
 Use Python 3.10+ on macOS or Linux and sign in to either Claude Code or Codex. **Claude Code alone can handle both editing and review.** You can use it without installing Codex or creating an OpenAI account. Keep the clone in a stable location.
@@ -70,7 +76,7 @@ The suite uses fictional manuscripts. Its two blinded model judges assessed twel
 
 With the default Python backend, a definition buried in the last chapter can move to the first, even when the chapters live in different files. The editor proposes moves by paragraph ID. The driver checks that each source paragraph occurs exactly once after the move. You can inspect the moves in the report and compare the finished drafts in the diff.
 
-The final reviewer needs room for both versions, the diff and the evidence. Run the planner first to see the estimated headroom. [File selection, paragraph moves and context limits](skills/beautiful-prose/references/integration.md#whole-document-editing-in-v040)
+The final reviewer needs room for both versions, the diff and the evidence. Run the planner first to see the estimated headroom. [File selection, paragraph moves and context limits](skills/beautiful-prose/references/integration.md#whole-document-editing-with-python)
 
 ## Plan a run
 

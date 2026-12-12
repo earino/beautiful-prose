@@ -42,3 +42,4 @@ output { color: var(--red); font-weight: 600; }
 .method { margin-top: 16px; font-size: 15px; }
 .method summary { cursor: pointer; }
 .method p { max-width: 70ch; margin-top: 8px; }
+@media(max-width:600px) { header nav { flex-wrap:wrap } nav span { gap:14px } }

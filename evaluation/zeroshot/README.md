@@ -4,6 +4,8 @@
 
 We wrote [a fictional example](buses.md) in which a bus operator can achieve perfect punctuality by cutting the last bus. The example asks whether an editor can explain why a number improved while a rider lost service. It supplies no passenger counts, timetable or real transit data.
 
+[Explore the current graph](../../docs/graph.html) or [inspect the native workflow from a checkout](../../skills/beautiful-prose/references/zeroshot.md).
+
 ## Recorded runs
 
 These recordings predate the [blind reader veto](../ambition/README.md). We ran both workflows with The Open Engine Company’s Zeroshot 17.8.0 and native Codex agents using GPT-6.3 Astra. The [recorded outputs](../../docs/last-bus.js) include the observed steps, blind options, selection, final text and independent reviews. They omit local paths and run identifiers.

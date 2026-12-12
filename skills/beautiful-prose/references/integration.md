@@ -73,7 +73,7 @@ Planning assumes uncached inputs, 16,000 tokens of CLI overhead per call and 1,0
 
 Edit counts refer to individual operations proposed in response batches. Applied operations can be superseded later. Rejected batches contribute to rejected operations. Restorations count repairs that reintroduce a verbatim source span. Inspect the final diff for the net effect. The semantic report records each veto, automated discrepancy and correction request. Worker prompts and raw CLI events are excluded from metrics. The reports, diffs and source copies themselves contain manuscript material.
 
-## Whole-document editing in v0.4.0
+## Whole-document editing with Python
 
 A manuscript can span several files. Keep them in a dedicated project directory, specify the entry first, and add Markdown chapters in reading order. For example, from the parent directory, run the following command.
 
@@ -116,6 +116,8 @@ python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md \
 A radical contest adds three model executions over a balanced contest when a suitable paragraph exists. The cost buys more alternatives. Which version people prefer remains an open question.
 
 ## Zeroshot
+
+See [the native graph guide](zeroshot.md) for the node map, execution counts, review loop and failure handling. A plain dry run prints a plan. Adding `--export-graph` also writes a private inspection directory.
 
 Choose `--backend zeroshot` to run a single local [Zeroshot](https://github.com/the-open-engine/zeroshot) graph. Python remains the default. **Zeroshot can store manuscript text, evidence, prompts and replies in its local run history.** Model providers process the inputs for their nodes. Use this backend only when those storage and processing conditions suit the document.
 

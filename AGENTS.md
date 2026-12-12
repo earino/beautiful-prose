@@ -8,6 +8,8 @@ Start with `skills/beautiful-prose/SKILL.md` and `references/integration.md` ins
 * The native Zeroshot backend compiles one graph in `orchestration.py`. Zeroshot runs the agents, branches, joins, verifier signals and bounded repair loop. Use `native_checks.py` for deterministic script operations. Keep model execution in native agent bindings. The standard and competition topologies share this backend.
 * Both paths use `references/editorial.md`, `ambition.py`, protected-content checks, compilation, file hashes and local publication. Check both paths when changing shared behavior. Record intentional differences in the integration guide.
 
+See [the native graph guide](skills/beautiful-prose/references/zeroshot.md) for node boundaries and [the interactive map](docs/graph.html) for the reader view. When changing agent roles, routing or budgets, check both against the exported graph. Historical replays describe the versions that produced them.
+
 ## Review boundaries
 
 A fresh scientific reviewer must see the original, final candidate, complete diff, hunk IDs and supplied evidence. Keep editorial rationale, prior votes, ambition settings and repair history out of that packet. An incomplete verdict, unresolved veto or mismatched seal prevents release. Compare every repair against the original. Never edit approved prose. Keep the original eligible in blind competitions. The final quality reader receives only two anonymous drafts and mode. Keep its verdict independent of the selector and scientific review. Treat human preferences, model preferences and verified invariants as separate evidence.

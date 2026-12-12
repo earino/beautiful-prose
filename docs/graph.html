@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who gets the last word? · Zeroshot and Beautiful Prose</title>
+<meta name="description" content="Explore the native Zeroshot editing graph. Follow a reader’s veto through a repair and a second independent review.">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="graph.css">
+<script src="graph.js" defer></script>
+</head>
+<body id="top">
+<header><nav aria-label="Main"><a class="brand" href="index.html">Beautiful <i>Prose</i></a><span><a href="#trace">The veto</a><a href="#lessons">Lessons</a><a href="#run">Try it</a></span></nav></header>
+<main>
+<section class="opening">
+<div><p class="label">Engineering notes &nbsp; / &nbsp; Native Zeroshot</p>
+<h1>Who gets the<br>last <em>word?</em></h1></div>
+<p>We gave our editor a small test. We moved a definition below the example that needed it. Every sentence was still true. <a href="#trace">Could a reader send it back?</a></p>
+</section>
+<section aria-label="Graph explorer" class="explorer">
+<div class="controls">
+<label>Workflow <select id="topology"><option value="standard">Standard</option><option value="competition" selected>Competition</option></select></label>
+<label>Ambition <select id="level"><option>Restrained</option><option selected>Balanced</option><option>Bold</option><option>Radical</option></select></label>
+<output id="estimate" aria-live="polite"></output>
+</div>
+<noscript>Enable JavaScript to explore the graph. The recorded test and engineering notes below work without it.</noscript>
+<div class="board">
+<div id="flow" aria-label="Editing stages in execution order"></div>
+<aside aria-live="polite"><div class="label" id="step"></div><h2 id="role"></h2><p id="description"></p><div id="handoff"></div><div class="pager"><button id="prev" aria-label="Previous stage">←</button><span id="index"></span><button id="next" aria-label="Next stage">→</button></div></aside>
+</div>
+<p class="note">Select a stage to inspect it. <span id="variation"></span> Branches in one row run in parallel. This simplified map shows an academic edit with an eligible paragraph and no repairs. The estimate counts model executions. Local scripts run separately.</p>
+</section>
+<section class="chapter" id="trace">
+<p class="label">01 &nbsp; / &nbsp; A recorded test</p>
+<h2>Try reading this in order.</h2>
+<p>We planted a problem in a short library study. Here are the two versions in the order the model reader saw them. Where did you first need the definition?</p>
+<div class="pair">
+<div><p class="label">Left</p><p>We measured the shelf interval for every book in the study. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We call the time between a book’s return and its next loan the shelf interval.</p></div>
+<div><p class="label">Right</p><p>We call the time between a book’s return and its next loan the shelf interval. A book returned on Monday and borrowed again on Friday has a shelf interval of four days. We measured the shelf interval for every book in the study.</p></div>
+</div>
+<details open><summary>Round one &nbsp; · &nbsp; The reader vetoes the edit</summary>
+<p>The left draft was our edit. The scientific reviewer found the meaning intact. The voice reviewer accepted it. The software found no changes to protected content.</p>
+<blockquote>“LEFT opens with an undefined term. By the time the definition arrives, the reader has already inferred it from the example. The closing sentence then repeats what the reader knows.”</blockquote>
+<p>The reader chose the right draft. Only then did a script match the vote to the original. That single vote sent the edit back.</p></details>
+<details open><summary>Round two &nbsp; · &nbsp; The repair restores the original</summary>
+<p>The repair agent put the definition first again. The two drafts were now identical. Fresh reviewers checked the result against the original. The new reader called a tie. The other checks passed.</p>
+<p>This light edit skipped the paragraph contest. The reader still had a vote. <a href="https://github.com/earino/beautiful-prose/blob/main/evaluation/ambition/records/quality.json">Inspect both rounds and the hashes ↗</a></p></details>
+</section>
+<section class="chapter" id="lessons">
+<p class="label">02 &nbsp; / &nbsp; Lessons from the build</p>
+<h2>What changed our minds</h2>
+<article><h3>Follow the rejection.</h3><p>Our first graph showed the stages of an edit. To find out what happened when a reviewer said no, you still had to read the Python driver. We moved the agents, branches and retry loop into one native Zeroshot graph. Now you can follow the objection straight to the repair agent. Python still checks the files before it releases a local copy.</p></article>
+<article><h3>Give each reader a different job.</h3><p>Our first test made a sentence so stiff that both the voice reviewer and the reader objected. Either could have stopped it. Moving the definition let us test whether the reader alone could stop a faithful edit. For a different kind of failure, <a href="zeroshot.html">see what happened to the last bus</a>.</p></article>
+<article><h3>A little freedom goes a long way.</h3><p>We asked one editor to write from notes. It gave us “I remember the blue.” The author had said the shelf was blue. Had the color stayed with them? We had no idea. The selector chose another version, so we never learned whether the final reviewers would have caught it.</p></article>
+<article><h3>Count the cost of another draft.</h3><p>Across three fictional texts, radical edits used about 26% more input tokens than balanced edits. In twelve runs the model reader preferred eight revisions and called four ties. It never vetoed a naturally generated edit. We still need human readers to tell us which versions they enjoy. <a href="ambition.html">Try the blind comparison</a>.</p></article>
+</section>
+<section id="run" class="chapter">
+<p class="label">03 &nbsp; / &nbsp; Inspect the graph</p>
+<h2>Run it without a model call.</h2>
+<p>Python is the default backend. To inspect the optional native graph, start in an <a href="https://github.com/earino/beautiful-prose/blob/main/packaging/INSTALL.md">installed checkout</a> with Zeroshot 17.8.0. This example uses a fictional bus study.</p>
+<pre><code>work=$(mktemp -d)
+python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md \
+  --mode academic --backend zeroshot --topology competition \
+  --ambition radical --dry-run --export-graph "$work/graph"
+cat "$work/graph/graph.json"</code></pre>
+<p>Keep the export private. It contains the manuscript. A live run sends inputs to model providers and can leave text and evidence in local Zeroshot history.</p>
+<p><a href="https://github.com/earino/beautiful-prose/blob/main/skills/beautiful-prose/references/zeroshot.md">Read the operator’s guide ↗</a> &nbsp; · &nbsp; <a href="https://github.com/earino/beautiful-prose/tree/main/evaluation/ambition">Study records ↗</a></p>
+</section>
+</main>
+<footer><div><a href="index.html">Beautiful Prose</a><a href="#top">Back to top ↑</a></div></footer>
+</body></html>

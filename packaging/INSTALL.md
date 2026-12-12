@@ -1,6 +1,6 @@
 # Install or verify the editorial skills
 
-Keep the entire toolkit at a stable path. Run this command from its top-level directory to register all six skills for your user account. The installer uses Python 3.9 or later and the standard library. The editorial runner may have additional requirements listed in its integration guide.
+Keep the entire toolkit at a stable path. Run this command from its top-level directory to register all six skills for your user account. The installer uses Python 3.9 or later and the standard library. Use Python 3.10 or later for the editorial runner on macOS or Linux.
 
 ```sh
 python3 packaging/install.py --rebuild .
@@ -10,6 +10,26 @@ python3 packaging/install.py
 Codex discovers the six directories in `~/.agents/skills`. Claude Code discovers them in `~/.claude/skills`. Open a fresh session to reload its catalog. Use `$beautiful-prose main.tex` in Codex or `/beautiful-prose main.tex` in Claude Code. The five upstream techniques require explicit invocation in both clients. Their instruction bodies remain identical. Claude uses a separate frontmatter variant because its invocation setting is outside the Codex frontmatter schema. All discovery links point to this toolkit, so leave it in place. The project includes only the named skills and required reference, attribution and UI files.
 
 Re-running the installer checks SHA-256 digests and skips the same links. It checks every destination before creating any link, refuses a conflicting or customized skill, and never replaces an existing directory. If you have a collision, choose a backup location and reconcile the existing skill yourself before rerunning. Use `--home /path/to/empty-test-home` to test registration without changing your active account.
+
+## Check the runtime
+
+Registration installs no model clients. Sign in to Codex or Claude Code. Python is the default backend. For Claude alone, add `--engine claude` to the planning command below.
+
+```sh
+python3 skills/beautiful-prose/scripts/run.py --version
+python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md --dry-run
+```
+
+For the optional native graph, install the tested Zeroshot CLI with npm and validate the competition workflow.
+
+```sh
+npm install --global @the-open-engine-company/zeroshot@17.8.0
+zeroshot --version
+python3 skills/beautiful-prose/scripts/run.py evaluation/zeroshot/buses.md \
+  --backend zeroshot --topology competition --dry-run
+```
+
+A READY plan checks local dependencies and graph validation for the selected backend. It cannot confirm provider access. Live runs send text to providers. Zeroshot can also retain it locally. [Inspect the graph and review storage conditions](../skills/beautiful-prose/references/zeroshot.md) before using a private draft.
 
 ## Reproduce the pinned upstream copies
 
